@@ -379,8 +379,11 @@ public final class com/splendo/kaluga/bluetooth/test/device/MockDevice : com/spl
 public final class com/splendo/kaluga/bluetooth/test/device/MockDeviceConnectionManager : com/splendo/kaluga/bluetooth/device/BaseDeviceConnectionManager {
 	public fun <init> (ZLcom/splendo/kaluga/bluetooth/device/DeviceWrapper;Lcom/splendo/kaluga/bluetooth/device/ConnectionSettings;Lkotlinx/coroutines/CoroutineScope;Z)V
 	public synthetic fun <init> (ZLcom/splendo/kaluga/bluetooth/device/DeviceWrapper;Lcom/splendo/kaluga/bluetooth/device/ConnectionSettings;Lkotlinx/coroutines/CoroutineScope;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun awaitCurrentAction (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun completeNotificationAction (Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Notification;Lcom/splendo/kaluga/bluetooth/GattResponse$WriteResponse;)V
 	public fun connect ()V
 	public final fun create (Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;)Lcom/splendo/kaluga/bluetooth/RemoteService;
+	public final fun disconnectWhilePerformingAction (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun discover (Ljava/util/List;)V
 	public fun discoverServices (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getConnectMock ()Lcom/splendo/kaluga/base/test/mock/MethodMock;

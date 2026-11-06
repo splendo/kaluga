@@ -40,6 +40,8 @@ public final class com/splendo/kaluga/bluetooth/BluetoothClient$DefaultImpls {
 
 public final class com/splendo/kaluga/bluetooth/BluetoothClientBuilder : com/splendo/kaluga/bluetooth/BaseBluetoothClientBuilder {
 	public fun <init> ()V
+	public synthetic fun <init> (Landroid/content/Context;Lkotlin/jvm/functions/Function2;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Landroid/content/Context;Lkotlin/jvm/functions/Function2;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun <init> (Landroid/content/Context;Lkotlin/jvm/functions/Function2;Lcom/splendo/kaluga/bluetooth/scanner/BaseScanner$Builder;)V
 	public synthetic fun <init> (Landroid/content/Context;Lkotlin/jvm/functions/Function2;Lcom/splendo/kaluga/bluetooth/scanner/BaseScanner$Builder;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun createClient (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/CoroutineContext;)Lcom/splendo/kaluga/bluetooth/BluetoothClient;
@@ -161,6 +163,8 @@ public abstract class com/splendo/kaluga/bluetooth/PortableRemoteServiceWrapper 
 public abstract class com/splendo/kaluga/bluetooth/RemoteAttribute : com/splendo/kaluga/bluetooth/Attribute {
 	public fun <init> (Lkotlin/jvm/functions/Function1;Lcom/splendo/kaluga/logging/Logger;)V
 	protected final fun addAction (Lcom/splendo/kaluga/bluetooth/device/DeviceAction;)V
+	protected final fun addActionUnlessAnswered (Lcom/splendo/kaluga/bluetooth/device/DeviceAction;)V
+	public abstract fun getInvalidated ()Lkotlinx/coroutines/Deferred;
 	public final fun read (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun read (Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun read$default (Lcom/splendo/kaluga/bluetooth/RemoteAttribute;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -182,6 +186,7 @@ public class com/splendo/kaluga/bluetooth/RemoteCharacteristic : com/splendo/kal
 	public final fun disableNotification (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun enableNotification (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun getDescriptors ()Ljava/util/List;
+	public fun getInvalidated ()Lkotlinx/coroutines/Deferred;
 	public fun getProperties ()Ljava/util/Set;
 	public fun getService ()Lcom/splendo/kaluga/bluetooth/RemoteService;
 	public synthetic fun getService ()Lcom/splendo/kaluga/bluetooth/Service;
@@ -263,6 +268,7 @@ public class com/splendo/kaluga/bluetooth/RemoteDescriptor : com/splendo/kaluga/
 	public synthetic fun createWriteAction$com_splendo_kaluga_bluetooth_client ([B)Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Write;
 	public synthetic fun getCharacteristic ()Lcom/splendo/kaluga/bluetooth/Characteristic;
 	public fun getCharacteristic ()Lcom/splendo/kaluga/bluetooth/RemoteCharacteristic;
+	public fun getInvalidated ()Lkotlinx/coroutines/Deferred;
 	public fun getUuid ()Ljava/util/UUID;
 	public final fun getWrapper ()Lcom/splendo/kaluga/bluetooth/RemoteDescriptorWrapper;
 }
@@ -274,9 +280,11 @@ public abstract interface class com/splendo/kaluga/bluetooth/RemoteDescriptorWra
 }
 
 public final class com/splendo/kaluga/bluetooth/RemoteService : com/splendo/kaluga/bluetooth/Service {
-	public fun <init> (Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lcom/splendo/kaluga/logging/ContextualLogger;)V
+	public fun <init> (Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lcom/splendo/kaluga/logging/ContextualLogger;Lkotlinx/coroutines/Deferred;)V
+	public synthetic fun <init> (Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lcom/splendo/kaluga/logging/ContextualLogger;Lkotlinx/coroutines/Deferred;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun getCharacteristics ()Ljava/util/List;
 	public fun getIncludedServices ()Ljava/util/List;
+	public final fun getInvalidated ()Lkotlinx/coroutines/Deferred;
 	public fun getType ()Lcom/splendo/kaluga/bluetooth/Service$Type;
 	public fun getUuid ()Ljava/util/UUID;
 }
@@ -1297,6 +1305,7 @@ public final class com/splendo/kaluga/bluetooth/scanner/DefaultDevices : com/spl
 
 public final class com/splendo/kaluga/bluetooth/scanner/DefaultScanner : com/splendo/kaluga/bluetooth/scanner/BaseScanner {
 	public static final field Companion Lcom/splendo/kaluga/bluetooth/scanner/DefaultScanner$Companion;
+	public synthetic fun <init> (Landroid/content/Context;Lno/nordicsemi/android/support/v18/scanner/BluetoothLeScannerCompat;Landroid/bluetooth/BluetoothAdapter;Lno/nordicsemi/android/support/v18/scanner/ScanSettings;Lcom/splendo/kaluga/bluetooth/scanner/BaseScanner$Settings;JLkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun isHardwareEnabled (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun isSupported ()Z
 	public fun startMonitoringHardwareEnabled (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -1305,8 +1314,8 @@ public final class com/splendo/kaluga/bluetooth/scanner/DefaultScanner : com/spl
 
 public final class com/splendo/kaluga/bluetooth/scanner/DefaultScanner$Builder : com/splendo/kaluga/bluetooth/scanner/BaseScanner$Builder {
 	public fun <init> ()V
-	public fun <init> (Landroid/content/Context;Lno/nordicsemi/android/support/v18/scanner/BluetoothLeScannerCompat;Landroid/bluetooth/BluetoothAdapter;Lno/nordicsemi/android/support/v18/scanner/ScanSettings;)V
-	public synthetic fun <init> (Landroid/content/Context;Lno/nordicsemi/android/support/v18/scanner/BluetoothLeScannerCompat;Landroid/bluetooth/BluetoothAdapter;Lno/nordicsemi/android/support/v18/scanner/ScanSettings;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Landroid/content/Context;Lno/nordicsemi/android/support/v18/scanner/BluetoothLeScannerCompat;Landroid/bluetooth/BluetoothAdapter;Lno/nordicsemi/android/support/v18/scanner/ScanSettings;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Landroid/content/Context;Lno/nordicsemi/android/support/v18/scanner/BluetoothLeScannerCompat;Landroid/bluetooth/BluetoothAdapter;Lno/nordicsemi/android/support/v18/scanner/ScanSettings;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun create (Lcom/splendo/kaluga/bluetooth/scanner/BaseScanner$Settings;Lkotlinx/coroutines/CoroutineScope;Lkotlinx/coroutines/CoroutineDispatcher;)Lcom/splendo/kaluga/bluetooth/scanner/BaseScanner;
 }
 
