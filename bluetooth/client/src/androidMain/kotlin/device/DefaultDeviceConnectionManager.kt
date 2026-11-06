@@ -243,27 +243,27 @@ internal actual class DefaultDeviceConnectionManager(
         val readyGatt = gatt.await()
         when (action) {
             is DeviceAction.Read.Characteristic -> if (!readyGatt.readCharacteristic(action.characteristic.wrapper)) {
-                action.handleActionCompleted(GattResponse.DeviceUnavailable)
+                action.handleActionCompleted(GattResponse.DeviceUnavailable())
             }
 
             is DeviceAction.Read.Descriptor -> if (!readyGatt.readDescriptor(action.descriptor.wrapper)) {
-                action.handleActionCompleted(GattResponse.DeviceUnavailable)
+                action.handleActionCompleted(GattResponse.DeviceUnavailable())
             }
 
             is DeviceAction.Write.Characteristic -> if (!readyGatt.writeCharacteristic(action.characteristic, action.newValue, action.writeType)) {
-                action.handleActionCompleted(GattResponse.DeviceUnavailable)
+                action.handleActionCompleted(GattResponse.DeviceUnavailable())
             }
 
             is DeviceAction.Write.Descriptor -> if (!readyGatt.writeDescriptor(action.descriptor, action.newValue)) {
-                action.handleActionCompleted(GattResponse.DeviceUnavailable)
+                action.handleActionCompleted(GattResponse.DeviceUnavailable())
             }
 
             is DeviceAction.Notification.Enable -> if (!readyGatt.setNotification(action.characteristic, true)) {
-                action.handleActionCompleted(GattResponse.DeviceUnavailable)
+                action.handleActionCompleted(GattResponse.DeviceUnavailable())
             }
 
             is DeviceAction.Notification.Disable -> if (!readyGatt.setNotification(action.characteristic, false)) {
-                action.handleActionCompleted(GattResponse.DeviceUnavailable)
+                action.handleActionCompleted(GattResponse.DeviceUnavailable())
             }
 
             is DeviceAction.RequestMtu -> if (!readyGatt.requestMtu(action.mtu)) {

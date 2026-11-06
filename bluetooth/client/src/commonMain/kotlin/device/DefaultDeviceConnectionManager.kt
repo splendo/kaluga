@@ -384,7 +384,7 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
         when (response) {
             is GattResponse.Success -> logger.stateLogger.actionLogger.info { "Completed $this successfully" }
             is GattResponse.Error -> logger.stateLogger.actionLogger.error { "Failed to complete $this" }
-            is GattResponse.DeviceUnavailable -> logger.stateLogger.actionLogger.error { "Failed to start $this" }
+            is GattResponse.DeviceUnavailable, is GattResponse.Superseded -> logger.stateLogger.actionLogger.error { "Failed to start $this" }
             is GattResponse.MTUError -> logger.stateLogger.actionLogger.error { "Failed to update MTU. Set to $this" }
         }
         emitEvent(DeviceConnectionManager.Event.CompletedAction(this, response))
