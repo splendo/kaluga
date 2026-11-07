@@ -32,6 +32,8 @@ import com.splendo.kaluga.bytes.annotations.BytesLayout
 import com.splendo.kaluga.bytes.annotations.Generate
 import com.splendo.kaluga.bytes.annotations.ReadOnlySetters
 import com.splendo.kaluga.bytes.annotations.SizePolymorphic
+import com.splendo.kaluga.bytes.annotations.Signed
+import com.splendo.kaluga.bytes.layout.TypeKind
 import com.squareup.kotlinpoet.ClassName
 
 /** A declaration the processor cannot turn into a layout, reported as a KSP error on [node]. */
@@ -154,6 +156,9 @@ internal class LayoutProperty(val declaration: KSPropertyDeclaration, val type: 
 
     /** The element name kotlinx uses: an explicit `@SerialName`, else the property name. */
     val serialName: String get() = declaration.annotations.serialNameOverride() ?: name
+
+    /** Whether the property is `@Signed`: its bytes are numbers rather than octets. */
+    val isSigned: Boolean get() = annotations.any { it.qualifiedName() == Signed::class.qualifiedName }
 }
 
 /** All layouts of this compilation, keyed by qualified name, with their sealed relations resolved. */
@@ -219,6 +224,15 @@ private fun KSClassDeclaration.nestedSimpleNames(): List<String> = (parentDeclar
 
 private fun KSClassDeclaration.parentDeclarations(): Sequence<KSClassDeclaration> = generateSequence(parentDeclaration as? KSClassDeclaration) {
     it.parentDeclaration as? KSClassDeclaration
+}
+
+/** Whether this is a `ByteArray` or a collection whose items are `Byte`, which `@Signed` describes. */
+internal fun KSType.isByteCollection(types: TypeExpander): Boolean {
+    val expanded = types.expand(this)
+    val name = expanded.declaration.qualifiedName?.asString()
+    if (name == "kotlin.ByteArray") return true
+    val item = expanded.arguments.singleOrNull()?.type?.resolve()?.let { types.expand(it) } ?: return false
+    return ShapeBuilder.COLLECTIONS[name]?.second == TypeKind.LIST && item.declaration.qualifiedName?.asString() == "kotlin.Byte"
 }
 
 private const val SERIAL_NAME = "kotlinx.serialization.SerialName"

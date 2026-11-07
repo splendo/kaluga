@@ -114,6 +114,13 @@ class BytesSymbolProcessor(private val environment: SymbolProcessorEnvironment) 
                         )
                     }
                 }
+                layout.properties.firstOrNull { it.isSigned && !it.type.isByteCollection(types) }?.let { property ->
+                    throw LayoutDeclarationException(
+                        "@Signed on ${property.name} of ${layout.qualifiedName} only applies to a ByteArray or a collection of Byte items; " +
+                            "a number's type says whether it is signed",
+                        property.declaration,
+                    )
+                }
                 if (Generate.DATA in layout.generate) checkDataReferences(layout, index)
                 val root = LayoutCompiler.compile(shapes.layoutShape(layout))
                 val violations = LayoutChecks.violations(root)
