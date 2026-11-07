@@ -113,6 +113,9 @@ internal class Layout(
 
     val properties: List<LayoutProperty> by lazy { collectProperties() }
 
+    /** The KDoc of the interface, without its comment markers. */
+    val doc: String? get() = declaration.docString?.normalizedDoc()
+
     private fun collectProperties(): List<LayoutProperty> {
         option?.let { return listOfNotNull(it.discriminator) }
         if (declaration.typeParameters.isNotEmpty()) {
@@ -157,9 +160,23 @@ internal class LayoutProperty(val declaration: KSPropertyDeclaration, val type: 
     /** The element name kotlinx uses: an explicit `@SerialName`, else the property name. */
     val serialName: String get() = declaration.annotations.serialNameOverride() ?: name
 
+    /** The KDoc of the property, without its comment markers. */
+    val doc: String? get() = declaration.docString?.normalizedDoc()
+
+    /** The interface declaring the property: the layout itself, or the super-interface it is inherited from. */
+    val declaredIn: KSClassDeclaration? get() = declaration.parentDeclaration as? KSClassDeclaration
+
     /** Whether the property is `@Signed`: its bytes are numbers rather than octets. */
     val isSigned: Boolean get() = annotations.any { it.qualifiedName() == Signed::class.qualifiedName }
 }
+
+// KSP hands a doc string over with its markers and line prefixes as written, which vary with the author's style.
+internal fun String.normalizedDoc(): String? = removePrefix("/**").removeSuffix("*/").lines()
+    .map { it.trim().removePrefix("*").trimStart() }
+    .dropWhile { it.isEmpty() }
+    .dropLastWhile { it.isEmpty() }
+    .joinToString("\n")
+    .takeIf { it.isNotEmpty() }
 
 /** All layouts of this compilation, keyed by qualified name, with their sealed relations resolved. */
 internal class LayoutIndex(layouts: List<Layout>, val types: TypeExpander) {
