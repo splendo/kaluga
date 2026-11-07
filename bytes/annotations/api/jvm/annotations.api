@@ -231,6 +231,9 @@ public abstract interface annotation class com/splendo/kaluga/bytes/annotations/
 	public abstract fun value ()[B
 }
 
+public abstract interface annotation class com/splendo/kaluga/bytes/annotations/Signed : java/lang/annotation/Annotation {
+}
+
 public abstract interface annotation class com/splendo/kaluga/bytes/annotations/Size : java/lang/annotation/Annotation {
 	public abstract fun length ()Lcom/splendo/kaluga/bytes/annotations/Length;
 }
