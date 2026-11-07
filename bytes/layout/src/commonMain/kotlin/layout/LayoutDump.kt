@@ -83,7 +83,7 @@ private fun TypeLayout.describe(): String = when (this) {
     is TypeLayout.Bool -> "bool"
     is TypeLayout.Numeric -> settings.describe()
     is TypeLayout.Discriminator -> "discriminator ${settings.describe()}"
-    is TypeLayout.Text -> "string(${settings.encoding} ${settings.endMarking.describe()})"
+    is TypeLayout.Text -> "string(${settings.encoding} ${settings.endMarking.describe()}${settings.maxLength?.let { " max=$it" }.orEmpty()})"
     is TypeLayout.Character -> "char($encoding)"
     is TypeLayout.Enumeration -> "enum"
     is TypeLayout.Structure -> "struct"
@@ -125,6 +125,7 @@ private fun CollectionSettings.describe(): String {
         if (nullIfEmpty) append(" nullIfEmpty")
         byteStuffing?.let { append(" stuffing=").append(it.describe()) }
         deltaCoding?.let { append(" delta(step=").append(it.step.bytes * Byte.SIZE_BITS).append(')') }
+        maxLength?.let { append(" max=").append(it) }
     }
 }
 

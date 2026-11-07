@@ -80,6 +80,21 @@ class UnsupportedCharEncoding(message: String) : SerializationException(message)
 class InvalidCountLayout(message: String) : SerializationException(message)
 
 /**
+ * Thrown when a `@MaxLength` cannot apply: a negative length, a property that is not a String or a collection, or one
+ * whose length is already fixed by `@Count` or a single `@Size`.
+ */
+class InvalidMaxLengthLayout(message: String) : SerializationException(message)
+
+/**
+ * Exception thrown when the String or collection [name], bounded by `@MaxLength` at [maxLength] bytes or items, is
+ * encoded with, or decoded from, [size] of them; while decoding a collection with no count before its items, [size] is
+ * how many had been read when the bound was passed.
+ */
+class MaxLengthExceeded(val name: String, val maxLength: Int, val size: Int) : SerializationException() {
+    override val message: String = "'$name' holds $size, more than its @MaxLength of $maxLength"
+}
+
+/**
  * Thrown when `@Trailing` cannot apply: a property after a trailing one that is not trailing itself, a trailing
  * property that is not nullable or not written in whole bytes of the body, or a structure with a trailing tail where
  * nothing bounds it, such as before another property or as the item of a collection.

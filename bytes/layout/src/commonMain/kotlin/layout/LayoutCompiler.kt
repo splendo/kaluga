@@ -54,6 +54,7 @@ import com.splendo.kaluga.bytes.annotations.KeySize
 import com.splendo.kaluga.bytes.annotations.KeyUnsigned
 import com.splendo.kaluga.bytes.annotations.Length
 import com.splendo.kaluga.bytes.annotations.LengthPrefix
+import com.splendo.kaluga.bytes.annotations.MaxLength
 import com.splendo.kaluga.bytes.annotations.MedFloat
 import com.splendo.kaluga.bytes.annotations.NullIfEmpty
 import com.splendo.kaluga.bytes.annotations.NullTerminated
@@ -187,6 +188,12 @@ object LayoutCompiler {
         // A set would drop the items a step of 0 repeats.
         if ((kind != TypeKind.LIST || shape.serialName.removeSuffix("?") in SET_SERIAL_NAMES) && annotations.any { it is DeltaCoded }) {
             throw InvalidDeltaCoding("@DeltaCoded only applies to a list of integers, but '$fieldName' is ${shape.serialName}")
+        }
+        annotations.maxLength()?.let { maxLength ->
+            if (kind != TypeKind.LIST && kind != TypeKind.MAP && kind != TypeKind.STRING) {
+                throw InvalidMaxLengthLayout("@MaxLength only applies to a String or a collection, but '$fieldName' is ${shape.serialName}")
+            }
+            if (maxLength < 0) throw InvalidMaxLengthLayout("@MaxLength of '$fieldName' must not be negative, was $maxLength")
         }
 
         // A property whose presence is derived from other flag bits owns no bit of its own.
@@ -618,10 +625,11 @@ object LayoutCompiler {
     private fun stringSettings(kind: TypeKind, annotations: List<Annotation>, supportedLengths: Set<Length>): StringSettings? {
         val byteStuffing = annotations.byteStuffingScheme()
         val terminal = annotations.terminalByte()
+        val maxLength = annotations.maxLength()
         return when (kind) {
             TypeKind.STRING -> {
                 val encoding = annotations.filterIsInstance<Encoded>().firstOrNull()?.encoding ?: Encoding.UTF_8
-                when {
+                val settings = when {
                     // A byte-stuffing annotation is itself a terminated marking, so @NullTerminated is not required.
                     byteStuffing != null -> {
                         val endMarking = when (byteStuffing) {
@@ -663,6 +671,10 @@ object LayoutCompiler {
 
                     else -> StringSettings(encoding, StringEncodingSettings.LengthPrefix.ByteLength)
                 }
+                if (maxLength != null && settings.endMarking is StringEncodingSettings.FixedLength) {
+                    throw InvalidMaxLengthLayout("@Size already fixes the length of a String, so it cannot be combined with @MaxLength($maxLength)")
+                }
+                settings.copy(maxLength = maxLength)
             }
 
             TypeKind.CHAR -> {
@@ -686,6 +698,7 @@ object LayoutCompiler {
                 val terminal = annotations.terminalByte()
                 val count = annotations.filterIsInstance<Count>().firstOrNull()
                 val deltaCoded = annotations.filterIsInstance<DeltaCoded>().firstOrNull()
+                val maxLength = annotations.maxLength()
                 val lengthMarking = when {
                     deltaCoded != null -> {
                         val conflicts = listOfNotNull(
@@ -711,6 +724,7 @@ object LayoutCompiler {
                             "@Terminal".takeIf { terminal != null },
                             "@Size".takeIf { annotations.any { it is Size } },
                             "@NullIfEmpty".takeIf { annotations.any { it is NullIfEmpty } },
+                            "@MaxLength".takeIf { maxLength != null },
                             "byte stuffing".takeIf { byteStuffing != null },
                         )
                         if (conflicts.isNotEmpty()) {
@@ -775,6 +789,7 @@ object LayoutCompiler {
                     annotations.filterIsInstance<NullIfEmpty>().isNotEmpty(),
                     byteStuffing,
                     deltaCoded?.let { CollectionSettings.DeltaCoding(it.step) },
+                    maxLength,
                 )
             }
 
@@ -1071,6 +1086,8 @@ object LayoutCompiler {
     }
 
     private fun List<Annotation>.terminalByte(): Byte? = filterIsInstance<Terminal>().firstOrNull()?.terminator
+
+    private fun List<Annotation>.maxLength(): Int? = filterIsInstance<MaxLength>().firstOrNull()?.length
 
     private fun List<Annotation>.itemAnnotations(): List<Annotation> = mapNotNull { annotation ->
         when (annotation) {

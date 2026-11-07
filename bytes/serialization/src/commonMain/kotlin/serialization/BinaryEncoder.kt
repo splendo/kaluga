@@ -25,6 +25,7 @@ import com.splendo.kaluga.bytes.strings.Encoding
 import com.splendo.kaluga.bytes.strings.StringEncodingSettings
 import com.splendo.kaluga.bytes.buildByteArray
 import com.splendo.kaluga.bytes.strings.byteArraySize
+import com.splendo.kaluga.bytes.strings.byteSizeOf
 import com.splendo.kaluga.bytes.isBitSet
 import com.splendo.kaluga.bytes.medfloat.MedFloat16
 import com.splendo.kaluga.bytes.medfloat.MedFloat32
@@ -34,6 +35,7 @@ import com.splendo.kaluga.bytes.layout.FrameSettings
 import com.splendo.kaluga.bytes.layout.NumericCodec
 import com.splendo.kaluga.bytes.layout.NumericSettings
 import com.splendo.kaluga.bytes.layout.TrailingAfterAbsent
+import com.splendo.kaluga.bytes.layout.MaxLengthExceeded
 import com.splendo.kaluga.bytes.layout.UnexpectedItemCount
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationStrategy
@@ -111,6 +113,9 @@ internal class BinaryEncoder(
         val collectionSettings =
             binaryDescriptor.collectionSettings
                 ?: CollectionSettings(CollectionSettings.NumericLength(setOf(Length.`8_BIT`)), false)
+        collectionSettings.maxLength?.let { maxLength ->
+            if (collectionSize > maxLength) throw MaxLengthExceeded(binaryDescriptor.fieldName, maxLength, collectionSize)
+        }
         if (binaryDescriptor.isDeltaCoded) return DeltaCodedEncoder(binaryDescriptor, builder, serializersModule)
 
         if (binaryDescriptor.isNullable) {
@@ -748,6 +753,10 @@ internal fun BinaryBuilder.encodeDoubleElement(value: Double, binaryDescriptor: 
 internal fun BinaryBuilder.encodeStringElement(value: String, binaryDescriptor: BinaryDescriptor) {
     val encoding = binaryDescriptor.stringSettings?.encoding ?: Encoding.UTF_8
     val endMarking = binaryDescriptor.stringSettings?.endMarking ?: StringEncodingSettings.LengthPrefix.ByteLength
+    binaryDescriptor.stringSettings?.maxLength?.let { maxLength ->
+        val size = encoding.byteSizeOf(value)
+        if (size > maxLength) throw MaxLengthExceeded(binaryDescriptor.fieldName, maxLength, size)
+    }
     val settings = StringEncodingSettings(endMarking, encoding)
     // byteOrder, not childByteOrder: a String's layout follows the accumulation direction, which is the direction
     // the decoder reads its bytes back in.

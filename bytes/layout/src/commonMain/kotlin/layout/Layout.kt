@@ -293,8 +293,10 @@ sealed class NumericSettings {
  * The encoding settings to apply when encoding a String or Char
  * @property encoding the [Encoding] with which to encode each char
  * @property endMarking the [StringEncodingSettings.EndMarking] to use when encoding the string. Ignored when only encoding a [Char].
+ * @property maxLength when non-null, the most bytes of encoded characters the string may hold; a longer one is neither
+ * encoded nor decoded.
  */
-data class StringSettings(val encoding: Encoding, val endMarking: StringEncodingSettings.EndMarking)
+data class StringSettings(val encoding: Encoding, val endMarking: StringEncodingSettings.EndMarking, val maxLength: Int? = null)
 
 /**
  * The encoding settings to apply when encoding a Collection (List or Map)
@@ -302,8 +304,16 @@ data class StringSettings(val encoding: Encoding, val endMarking: StringEncoding
  * @property nullIfEmpty if the collection should be encoded as null if it is empty. When `true` an additional null flag will be added to the flags header.
  * @property byteStuffing when non-null (only with [TerminalMarked]), the collection body is byte-stuffed so its terminator stays unambiguous.
  * @property deltaCoding when non-null (only with [Unmarked]), the items are the first one, then the step to each next one.
+ * @property maxLength when non-null, the most items (entries for a map) the collection may hold; a longer one is
+ * neither encoded nor decoded.
  */
-data class CollectionSettings(val lengthMarking: LengthMarking, val nullIfEmpty: Boolean, val byteStuffing: ByteStuffingScheme? = null, val deltaCoding: DeltaCoding? = null) {
+data class CollectionSettings(
+    val lengthMarking: LengthMarking,
+    val nullIfEmpty: Boolean,
+    val byteStuffing: ByteStuffingScheme? = null,
+    val deltaCoding: DeltaCoding? = null,
+    val maxLength: Int? = null,
+) {
 
     /**
      * The list holds its first item, then the signed difference to every next item in [step], added modulo 2 to the

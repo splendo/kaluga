@@ -317,6 +317,23 @@ annotation class NullIfEmpty
 annotation class Count(val count: Int)
 
 /**
+ * Bounds a String or a Collection (a List, Set, Map, array or primitive array such as a [ByteArray]): a String holds at
+ * most [length] bytes of encoded characters, a Collection at most [length] items (entries for a Map). It changes nothing
+ * in how the value is written, so the bound is part of the layout wherever the layout is read, such as by a codec
+ * generated from it in another language, and it is checked on both sides: encoding a longer value throws
+ * [MaxLengthExceeded], and decoding one refuses it the same way.
+ *
+ * It cannot be combined with [Count], which already fixes the number of items, nor applies to a String of one [Size],
+ * whose length is fixed; [length] must not be negative.
+ *
+ * @property length the most bytes a String, or items a Collection, may hold.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+@SerialInfo
+@Target(AnnotationTarget.PROPERTY)
+annotation class MaxLength(val length: Int)
+
+/**
  * Encodes a List or primitive array of integers as its first item, then a signed step of [step] per further item: the
  * difference from the item before it. The first item has the size and signedness of an item, from its type,
  * [@ItemSize][ItemSize] and [@ItemUnsigned][ItemUnsigned], in the items' byte order, and every further item is the
