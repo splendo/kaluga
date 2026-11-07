@@ -190,8 +190,11 @@ internal sealed class Access {
 
     data class Character(val encoding: Encoding, val readOrder: ByteOrder, val writeOrder: ByteOrder) : Access()
 
-    /** A string; it is decoded least significant first whatever its byte order, as `BytesFormat` does. */
-    data class Text(val encoding: Encoding, val endMarking: StringEncodingSettings.EndMarking, val writeOrder: ByteOrder) : Access() {
+    /**
+     * A string; it is decoded least significant first whatever its byte order, as `BytesFormat` does.
+     * @property maxLength the most bytes of characters it may hold, under `@MaxLength`.
+     */
+    data class Text(val encoding: Encoding, val endMarking: StringEncodingSettings.EndMarking, val writeOrder: ByteOrder, val maxLength: Int? = null) : Access() {
         val fixedBytes: Int? get() = (endMarking as? StringEncodingSettings.FixedLength)?.length?.times(encoding.byteSize)
     }
 
@@ -211,9 +214,10 @@ internal sealed class Access {
 
     /**
      * A collection: its [count] marking, the item frames every item (for a map, every key and every value) is
-     * encoded in, and, under `@NullIfEmpty`, the flag bit that is clear when it is empty.
+     * encoded in, under `@NullIfEmpty` the flag bit that is clear when it is empty, and under `@MaxLength` the most
+     * items it may hold.
      */
-    data class Collection(val count: Count, val items: List<ItemFrame>, val emptyBit: Int?) : Access()
+    data class Collection(val count: Count, val items: List<ItemFrame>, val emptyBit: Int?, val maxLength: Int? = null) : Access()
 
     /** A value class with a prefix and/or postfix of its own around [inner]. */
     data class Framed(val prefix: ByteArray?, val inner: Access, val checksum: ChecksumSpec?, val checksumOrder: ByteOrder, val postfix: ByteArray?) : Access()

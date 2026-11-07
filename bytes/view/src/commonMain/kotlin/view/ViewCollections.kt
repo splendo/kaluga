@@ -22,6 +22,7 @@ import com.splendo.kaluga.bytes.ByteOrder
 import com.splendo.kaluga.bytes.strings.StringEncodingSettings
 import com.splendo.kaluga.bytes.decodeUShort
 import com.splendo.kaluga.bytes.layout.ByteArrayEndedBeforeSerializationCompleted
+import com.splendo.kaluga.bytes.layout.MaxLengthExceeded
 import com.splendo.kaluga.bytes.layout.UnexpectedItemCount
 import com.splendo.kaluga.bytes.layout.UnexpectedTerminator
 
@@ -133,6 +134,11 @@ object ViewCollections {
     /** Throws [UnexpectedItemCount] as `BytesFormat` does when the collection [name] has [size] items instead of its fixed [count]. */
     fun checkCount(size: Int, count: Int, name: String) {
         if (size != count) throw UnexpectedItemCount(name, count, size)
+    }
+
+    /** Throws [MaxLengthExceeded] as `BytesFormat` does when the collection [name] has [size] items, more than its [maxLength]. */
+    fun checkMaxLength(size: Int, maxLength: Int, name: String) {
+        if (size > maxLength) throw MaxLengthExceeded(name, maxLength, size)
     }
 
     /**

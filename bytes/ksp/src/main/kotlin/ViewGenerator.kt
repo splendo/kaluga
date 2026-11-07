@@ -1554,11 +1554,30 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
                     is Access.Collection -> {
                         val delta = access.count as? Count.Delta
+                        val maxLength = access.maxLength
                         if (delta != null) {
                             addStatement("%T.end(pos, lim, %L, %L)", VIEW_DELTAS, length(delta.width), length(delta.step))
+                            if (maxLength != null) {
+                                addStatement(
+                                    "%T.checkMaxLength(%T.count(pos, lim, %L, %L), %L, %S)",
+                                    VIEW_COLLECTIONS,
+                                    VIEW_DELTAS,
+                                    length(delta.width),
+                                    length(delta.step),
+                                    maxLength,
+                                    field.name,
+                                )
+                            }
                         } else {
+                            // The items are counted as they come, as a terminated or unmarked collection has no count before them.
+                            if (maxLength != null) addStatement("var items = 0")
                             forEachItem(field, access, plan.mirrored) { item, bytes, limit ->
-                                CodeBlock.of("%T.validate($bytes, item, $limit, checkChecksum)", item.objectName)
+                                val validate = CodeBlock.of("%T.validate($bytes, item, $limit, checkChecksum)", item.objectName)
+                                if (maxLength == null) {
+                                    validate
+                                } else {
+                                    CodeBlock.of("if (frame == 0) %T.checkMaxLength(++items, %L, %S)\n%L", VIEW_COLLECTIONS, maxLength, field.name, validate)
+                                }
                             }
                         }
                     }
@@ -1596,7 +1615,16 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                     }
 
                     // Checked without decoding it into a String.
-                    is Access.Text -> if (plan.mirrored) addStatement("%L", get) else addStatement("%T.check(b, pos, lim, %N)", VIEW_STRINGS, "${field.name}String")
+                    is Access.Text -> {
+                        if (plan.mirrored) addStatement("%L", get) else addStatement("%T.check(b, pos, lim, %N)", VIEW_STRINGS, "${field.name}String")
+                        access.maxLength?.let { maxLength ->
+                            if (plan.mirrored) {
+                                addStatement("%T.checkMaxLength(%L, %T.%N, %L, %S)", VIEW_STRINGS, get, ENCODING, access.encoding.name, maxLength, field.name)
+                            } else {
+                                addStatement("%T.checkMaxLength(b, pos, lim, %N, %L, %S)", VIEW_STRINGS, "${field.name}String", maxLength, field.name)
+                            }
+                        }
+                    }
 
                     else -> addStatement("%L", get)
                 }
@@ -2480,6 +2508,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         // Without @NullIfEmpty a present collection is marked present even when it is empty.
         if (access.emptyBit == null) (field.presence as? Presence.Owned)?.let { walk.statement("%T.setBit(b, s, %L, true, lim)", VIEW_BYTES, it.bitPos) }
         val size = CodeBlock.of("%L.size", value)
+        access.maxLength?.let { walk.code(CodeBlock.of("%T.checkMaxLength(%L, %L, %S)", VIEW_COLLECTIONS, size, it, field.name)) }
         when (val count = access.count) {
             is Count.Prefix -> {
                 walk.align()
@@ -2895,6 +2924,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             }
 
             is Access.Text -> listOfNotNull(
+                access.maxLength?.let { CodeBlock.of("%T.checkMaxLength(%L, %T.%N, %L, %S)", VIEW_STRINGS, value, ENCODING, access.encoding.name, it, name) },
                 access.fixedBytes?.let { CodeBlock.of("%T.clear(b, %L, %L)", VIEW_BYTES, location.start(it), location.pos) },
                 CodeBlock.of("%T.writeDown(b, %L, %L, %N, %L)", VIEW_STRINGS, location.pos, value, "${name}String", order(access.writeOrder)),
             )
@@ -3046,6 +3076,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
             // A shorter fixed length string leaves the rest of its bytes as they were, so clear them first.
             is Access.Text -> listOfNotNull(
+                access.maxLength?.let { CodeBlock.of("%T.checkMaxLength(%L, %T.%N, %L, %S)", VIEW_STRINGS, value, ENCODING, access.encoding.name, it, name) },
                 access.fixedBytes?.let { CodeBlock.of("%T.clear(b, %L, %L + %L)", VIEW_BYTES, pos, pos, it) },
                 CodeBlock.of("%T.write(b, %L, lim, %L, %N, %L)", VIEW_STRINGS, pos, value, "${name}String", order(access.writeOrder)),
             )

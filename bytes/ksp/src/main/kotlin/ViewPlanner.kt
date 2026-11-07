@@ -424,7 +424,7 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
             is TypeLayout.MapLayout -> type.settings to listOf(type.key, type.value)
             else -> unsupported("a collection compiling to ${type::class.simpleName}", node)
         }
-        settings.deltaCoding?.let { return deltaAccess(value, items.single(), it, node) }
+        settings.deltaCoding?.let { return deltaAccess(value, items.single(), it, settings.maxLength, node) }
         // BytesFormat stuffs only collections it builds least significant first.
         if (settings.byteStuffing != null && (mirrored || child.valueByteOrder != ByteOrder.LEAST_SIGNIFICANT_FIRST)) {
             unsupported("byte-stuffed collections encoded MOST_SIGNIFICANT_FIRST", node)
@@ -474,18 +474,19 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
         ) {
             unsupported("a collection starting with bits after body Booleans", node)
         }
-        return Access.Collection(count, frames, if (settings.nullIfEmpty) headerStart + child.bitIndex else null)
+        return Access.Collection(count, frames, if (settings.nullIfEmpty) headerStart + child.bitIndex else null, settings.maxLength)
     }
 
     /** A delta-coded list, whose items the view reads from the steps rather than from frames of their own. */
-    private fun deltaAccess(value: ValueType.Collection, item: FieldLayout, deltaCoding: CollectionSettings.DeltaCoding, node: KSNode): Access.Collection {
+    private fun deltaAccess(value: ValueType.Collection, item: FieldLayout, deltaCoding: CollectionSettings.DeltaCoding, maxLength: Int?, node: KSNode): Access.Collection {
         val kind = (value.item as? ValueType.Primitive)?.leafKind
         val listed = value.kind == ValueType.Collection.Kind.LIST || value.kind == ValueType.Collection.Kind.PRIMITIVE_ARRAY
         if (!listed || (kind != TypeKind.SHORT && kind != TypeKind.INT && kind != TypeKind.LONG)) {
             unsupported("delta-coded items of type ${value.typeName}; use a List or primitive array of Short, Int or Long", node)
         }
         val settings = (item.type as TypeLayout.Numeric).settings as NumericSettings.Natural
-        return Access.Collection(Count.Delta(settings.supportedLengths.single(), settings.signed, deltaCoding.step, item.valueByteOrder, kind), emptyList(), null)
+        val count = Count.Delta(settings.supportedLengths.single(), settings.signed, deltaCoding.step, item.valueByteOrder, kind)
+        return Access.Collection(count, emptyList(), null, maxLength)
     }
 
     private fun itemFrame(name: ClassName, role: String, item: FieldLayout, value: ValueType, nullable: Boolean, node: KSNode): ItemFrame {
@@ -591,7 +592,7 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
                 val endMarking = type.settings.endMarking
                 if (endMarking is StringEncodingSettings.ByteStuffed && mirrored) unsupported("byte-stuffed strings in a frame accumulated MOST_SIGNIFICANT_FIRST", node)
                 // A string is laid out in the frame's accumulation order, which a mirrored frame reads from the end.
-                Access.Text(type.settings.encoding, endMarking, child.byteOrder)
+                Access.Text(type.settings.encoding, endMarking, child.byteOrder, type.settings.maxLength)
             }
 
             is TypeLayout.Discriminator -> error("A @Discriminator property is planned apart from the frame")

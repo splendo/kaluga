@@ -68,7 +68,8 @@ object ViewDeltas {
     fun longs(b: ByteArray, first: Int, lim: Int, width: Length, signed: Boolean, step: Length, order: ByteOrder): DeltaCodedLongList =
         DeltaCodedLongList(b, first, count(first, lim, width, step), width, signed, step, order)
 
-    private fun count(first: Int, lim: Int, width: Length, step: Length): Int {
+    /** The number of items of the delta-coded list at [first], which runs to [lim]. */
+    fun count(first: Int, lim: Int, width: Length, step: Length): Int {
         ViewBytes.checkRange(first, 0, lim)
         return DeltaCodec.count(lim - first, width, step)
     }
