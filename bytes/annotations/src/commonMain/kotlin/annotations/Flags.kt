@@ -94,6 +94,27 @@ annotation class Reserved(val before: Int = 0, val after: Int = 0)
 annotation class FlagIndex(val index: Int)
 
 /**
+ * Marks an unsigned integer property (a [UByte], [UShort], [UInt] or [ULong]) as the holder of every bit of its
+ * structure's flag header that no other property claims: no [FlagIndex], presence bit, size selector, packed value,
+ * count or [PresentWhenAllSet] index. Its type fixes the width of the header, so the header is as wide as the property
+ * however few bits the other properties claim, and it must be at least as wide as those bits.
+ *
+ * Decoding sets it to the header with the claimed bits cleared, and encoding sets the header bits it holds, so a bit a
+ * later version of the other side sets is kept and written back as it was read. Encoding a value with a claimed bit
+ * set throws [com.splendo.kaluga.bytes.layout.ClaimedFlagBitsSet]. It takes no bytes of the body.
+ *
+ * A structure with only [FlagIndex] Booleans and an [OtherFlags] property is a word of named bits: held by another
+ * structure, its bytes are its flag header alone.
+ *
+ * A structure has at most one, and it cannot be nullable, [Reserved] or [Trailing], nor carry [FlagIndex], [FlagWidth],
+ * [PresentWhenAllSet] or an annotation that changes how a number is written, such as [Size].
+ */
+@OptIn(ExperimentalSerializationApi::class)
+@SerialInfo
+@Target(AnnotationTarget.PROPERTY)
+annotation class OtherFlags
+
+/**
  * Marks a nullable property whose presence is *derived* from the flag bits at [indices] rather than from a dedicated
  * flag bit of its own: it is present on the wire exactly when all of those bits are set, and reserves no flag bit
  * itself. The listed bits are owned (and reserved) by the properties or flags they belong to. Use for a field gated by
