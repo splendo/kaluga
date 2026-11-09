@@ -1,0 +1,1289 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, macosArm64, tvosArm64, tvosSimulatorArm64, wasmJs, watchosArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.splendo.kaluga.bytes:schema>
+final enum class com.splendo.kaluga.bytes.schema/Order : kotlin/Enum<com.splendo.kaluga.bytes.schema/Order> { // com.splendo.kaluga.bytes.schema/Order|null[0]
+    enum entry LEAST_SIGNIFICANT_FIRST // com.splendo.kaluga.bytes.schema/Order.LEAST_SIGNIFICANT_FIRST|null[0]
+    enum entry MOST_SIGNIFICANT_FIRST // com.splendo.kaluga.bytes.schema/Order.MOST_SIGNIFICANT_FIRST|null[0]
+
+    final val entries // com.splendo.kaluga.bytes.schema/Order.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.splendo.kaluga.bytes.schema/Order> // com.splendo.kaluga.bytes.schema/Order.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.splendo.kaluga.bytes.schema/Order // com.splendo.kaluga.bytes.schema/Order.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.splendo.kaluga.bytes.schema/Order> // com.splendo.kaluga.bytes.schema/Order.values|values#static(){}[0]
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Order.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Order> // com.splendo.kaluga.bytes.schema/Order.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Order.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+final enum class com.splendo.kaluga.bytes.schema/TextEncoding : kotlin/Enum<com.splendo.kaluga.bytes.schema/TextEncoding> { // com.splendo.kaluga.bytes.schema/TextEncoding|null[0]
+    enum entry ASCII // com.splendo.kaluga.bytes.schema/TextEncoding.ASCII|null[0]
+    enum entry ISO_8859_1 // com.splendo.kaluga.bytes.schema/TextEncoding.ISO_8859_1|null[0]
+    enum entry UTF_16 // com.splendo.kaluga.bytes.schema/TextEncoding.UTF_16|null[0]
+    enum entry UTF_8 // com.splendo.kaluga.bytes.schema/TextEncoding.UTF_8|null[0]
+
+    final val entries // com.splendo.kaluga.bytes.schema/TextEncoding.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.splendo.kaluga.bytes.schema/TextEncoding> // com.splendo.kaluga.bytes.schema/TextEncoding.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.splendo.kaluga.bytes.schema/TextEncoding // com.splendo.kaluga.bytes.schema/TextEncoding.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.splendo.kaluga.bytes.schema/TextEncoding> // com.splendo.kaluga.bytes.schema/TextEncoding.values|values#static(){}[0]
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/TextEncoding.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/TextEncoding> // com.splendo.kaluga.bytes.schema/TextEncoding.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/TextEncoding.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+sealed interface com.splendo.kaluga.bytes.schema/CollectionMarking : com.splendo.kaluga.bytes.schema/Marking { // com.splendo.kaluga.bytes.schema/CollectionMarking|null[0]
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/CollectionMarking.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/CollectionMarking> // com.splendo.kaluga.bytes.schema/CollectionMarking.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/CollectionMarking.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+sealed interface com.splendo.kaluga.bytes.schema/Layout { // com.splendo.kaluga.bytes.schema/Layout|null[0]
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Layout.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Layout> // com.splendo.kaluga.bytes.schema/Layout.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Layout.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+sealed interface com.splendo.kaluga.bytes.schema/Marking { // com.splendo.kaluga.bytes.schema/Marking|null[0]
+    final class Count : com.splendo.kaluga.bytes.schema/CollectionMarking { // com.splendo.kaluga.bytes.schema/Marking.Count|null[0]
+        constructor <init>(kotlin.collections/List<kotlin/Int>) // com.splendo.kaluga.bytes.schema/Marking.Count.<init>|<init>(kotlin.collections.List<kotlin.Int>){}[0]
+
+        final val lengths // com.splendo.kaluga.bytes.schema/Marking.Count.lengths|{}lengths[0]
+            final fun <get-lengths>(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Marking.Count.lengths.<get-lengths>|<get-lengths>(){}[0]
+
+        final fun component1(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Marking.Count.component1|component1(){}[0]
+        final fun copy(kotlin.collections/List<kotlin/Int> = ...): com.splendo.kaluga.bytes.schema/Marking.Count // com.splendo.kaluga.bytes.schema/Marking.Count.copy|copy(kotlin.collections.List<kotlin.Int>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.Count.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.Count.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.Count.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Marking.Count> { // com.splendo.kaluga.bytes.schema/Marking.Count.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Marking.Count.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Marking.Count.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Marking.Count.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Marking.Count // com.splendo.kaluga.bytes.schema/Marking.Count.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Marking.Count) // com.splendo.kaluga.bytes.schema/Marking.Count.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Marking.Count){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Marking.Count.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Marking.Count.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.Count> // com.splendo.kaluga.bytes.schema/Marking.Count.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Fixed : com.splendo.kaluga.bytes.schema/TextMarking { // com.splendo.kaluga.bytes.schema/Marking.Fixed|null[0]
+        constructor <init>(kotlin/Int) // com.splendo.kaluga.bytes.schema/Marking.Fixed.<init>|<init>(kotlin.Int){}[0]
+
+        final val length // com.splendo.kaluga.bytes.schema/Marking.Fixed.length|{}length[0]
+            final fun <get-length>(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.Fixed.length.<get-length>|<get-length>(){}[0]
+
+        final fun component1(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.Fixed.component1|component1(){}[0]
+        final fun copy(kotlin/Int = ...): com.splendo.kaluga.bytes.schema/Marking.Fixed // com.splendo.kaluga.bytes.schema/Marking.Fixed.copy|copy(kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.Fixed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.Fixed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.Fixed.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Marking.Fixed> { // com.splendo.kaluga.bytes.schema/Marking.Fixed.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Marking.Fixed.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Marking.Fixed.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Marking.Fixed.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Marking.Fixed // com.splendo.kaluga.bytes.schema/Marking.Fixed.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Marking.Fixed) // com.splendo.kaluga.bytes.schema/Marking.Fixed.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Marking.Fixed){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Marking.Fixed.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.Fixed> // com.splendo.kaluga.bytes.schema/Marking.Fixed.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class FixedCount : com.splendo.kaluga.bytes.schema/CollectionMarking { // com.splendo.kaluga.bytes.schema/Marking.FixedCount|null[0]
+        constructor <init>(kotlin/Int) // com.splendo.kaluga.bytes.schema/Marking.FixedCount.<init>|<init>(kotlin.Int){}[0]
+
+        final val count // com.splendo.kaluga.bytes.schema/Marking.FixedCount.count|{}count[0]
+            final fun <get-count>(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.FixedCount.count.<get-count>|<get-count>(){}[0]
+
+        final fun component1(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.FixedCount.component1|component1(){}[0]
+        final fun copy(kotlin/Int = ...): com.splendo.kaluga.bytes.schema/Marking.FixedCount // com.splendo.kaluga.bytes.schema/Marking.FixedCount.copy|copy(kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.FixedCount.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.FixedCount.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.FixedCount.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Marking.FixedCount> { // com.splendo.kaluga.bytes.schema/Marking.FixedCount.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Marking.FixedCount.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Marking.FixedCount.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Marking.FixedCount.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Marking.FixedCount // com.splendo.kaluga.bytes.schema/Marking.FixedCount.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Marking.FixedCount) // com.splendo.kaluga.bytes.schema/Marking.FixedCount.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Marking.FixedCount){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Marking.FixedCount.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.FixedCount> // com.splendo.kaluga.bytes.schema/Marking.FixedCount.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class FlagCount : com.splendo.kaluga.bytes.schema/CollectionMarking { // com.splendo.kaluga.bytes.schema/Marking.FlagCount|null[0]
+        constructor <init>(kotlin/Int) // com.splendo.kaluga.bytes.schema/Marking.FlagCount.<init>|<init>(kotlin.Int){}[0]
+
+        final val bits // com.splendo.kaluga.bytes.schema/Marking.FlagCount.bits|{}bits[0]
+            final fun <get-bits>(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.FlagCount.bits.<get-bits>|<get-bits>(){}[0]
+
+        final fun component1(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.FlagCount.component1|component1(){}[0]
+        final fun copy(kotlin/Int = ...): com.splendo.kaluga.bytes.schema/Marking.FlagCount // com.splendo.kaluga.bytes.schema/Marking.FlagCount.copy|copy(kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.FlagCount.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.FlagCount.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.FlagCount.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Marking.FlagCount> { // com.splendo.kaluga.bytes.schema/Marking.FlagCount.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Marking.FlagCount.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Marking.FlagCount.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Marking.FlagCount.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Marking.FlagCount // com.splendo.kaluga.bytes.schema/Marking.FlagCount.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Marking.FlagCount) // com.splendo.kaluga.bytes.schema/Marking.FlagCount.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Marking.FlagCount){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Marking.FlagCount.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.FlagCount> // com.splendo.kaluga.bytes.schema/Marking.FlagCount.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class PrefixOverflow : com.splendo.kaluga.bytes.schema/CollectionMarking, com.splendo.kaluga.bytes.schema/TextMarking { // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow|null[0]
+        constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.<init>|<init>(kotlin.String){}[0]
+
+        final val sentinel // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.sentinel|{}sentinel[0]
+            final fun <get-sentinel>(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.sentinel.<get-sentinel>|<get-sentinel>(){}[0]
+
+        final fun component1(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow> { // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow) // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Marking.PrefixOverflow){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow> // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Stuffed : com.splendo.kaluga.bytes.schema/TextMarking { // com.splendo.kaluga.bytes.schema/Marking.Stuffed|null[0]
+        constructor <init>(com.splendo.kaluga.bytes.schema/Stuffing, kotlin/String) // com.splendo.kaluga.bytes.schema/Marking.Stuffed.<init>|<init>(com.splendo.kaluga.bytes.schema.Stuffing;kotlin.String){}[0]
+
+        final val stuffing // com.splendo.kaluga.bytes.schema/Marking.Stuffed.stuffing|{}stuffing[0]
+            final fun <get-stuffing>(): com.splendo.kaluga.bytes.schema/Stuffing // com.splendo.kaluga.bytes.schema/Marking.Stuffed.stuffing.<get-stuffing>|<get-stuffing>(){}[0]
+        final val terminator // com.splendo.kaluga.bytes.schema/Marking.Stuffed.terminator|{}terminator[0]
+            final fun <get-terminator>(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.Stuffed.terminator.<get-terminator>|<get-terminator>(){}[0]
+
+        final fun component1(): com.splendo.kaluga.bytes.schema/Stuffing // com.splendo.kaluga.bytes.schema/Marking.Stuffed.component1|component1(){}[0]
+        final fun component2(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.Stuffed.component2|component2(){}[0]
+        final fun copy(com.splendo.kaluga.bytes.schema/Stuffing = ..., kotlin/String = ...): com.splendo.kaluga.bytes.schema/Marking.Stuffed // com.splendo.kaluga.bytes.schema/Marking.Stuffed.copy|copy(com.splendo.kaluga.bytes.schema.Stuffing;kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.Stuffed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.Stuffed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.Stuffed.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Marking.Stuffed> { // com.splendo.kaluga.bytes.schema/Marking.Stuffed.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Marking.Stuffed.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Marking.Stuffed.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Marking.Stuffed.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Marking.Stuffed // com.splendo.kaluga.bytes.schema/Marking.Stuffed.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Marking.Stuffed) // com.splendo.kaluga.bytes.schema/Marking.Stuffed.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Marking.Stuffed){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Marking.Stuffed.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Marking.Stuffed.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.Stuffed> // com.splendo.kaluga.bytes.schema/Marking.Stuffed.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Terminated : com.splendo.kaluga.bytes.schema/CollectionMarking, com.splendo.kaluga.bytes.schema/TextMarking { // com.splendo.kaluga.bytes.schema/Marking.Terminated|null[0]
+        constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.schema/Marking.Terminated.<init>|<init>(kotlin.String){}[0]
+
+        final val terminator // com.splendo.kaluga.bytes.schema/Marking.Terminated.terminator|{}terminator[0]
+            final fun <get-terminator>(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.Terminated.terminator.<get-terminator>|<get-terminator>(){}[0]
+
+        final fun component1(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.Terminated.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): com.splendo.kaluga.bytes.schema/Marking.Terminated // com.splendo.kaluga.bytes.schema/Marking.Terminated.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.Terminated.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.Terminated.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.Terminated.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Marking.Terminated> { // com.splendo.kaluga.bytes.schema/Marking.Terminated.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Marking.Terminated.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Marking.Terminated.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Marking.Terminated.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Marking.Terminated // com.splendo.kaluga.bytes.schema/Marking.Terminated.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Marking.Terminated) // com.splendo.kaluga.bytes.schema/Marking.Terminated.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Marking.Terminated){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Marking.Terminated.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.Terminated> // com.splendo.kaluga.bytes.schema/Marking.Terminated.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final object NullTerminated : com.splendo.kaluga.bytes.schema/TextMarking, kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Marking.NullTerminated|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.hashCode|hashCode(){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.NullTerminated> // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.toString|toString(){}[0]
+    }
+
+    final object Prefix16 : com.splendo.kaluga.bytes.schema/CollectionMarking, com.splendo.kaluga.bytes.schema/TextMarking, kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Marking.Prefix16|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.Prefix16.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.Prefix16.hashCode|hashCode(){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.Prefix16> // com.splendo.kaluga.bytes.schema/Marking.Prefix16.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Marking.Prefix16.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.Prefix16.toString|toString(){}[0]
+    }
+
+    final object Prefix8 : com.splendo.kaluga.bytes.schema/CollectionMarking, com.splendo.kaluga.bytes.schema/TextMarking, kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Marking.Prefix8|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.Prefix8.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.Prefix8.hashCode|hashCode(){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.Prefix8> // com.splendo.kaluga.bytes.schema/Marking.Prefix8.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Marking.Prefix8.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.Prefix8.toString|toString(){}[0]
+    }
+
+    final object Unmarked : com.splendo.kaluga.bytes.schema/CollectionMarking, com.splendo.kaluga.bytes.schema/TextMarking, kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Marking.Unmarked|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.Unmarked.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.Unmarked.hashCode|hashCode(){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.Unmarked> // com.splendo.kaluga.bytes.schema/Marking.Unmarked.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Marking.Unmarked.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.Unmarked.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.splendo.kaluga.bytes.schema/Stuffing { // com.splendo.kaluga.bytes.schema/Stuffing|null[0]
+    final class CSafe : com.splendo.kaluga.bytes.schema/Stuffing { // com.splendo.kaluga.bytes.schema/Stuffing.CSafe|null[0]
+        constructor <init>(kotlin/String, kotlin/String) // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+        final val escape // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.escape|{}escape[0]
+            final fun <get-escape>(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.escape.<get-escape>|<get-escape>(){}[0]
+        final val mask // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.mask|{}mask[0]
+            final fun <get-mask>(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.mask.<get-mask>|<get-mask>(){}[0]
+
+        final fun component1(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.component1|component1(){}[0]
+        final fun component2(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String = ...): com.splendo.kaluga.bytes.schema/Stuffing.CSafe // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.copy|copy(kotlin.String;kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Stuffing.CSafe> { // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Stuffing.CSafe // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Stuffing.CSafe) // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Stuffing.CSafe){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Stuffing.CSafe> // com.splendo.kaluga.bytes.schema/Stuffing.CSafe.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Slip : com.splendo.kaluga.bytes.schema/Stuffing { // com.splendo.kaluga.bytes.schema/Stuffing.Slip|null[0]
+        constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/String) // com.splendo.kaluga.bytes.schema/Stuffing.Slip.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+
+        final val end // com.splendo.kaluga.bytes.schema/Stuffing.Slip.end|{}end[0]
+            final fun <get-end>(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Slip.end.<get-end>|<get-end>(){}[0]
+        final val escape // com.splendo.kaluga.bytes.schema/Stuffing.Slip.escape|{}escape[0]
+            final fun <get-escape>(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Slip.escape.<get-escape>|<get-escape>(){}[0]
+        final val escapedEnd // com.splendo.kaluga.bytes.schema/Stuffing.Slip.escapedEnd|{}escapedEnd[0]
+            final fun <get-escapedEnd>(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Slip.escapedEnd.<get-escapedEnd>|<get-escapedEnd>(){}[0]
+        final val escapedEsc // com.splendo.kaluga.bytes.schema/Stuffing.Slip.escapedEsc|{}escapedEsc[0]
+            final fun <get-escapedEsc>(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Slip.escapedEsc.<get-escapedEsc>|<get-escapedEsc>(){}[0]
+
+        final fun component1(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Slip.component1|component1(){}[0]
+        final fun component2(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Slip.component2|component2(){}[0]
+        final fun component3(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Slip.component3|component3(){}[0]
+        final fun component4(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Slip.component4|component4(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ...): com.splendo.kaluga.bytes.schema/Stuffing.Slip // com.splendo.kaluga.bytes.schema/Stuffing.Slip.copy|copy(kotlin.String;kotlin.String;kotlin.String;kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Stuffing.Slip.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Stuffing.Slip.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Slip.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Stuffing.Slip> { // com.splendo.kaluga.bytes.schema/Stuffing.Slip.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Stuffing.Slip.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Stuffing.Slip.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Stuffing.Slip.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Stuffing.Slip // com.splendo.kaluga.bytes.schema/Stuffing.Slip.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Stuffing.Slip) // com.splendo.kaluga.bytes.schema/Stuffing.Slip.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Stuffing.Slip){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Stuffing.Slip.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Stuffing.Slip> // com.splendo.kaluga.bytes.schema/Stuffing.Slip.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Xor : com.splendo.kaluga.bytes.schema/Stuffing { // com.splendo.kaluga.bytes.schema/Stuffing.Xor|null[0]
+        constructor <init>(kotlin/String, kotlin/String, kotlin.collections/List<kotlin/String>, kotlin/String) // com.splendo.kaluga.bytes.schema/Stuffing.Xor.<init>|<init>(kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.String){}[0]
+
+        final val additional // com.splendo.kaluga.bytes.schema/Stuffing.Xor.additional|{}additional[0]
+            final fun <get-additional>(): kotlin.collections/List<kotlin/String> // com.splendo.kaluga.bytes.schema/Stuffing.Xor.additional.<get-additional>|<get-additional>(){}[0]
+        final val delimiter // com.splendo.kaluga.bytes.schema/Stuffing.Xor.delimiter|{}delimiter[0]
+            final fun <get-delimiter>(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Xor.delimiter.<get-delimiter>|<get-delimiter>(){}[0]
+        final val escape // com.splendo.kaluga.bytes.schema/Stuffing.Xor.escape|{}escape[0]
+            final fun <get-escape>(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Xor.escape.<get-escape>|<get-escape>(){}[0]
+        final val key // com.splendo.kaluga.bytes.schema/Stuffing.Xor.key|{}key[0]
+            final fun <get-key>(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Xor.key.<get-key>|<get-key>(){}[0]
+
+        final fun component1(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Xor.component1|component1(){}[0]
+        final fun component2(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Xor.component2|component2(){}[0]
+        final fun component3(): kotlin.collections/List<kotlin/String> // com.splendo.kaluga.bytes.schema/Stuffing.Xor.component3|component3(){}[0]
+        final fun component4(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Xor.component4|component4(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/String = ...): com.splendo.kaluga.bytes.schema/Stuffing.Xor // com.splendo.kaluga.bytes.schema/Stuffing.Xor.copy|copy(kotlin.String;kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Stuffing.Xor.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Stuffing.Xor.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Xor.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Stuffing.Xor> { // com.splendo.kaluga.bytes.schema/Stuffing.Xor.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Stuffing.Xor.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Stuffing.Xor.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Stuffing.Xor.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Stuffing.Xor // com.splendo.kaluga.bytes.schema/Stuffing.Xor.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Stuffing.Xor) // com.splendo.kaluga.bytes.schema/Stuffing.Xor.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Stuffing.Xor){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Stuffing.Xor.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Stuffing.Xor.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Stuffing.Xor> // com.splendo.kaluga.bytes.schema/Stuffing.Xor.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final object Cobs : com.splendo.kaluga.bytes.schema/Stuffing, kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Stuffing.Cobs|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Stuffing.Cobs.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Stuffing.Cobs.hashCode|hashCode(){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Stuffing.Cobs> // com.splendo.kaluga.bytes.schema/Stuffing.Cobs.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Stuffing.Cobs.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Stuffing.Cobs.toString|toString(){}[0]
+    }
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Stuffing.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Stuffing> // com.splendo.kaluga.bytes.schema/Stuffing.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Stuffing.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+sealed interface com.splendo.kaluga.bytes.schema/TextMarking : com.splendo.kaluga.bytes.schema/Marking { // com.splendo.kaluga.bytes.schema/TextMarking|null[0]
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/TextMarking.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/TextMarking> // com.splendo.kaluga.bytes.schema/TextMarking.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/TextMarking.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+sealed interface com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type|null[0]
+    final class Character : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Character|null[0]
+        constructor <init>(com.splendo.kaluga.bytes.schema/TextEncoding) // com.splendo.kaluga.bytes.schema/Type.Character.<init>|<init>(com.splendo.kaluga.bytes.schema.TextEncoding){}[0]
+
+        final val encoding // com.splendo.kaluga.bytes.schema/Type.Character.encoding|{}encoding[0]
+            final fun <get-encoding>(): com.splendo.kaluga.bytes.schema/TextEncoding // com.splendo.kaluga.bytes.schema/Type.Character.encoding.<get-encoding>|<get-encoding>(){}[0]
+
+        final fun component1(): com.splendo.kaluga.bytes.schema/TextEncoding // com.splendo.kaluga.bytes.schema/Type.Character.component1|component1(){}[0]
+        final fun copy(com.splendo.kaluga.bytes.schema/TextEncoding = ...): com.splendo.kaluga.bytes.schema/Type.Character // com.splendo.kaluga.bytes.schema/Type.Character.copy|copy(com.splendo.kaluga.bytes.schema.TextEncoding){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Character.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Character.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Character.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Character> { // com.splendo.kaluga.bytes.schema/Type.Character.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.Character.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Character.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Character.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Character // com.splendo.kaluga.bytes.schema/Type.Character.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Character) // com.splendo.kaluga.bytes.schema/Type.Character.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Character){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.Character.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.Character.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Character> // com.splendo.kaluga.bytes.schema/Type.Character.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Contextual : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Contextual|null[0]
+        constructor <init>(kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field>) // com.splendo.kaluga.bytes.schema/Type.Contextual.<init>|<init>(kotlin.collections.List<com.splendo.kaluga.bytes.schema.Field>){}[0]
+
+        final val elements // com.splendo.kaluga.bytes.schema/Type.Contextual.elements|{}elements[0]
+            final fun <get-elements>(): kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> // com.splendo.kaluga.bytes.schema/Type.Contextual.elements.<get-elements>|<get-elements>(){}[0]
+
+        final fun component1(): kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> // com.splendo.kaluga.bytes.schema/Type.Contextual.component1|component1(){}[0]
+        final fun copy(kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> = ...): com.splendo.kaluga.bytes.schema/Type.Contextual // com.splendo.kaluga.bytes.schema/Type.Contextual.copy|copy(kotlin.collections.List<com.splendo.kaluga.bytes.schema.Field>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Contextual.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Contextual.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Contextual.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Contextual> { // com.splendo.kaluga.bytes.schema/Type.Contextual.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.Contextual.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Contextual.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Contextual.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Contextual // com.splendo.kaluga.bytes.schema/Type.Contextual.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Contextual) // com.splendo.kaluga.bytes.schema/Type.Contextual.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Contextual){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.Contextual.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.Contextual.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Contextual> // com.splendo.kaluga.bytes.schema/Type.Contextual.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Decimal : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Decimal|null[0]
+        constructor <init>(kotlin.collections/List<kotlin/Int>) // com.splendo.kaluga.bytes.schema/Type.Decimal.<init>|<init>(kotlin.collections.List<kotlin.Int>){}[0]
+
+        final val lengths // com.splendo.kaluga.bytes.schema/Type.Decimal.lengths|{}lengths[0]
+            final fun <get-lengths>(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Type.Decimal.lengths.<get-lengths>|<get-lengths>(){}[0]
+
+        final fun component1(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Type.Decimal.component1|component1(){}[0]
+        final fun copy(kotlin.collections/List<kotlin/Int> = ...): com.splendo.kaluga.bytes.schema/Type.Decimal // com.splendo.kaluga.bytes.schema/Type.Decimal.copy|copy(kotlin.collections.List<kotlin.Int>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Decimal.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Decimal.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Decimal.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Decimal> { // com.splendo.kaluga.bytes.schema/Type.Decimal.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.Decimal.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Decimal.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Decimal.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Decimal // com.splendo.kaluga.bytes.schema/Type.Decimal.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Decimal) // com.splendo.kaluga.bytes.schema/Type.Decimal.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Decimal){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.Decimal.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.Decimal.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Decimal> // com.splendo.kaluga.bytes.schema/Type.Decimal.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Discriminator : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Discriminator|null[0]
+        constructor <init>(kotlin.collections/List<kotlin/Int>, kotlin/Boolean = ...) // com.splendo.kaluga.bytes.schema/Type.Discriminator.<init>|<init>(kotlin.collections.List<kotlin.Int>;kotlin.Boolean){}[0]
+
+        final val lengths // com.splendo.kaluga.bytes.schema/Type.Discriminator.lengths|{}lengths[0]
+            final fun <get-lengths>(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Type.Discriminator.lengths.<get-lengths>|<get-lengths>(){}[0]
+        final val signed // com.splendo.kaluga.bytes.schema/Type.Discriminator.signed|{}signed[0]
+            final fun <get-signed>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Discriminator.signed.<get-signed>|<get-signed>(){}[0]
+
+        final fun component1(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Type.Discriminator.component1|component1(){}[0]
+        final fun component2(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Discriminator.component2|component2(){}[0]
+        final fun copy(kotlin.collections/List<kotlin/Int> = ..., kotlin/Boolean = ...): com.splendo.kaluga.bytes.schema/Type.Discriminator // com.splendo.kaluga.bytes.schema/Type.Discriminator.copy|copy(kotlin.collections.List<kotlin.Int>;kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Discriminator.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Discriminator.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Discriminator.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Discriminator> { // com.splendo.kaluga.bytes.schema/Type.Discriminator.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.Discriminator.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Discriminator.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Discriminator.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Discriminator // com.splendo.kaluga.bytes.schema/Type.Discriminator.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Discriminator) // com.splendo.kaluga.bytes.schema/Type.Discriminator.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Discriminator){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.Discriminator.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.Discriminator.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Discriminator> // com.splendo.kaluga.bytes.schema/Type.Discriminator.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Enumeration : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Enumeration|null[0]
+        constructor <init>(kotlin/String? = ..., kotlin/Boolean, kotlin.collections/List<com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry>) // com.splendo.kaluga.bytes.schema/Type.Enumeration.<init>|<init>(kotlin.String?;kotlin.Boolean;kotlin.collections.List<com.splendo.kaluga.bytes.schema.Type.Enumeration.Entry>){}[0]
+
+        final val definition // com.splendo.kaluga.bytes.schema/Type.Enumeration.definition|{}definition[0]
+            final fun <get-definition>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Enumeration.definition.<get-definition>|<get-definition>(){}[0]
+        final val open // com.splendo.kaluga.bytes.schema/Type.Enumeration.open|{}open[0]
+            final fun <get-open>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Enumeration.open.<get-open>|<get-open>(){}[0]
+        final val values // com.splendo.kaluga.bytes.schema/Type.Enumeration.values|{}values[0]
+            final fun <get-values>(): kotlin.collections/List<com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry> // com.splendo.kaluga.bytes.schema/Type.Enumeration.values.<get-values>|<get-values>(){}[0]
+
+        final fun component1(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Enumeration.component1|component1(){}[0]
+        final fun component2(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Enumeration.component2|component2(){}[0]
+        final fun component3(): kotlin.collections/List<com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry> // com.splendo.kaluga.bytes.schema/Type.Enumeration.component3|component3(){}[0]
+        final fun copy(kotlin/String? = ..., kotlin/Boolean = ..., kotlin.collections/List<com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry> = ...): com.splendo.kaluga.bytes.schema/Type.Enumeration // com.splendo.kaluga.bytes.schema/Type.Enumeration.copy|copy(kotlin.String?;kotlin.Boolean;kotlin.collections.List<com.splendo.kaluga.bytes.schema.Type.Enumeration.Entry>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Enumeration.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Enumeration.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Enumeration.toString|toString(){}[0]
+
+        final class Entry { // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry|null[0]
+            constructor <init>(kotlin/String, kotlin/String? = ..., kotlin/Long) // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.<init>|<init>(kotlin.String;kotlin.String?;kotlin.Long){}[0]
+
+            final val doc // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.doc|{}doc[0]
+                final fun <get-doc>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.doc.<get-doc>|<get-doc>(){}[0]
+            final val name // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.name|{}name[0]
+                final fun <get-name>(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.name.<get-name>|<get-name>(){}[0]
+            final val value // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.value|{}value[0]
+                final fun <get-value>(): kotlin/Long // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.value.<get-value>|<get-value>(){}[0]
+
+            final fun component1(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.component1|component1(){}[0]
+            final fun component2(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.component2|component2(){}[0]
+            final fun component3(): kotlin/Long // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.component3|component3(){}[0]
+            final fun copy(kotlin/String = ..., kotlin/String? = ..., kotlin/Long = ...): com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.copy|copy(kotlin.String;kotlin.String?;kotlin.Long){}[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.toString|toString(){}[0]
+
+            final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry> { // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.$serializer|null[0]
+                final val descriptor // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.$serializer.descriptor|{}descriptor[0]
+                    final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+                final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.$serializer.childSerializers|childSerializers(){}[0]
+                final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+                final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry) // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Enumeration.Entry){}[0]
+            }
+
+            final object Companion { // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.Companion|null[0]
+                final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry> // com.splendo.kaluga.bytes.schema/Type.Enumeration.Entry.Companion.serializer|serializer(){}[0]
+            }
+        }
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Enumeration> { // com.splendo.kaluga.bytes.schema/Type.Enumeration.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.Enumeration.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Enumeration.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Enumeration.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Enumeration // com.splendo.kaluga.bytes.schema/Type.Enumeration.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Enumeration) // com.splendo.kaluga.bytes.schema/Type.Enumeration.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Enumeration){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.Enumeration.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.Enumeration.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Enumeration> // com.splendo.kaluga.bytes.schema/Type.Enumeration.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class ListOf : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.ListOf|null[0]
+        constructor <init>(com.splendo.kaluga.bytes.schema/CollectionMarking, com.splendo.kaluga.bytes.schema/Delta? = ..., kotlin/Boolean = ..., com.splendo.kaluga.bytes.schema/Stuffing? = ..., com.splendo.kaluga.bytes.schema/Field) // com.splendo.kaluga.bytes.schema/Type.ListOf.<init>|<init>(com.splendo.kaluga.bytes.schema.CollectionMarking;com.splendo.kaluga.bytes.schema.Delta?;kotlin.Boolean;com.splendo.kaluga.bytes.schema.Stuffing?;com.splendo.kaluga.bytes.schema.Field){}[0]
+
+        final val delta // com.splendo.kaluga.bytes.schema/Type.ListOf.delta|{}delta[0]
+            final fun <get-delta>(): com.splendo.kaluga.bytes.schema/Delta? // com.splendo.kaluga.bytes.schema/Type.ListOf.delta.<get-delta>|<get-delta>(){}[0]
+        final val item // com.splendo.kaluga.bytes.schema/Type.ListOf.item|{}item[0]
+            final fun <get-item>(): com.splendo.kaluga.bytes.schema/Field // com.splendo.kaluga.bytes.schema/Type.ListOf.item.<get-item>|<get-item>(){}[0]
+        final val marking // com.splendo.kaluga.bytes.schema/Type.ListOf.marking|{}marking[0]
+            final fun <get-marking>(): com.splendo.kaluga.bytes.schema/CollectionMarking // com.splendo.kaluga.bytes.schema/Type.ListOf.marking.<get-marking>|<get-marking>(){}[0]
+        final val nullIfEmpty // com.splendo.kaluga.bytes.schema/Type.ListOf.nullIfEmpty|{}nullIfEmpty[0]
+            final fun <get-nullIfEmpty>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.ListOf.nullIfEmpty.<get-nullIfEmpty>|<get-nullIfEmpty>(){}[0]
+        final val stuffing // com.splendo.kaluga.bytes.schema/Type.ListOf.stuffing|{}stuffing[0]
+            final fun <get-stuffing>(): com.splendo.kaluga.bytes.schema/Stuffing? // com.splendo.kaluga.bytes.schema/Type.ListOf.stuffing.<get-stuffing>|<get-stuffing>(){}[0]
+
+        final fun component1(): com.splendo.kaluga.bytes.schema/CollectionMarking // com.splendo.kaluga.bytes.schema/Type.ListOf.component1|component1(){}[0]
+        final fun component2(): com.splendo.kaluga.bytes.schema/Delta? // com.splendo.kaluga.bytes.schema/Type.ListOf.component2|component2(){}[0]
+        final fun component3(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.ListOf.component3|component3(){}[0]
+        final fun component4(): com.splendo.kaluga.bytes.schema/Stuffing? // com.splendo.kaluga.bytes.schema/Type.ListOf.component4|component4(){}[0]
+        final fun component5(): com.splendo.kaluga.bytes.schema/Field // com.splendo.kaluga.bytes.schema/Type.ListOf.component5|component5(){}[0]
+        final fun copy(com.splendo.kaluga.bytes.schema/CollectionMarking = ..., com.splendo.kaluga.bytes.schema/Delta? = ..., kotlin/Boolean = ..., com.splendo.kaluga.bytes.schema/Stuffing? = ..., com.splendo.kaluga.bytes.schema/Field = ...): com.splendo.kaluga.bytes.schema/Type.ListOf // com.splendo.kaluga.bytes.schema/Type.ListOf.copy|copy(com.splendo.kaluga.bytes.schema.CollectionMarking;com.splendo.kaluga.bytes.schema.Delta?;kotlin.Boolean;com.splendo.kaluga.bytes.schema.Stuffing?;com.splendo.kaluga.bytes.schema.Field){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.ListOf.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.ListOf.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.ListOf.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.ListOf> { // com.splendo.kaluga.bytes.schema/Type.ListOf.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.ListOf.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.ListOf.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.ListOf.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.ListOf // com.splendo.kaluga.bytes.schema/Type.ListOf.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.ListOf) // com.splendo.kaluga.bytes.schema/Type.ListOf.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.ListOf){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.ListOf.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.ListOf.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.ListOf> // com.splendo.kaluga.bytes.schema/Type.ListOf.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class MapOf : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.MapOf|null[0]
+        constructor <init>(com.splendo.kaluga.bytes.schema/CollectionMarking, com.splendo.kaluga.bytes.schema/Delta? = ..., kotlin/Boolean = ..., com.splendo.kaluga.bytes.schema/Stuffing? = ..., com.splendo.kaluga.bytes.schema/Field, com.splendo.kaluga.bytes.schema/Field) // com.splendo.kaluga.bytes.schema/Type.MapOf.<init>|<init>(com.splendo.kaluga.bytes.schema.CollectionMarking;com.splendo.kaluga.bytes.schema.Delta?;kotlin.Boolean;com.splendo.kaluga.bytes.schema.Stuffing?;com.splendo.kaluga.bytes.schema.Field;com.splendo.kaluga.bytes.schema.Field){}[0]
+
+        final val delta // com.splendo.kaluga.bytes.schema/Type.MapOf.delta|{}delta[0]
+            final fun <get-delta>(): com.splendo.kaluga.bytes.schema/Delta? // com.splendo.kaluga.bytes.schema/Type.MapOf.delta.<get-delta>|<get-delta>(){}[0]
+        final val key // com.splendo.kaluga.bytes.schema/Type.MapOf.key|{}key[0]
+            final fun <get-key>(): com.splendo.kaluga.bytes.schema/Field // com.splendo.kaluga.bytes.schema/Type.MapOf.key.<get-key>|<get-key>(){}[0]
+        final val marking // com.splendo.kaluga.bytes.schema/Type.MapOf.marking|{}marking[0]
+            final fun <get-marking>(): com.splendo.kaluga.bytes.schema/CollectionMarking // com.splendo.kaluga.bytes.schema/Type.MapOf.marking.<get-marking>|<get-marking>(){}[0]
+        final val nullIfEmpty // com.splendo.kaluga.bytes.schema/Type.MapOf.nullIfEmpty|{}nullIfEmpty[0]
+            final fun <get-nullIfEmpty>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.MapOf.nullIfEmpty.<get-nullIfEmpty>|<get-nullIfEmpty>(){}[0]
+        final val stuffing // com.splendo.kaluga.bytes.schema/Type.MapOf.stuffing|{}stuffing[0]
+            final fun <get-stuffing>(): com.splendo.kaluga.bytes.schema/Stuffing? // com.splendo.kaluga.bytes.schema/Type.MapOf.stuffing.<get-stuffing>|<get-stuffing>(){}[0]
+        final val value // com.splendo.kaluga.bytes.schema/Type.MapOf.value|{}value[0]
+            final fun <get-value>(): com.splendo.kaluga.bytes.schema/Field // com.splendo.kaluga.bytes.schema/Type.MapOf.value.<get-value>|<get-value>(){}[0]
+
+        final fun component1(): com.splendo.kaluga.bytes.schema/CollectionMarking // com.splendo.kaluga.bytes.schema/Type.MapOf.component1|component1(){}[0]
+        final fun component2(): com.splendo.kaluga.bytes.schema/Delta? // com.splendo.kaluga.bytes.schema/Type.MapOf.component2|component2(){}[0]
+        final fun component3(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.MapOf.component3|component3(){}[0]
+        final fun component4(): com.splendo.kaluga.bytes.schema/Stuffing? // com.splendo.kaluga.bytes.schema/Type.MapOf.component4|component4(){}[0]
+        final fun component5(): com.splendo.kaluga.bytes.schema/Field // com.splendo.kaluga.bytes.schema/Type.MapOf.component5|component5(){}[0]
+        final fun component6(): com.splendo.kaluga.bytes.schema/Field // com.splendo.kaluga.bytes.schema/Type.MapOf.component6|component6(){}[0]
+        final fun copy(com.splendo.kaluga.bytes.schema/CollectionMarking = ..., com.splendo.kaluga.bytes.schema/Delta? = ..., kotlin/Boolean = ..., com.splendo.kaluga.bytes.schema/Stuffing? = ..., com.splendo.kaluga.bytes.schema/Field = ..., com.splendo.kaluga.bytes.schema/Field = ...): com.splendo.kaluga.bytes.schema/Type.MapOf // com.splendo.kaluga.bytes.schema/Type.MapOf.copy|copy(com.splendo.kaluga.bytes.schema.CollectionMarking;com.splendo.kaluga.bytes.schema.Delta?;kotlin.Boolean;com.splendo.kaluga.bytes.schema.Stuffing?;com.splendo.kaluga.bytes.schema.Field;com.splendo.kaluga.bytes.schema.Field){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.MapOf.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.MapOf.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.MapOf.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.MapOf> { // com.splendo.kaluga.bytes.schema/Type.MapOf.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.MapOf.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.MapOf.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.MapOf.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.MapOf // com.splendo.kaluga.bytes.schema/Type.MapOf.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.MapOf) // com.splendo.kaluga.bytes.schema/Type.MapOf.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.MapOf){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.MapOf.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.MapOf.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.MapOf> // com.splendo.kaluga.bytes.schema/Type.MapOf.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class MedFloat : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.MedFloat|null[0]
+        constructor <init>(kotlin.collections/List<kotlin/Int>) // com.splendo.kaluga.bytes.schema/Type.MedFloat.<init>|<init>(kotlin.collections.List<kotlin.Int>){}[0]
+
+        final val lengths // com.splendo.kaluga.bytes.schema/Type.MedFloat.lengths|{}lengths[0]
+            final fun <get-lengths>(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Type.MedFloat.lengths.<get-lengths>|<get-lengths>(){}[0]
+
+        final fun component1(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Type.MedFloat.component1|component1(){}[0]
+        final fun copy(kotlin.collections/List<kotlin/Int> = ...): com.splendo.kaluga.bytes.schema/Type.MedFloat // com.splendo.kaluga.bytes.schema/Type.MedFloat.copy|copy(kotlin.collections.List<kotlin.Int>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.MedFloat.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.MedFloat.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.MedFloat.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.MedFloat> { // com.splendo.kaluga.bytes.schema/Type.MedFloat.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.MedFloat.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.MedFloat.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.MedFloat.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.MedFloat // com.splendo.kaluga.bytes.schema/Type.MedFloat.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.MedFloat) // com.splendo.kaluga.bytes.schema/Type.MedFloat.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.MedFloat){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.MedFloat.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.MedFloat.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.MedFloat> // com.splendo.kaluga.bytes.schema/Type.MedFloat.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Natural : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Natural|null[0]
+        constructor <init>(kotlin/Int? = ..., kotlin.collections/List<kotlin/Int>? = ..., kotlin/Boolean = ...) // com.splendo.kaluga.bytes.schema/Type.Natural.<init>|<init>(kotlin.Int?;kotlin.collections.List<kotlin.Int>?;kotlin.Boolean){}[0]
+
+        final val flagBits // com.splendo.kaluga.bytes.schema/Type.Natural.flagBits|{}flagBits[0]
+            final fun <get-flagBits>(): kotlin/Int? // com.splendo.kaluga.bytes.schema/Type.Natural.flagBits.<get-flagBits>|<get-flagBits>(){}[0]
+        final val lengths // com.splendo.kaluga.bytes.schema/Type.Natural.lengths|{}lengths[0]
+            final fun <get-lengths>(): kotlin.collections/List<kotlin/Int>? // com.splendo.kaluga.bytes.schema/Type.Natural.lengths.<get-lengths>|<get-lengths>(){}[0]
+        final val signed // com.splendo.kaluga.bytes.schema/Type.Natural.signed|{}signed[0]
+            final fun <get-signed>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Natural.signed.<get-signed>|<get-signed>(){}[0]
+
+        final fun component1(): kotlin/Int? // com.splendo.kaluga.bytes.schema/Type.Natural.component1|component1(){}[0]
+        final fun component2(): kotlin.collections/List<kotlin/Int>? // com.splendo.kaluga.bytes.schema/Type.Natural.component2|component2(){}[0]
+        final fun component3(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Natural.component3|component3(){}[0]
+        final fun copy(kotlin/Int? = ..., kotlin.collections/List<kotlin/Int>? = ..., kotlin/Boolean = ...): com.splendo.kaluga.bytes.schema/Type.Natural // com.splendo.kaluga.bytes.schema/Type.Natural.copy|copy(kotlin.Int?;kotlin.collections.List<kotlin.Int>?;kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Natural.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Natural.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Natural.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Natural> { // com.splendo.kaluga.bytes.schema/Type.Natural.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.Natural.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Natural.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Natural.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Natural // com.splendo.kaluga.bytes.schema/Type.Natural.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Natural) // com.splendo.kaluga.bytes.schema/Type.Natural.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Natural){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.Natural.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.Natural.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Natural> // com.splendo.kaluga.bytes.schema/Type.Natural.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Open : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Open|null[0]
+        constructor <init>(kotlin.collections/Map<kotlin/String, kotlin/String>, kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field>) // com.splendo.kaluga.bytes.schema/Type.Open.<init>|<init>(kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.List<com.splendo.kaluga.bytes.schema.Field>){}[0]
+
+        final val discriminators // com.splendo.kaluga.bytes.schema/Type.Open.discriminators|{}discriminators[0]
+            final fun <get-discriminators>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.splendo.kaluga.bytes.schema/Type.Open.discriminators.<get-discriminators>|<get-discriminators>(){}[0]
+        final val options // com.splendo.kaluga.bytes.schema/Type.Open.options|{}options[0]
+            final fun <get-options>(): kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> // com.splendo.kaluga.bytes.schema/Type.Open.options.<get-options>|<get-options>(){}[0]
+
+        final fun component1(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.splendo.kaluga.bytes.schema/Type.Open.component1|component1(){}[0]
+        final fun component2(): kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> // com.splendo.kaluga.bytes.schema/Type.Open.component2|component2(){}[0]
+        final fun copy(kotlin.collections/Map<kotlin/String, kotlin/String> = ..., kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> = ...): com.splendo.kaluga.bytes.schema/Type.Open // com.splendo.kaluga.bytes.schema/Type.Open.copy|copy(kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.List<com.splendo.kaluga.bytes.schema.Field>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Open.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Open.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Open.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Open> { // com.splendo.kaluga.bytes.schema/Type.Open.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.Open.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Open.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Open.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Open // com.splendo.kaluga.bytes.schema/Type.Open.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Open) // com.splendo.kaluga.bytes.schema/Type.Open.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Open){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.Open.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.Open.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Open> // com.splendo.kaluga.bytes.schema/Type.Open.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class OtherFlags : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.OtherFlags|null[0]
+        constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.schema/Type.OtherFlags.<init>|<init>(kotlin.String){}[0]
+
+        final val definition // com.splendo.kaluga.bytes.schema/Type.OtherFlags.definition|{}definition[0]
+            final fun <get-definition>(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.OtherFlags.definition.<get-definition>|<get-definition>(){}[0]
+
+        final fun component1(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.OtherFlags.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): com.splendo.kaluga.bytes.schema/Type.OtherFlags // com.splendo.kaluga.bytes.schema/Type.OtherFlags.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.OtherFlags.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.OtherFlags.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.OtherFlags.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.OtherFlags> { // com.splendo.kaluga.bytes.schema/Type.OtherFlags.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.OtherFlags.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.OtherFlags.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.OtherFlags.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.OtherFlags // com.splendo.kaluga.bytes.schema/Type.OtherFlags.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.OtherFlags) // com.splendo.kaluga.bytes.schema/Type.OtherFlags.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.OtherFlags){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.OtherFlags.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.OtherFlags> // com.splendo.kaluga.bytes.schema/Type.OtherFlags.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Range : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Range|null[0]
+        constructor <init>(kotlin.collections/List<kotlin/Int>, kotlin/Double, kotlin/Double) // com.splendo.kaluga.bytes.schema/Type.Range.<init>|<init>(kotlin.collections.List<kotlin.Int>;kotlin.Double;kotlin.Double){}[0]
+
+        final val lengths // com.splendo.kaluga.bytes.schema/Type.Range.lengths|{}lengths[0]
+            final fun <get-lengths>(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Type.Range.lengths.<get-lengths>|<get-lengths>(){}[0]
+        final val max // com.splendo.kaluga.bytes.schema/Type.Range.max|{}max[0]
+            final fun <get-max>(): kotlin/Double // com.splendo.kaluga.bytes.schema/Type.Range.max.<get-max>|<get-max>(){}[0]
+        final val min // com.splendo.kaluga.bytes.schema/Type.Range.min|{}min[0]
+            final fun <get-min>(): kotlin/Double // com.splendo.kaluga.bytes.schema/Type.Range.min.<get-min>|<get-min>(){}[0]
+
+        final fun component1(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Type.Range.component1|component1(){}[0]
+        final fun component2(): kotlin/Double // com.splendo.kaluga.bytes.schema/Type.Range.component2|component2(){}[0]
+        final fun component3(): kotlin/Double // com.splendo.kaluga.bytes.schema/Type.Range.component3|component3(){}[0]
+        final fun copy(kotlin.collections/List<kotlin/Int> = ..., kotlin/Double = ..., kotlin/Double = ...): com.splendo.kaluga.bytes.schema/Type.Range // com.splendo.kaluga.bytes.schema/Type.Range.copy|copy(kotlin.collections.List<kotlin.Int>;kotlin.Double;kotlin.Double){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Range.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Range.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Range.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Range> { // com.splendo.kaluga.bytes.schema/Type.Range.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.Range.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Range.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Range.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Range // com.splendo.kaluga.bytes.schema/Type.Range.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Range) // com.splendo.kaluga.bytes.schema/Type.Range.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Range){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.Range.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.Range.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Range> // com.splendo.kaluga.bytes.schema/Type.Range.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Scalar : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Scalar|null[0]
+        constructor <init>(kotlin.collections/List<kotlin/Int>, kotlin/Boolean = ..., kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int) // com.splendo.kaluga.bytes.schema/Type.Scalar.<init>|<init>(kotlin.collections.List<kotlin.Int>;kotlin.Boolean;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+        final val binaryExponent // com.splendo.kaluga.bytes.schema/Type.Scalar.binaryExponent|{}binaryExponent[0]
+            final fun <get-binaryExponent>(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Scalar.binaryExponent.<get-binaryExponent>|<get-binaryExponent>(){}[0]
+        final val decimalExponent // com.splendo.kaluga.bytes.schema/Type.Scalar.decimalExponent|{}decimalExponent[0]
+            final fun <get-decimalExponent>(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Scalar.decimalExponent.<get-decimalExponent>|<get-decimalExponent>(){}[0]
+        final val lengths // com.splendo.kaluga.bytes.schema/Type.Scalar.lengths|{}lengths[0]
+            final fun <get-lengths>(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Type.Scalar.lengths.<get-lengths>|<get-lengths>(){}[0]
+        final val multiplier // com.splendo.kaluga.bytes.schema/Type.Scalar.multiplier|{}multiplier[0]
+            final fun <get-multiplier>(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Scalar.multiplier.<get-multiplier>|<get-multiplier>(){}[0]
+        final val offset // com.splendo.kaluga.bytes.schema/Type.Scalar.offset|{}offset[0]
+            final fun <get-offset>(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Scalar.offset.<get-offset>|<get-offset>(){}[0]
+        final val signed // com.splendo.kaluga.bytes.schema/Type.Scalar.signed|{}signed[0]
+            final fun <get-signed>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Scalar.signed.<get-signed>|<get-signed>(){}[0]
+
+        final fun component1(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Type.Scalar.component1|component1(){}[0]
+        final fun component2(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Scalar.component2|component2(){}[0]
+        final fun component3(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Scalar.component3|component3(){}[0]
+        final fun component4(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Scalar.component4|component4(){}[0]
+        final fun component5(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Scalar.component5|component5(){}[0]
+        final fun component6(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Scalar.component6|component6(){}[0]
+        final fun copy(kotlin.collections/List<kotlin/Int> = ..., kotlin/Boolean = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): com.splendo.kaluga.bytes.schema/Type.Scalar // com.splendo.kaluga.bytes.schema/Type.Scalar.copy|copy(kotlin.collections.List<kotlin.Int>;kotlin.Boolean;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Scalar.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Scalar.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Scalar.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Scalar> { // com.splendo.kaluga.bytes.schema/Type.Scalar.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.Scalar.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Scalar.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Scalar.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Scalar // com.splendo.kaluga.bytes.schema/Type.Scalar.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Scalar) // com.splendo.kaluga.bytes.schema/Type.Scalar.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Scalar){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.Scalar.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.Scalar.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Scalar> // com.splendo.kaluga.bytes.schema/Type.Scalar.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Sealed : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Sealed|null[0]
+        constructor <init>(com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/Int, kotlin/String>? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String>, kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field>) // com.splendo.kaluga.bytes.schema/Type.Sealed.<init>|<init>(com.splendo.kaluga.bytes.schema.Type.Sealed.LengthPrefix?;kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.Int,kotlin.String>?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.List<com.splendo.kaluga.bytes.schema.Field>){}[0]
+
+        final val base // com.splendo.kaluga.bytes.schema/Type.Sealed.base|{}base[0]
+            final fun <get-base>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.base.<get-base>|<get-base>(){}[0]
+        final val discriminators // com.splendo.kaluga.bytes.schema/Type.Sealed.discriminators|{}discriminators[0]
+            final fun <get-discriminators>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.splendo.kaluga.bytes.schema/Type.Sealed.discriminators.<get-discriminators>|<get-discriminators>(){}[0]
+        final val fallback // com.splendo.kaluga.bytes.schema/Type.Sealed.fallback|{}fallback[0]
+            final fun <get-fallback>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.fallback.<get-fallback>|<get-fallback>(){}[0]
+        final val lengthPrefix // com.splendo.kaluga.bytes.schema/Type.Sealed.lengthPrefix|{}lengthPrefix[0]
+            final fun <get-lengthPrefix>(): com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix? // com.splendo.kaluga.bytes.schema/Type.Sealed.lengthPrefix.<get-lengthPrefix>|<get-lengthPrefix>(){}[0]
+        final val options // com.splendo.kaluga.bytes.schema/Type.Sealed.options|{}options[0]
+            final fun <get-options>(): kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> // com.splendo.kaluga.bytes.schema/Type.Sealed.options.<get-options>|<get-options>(){}[0]
+        final val sizeDispatch // com.splendo.kaluga.bytes.schema/Type.Sealed.sizeDispatch|{}sizeDispatch[0]
+            final fun <get-sizeDispatch>(): kotlin.collections/Map<kotlin/Int, kotlin/String>? // com.splendo.kaluga.bytes.schema/Type.Sealed.sizeDispatch.<get-sizeDispatch>|<get-sizeDispatch>(){}[0]
+        final val sizeFallback // com.splendo.kaluga.bytes.schema/Type.Sealed.sizeFallback|{}sizeFallback[0]
+            final fun <get-sizeFallback>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.sizeFallback.<get-sizeFallback>|<get-sizeFallback>(){}[0]
+
+        final fun component1(): com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix? // com.splendo.kaluga.bytes.schema/Type.Sealed.component1|component1(){}[0]
+        final fun component2(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.component2|component2(){}[0]
+        final fun component3(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.component3|component3(){}[0]
+        final fun component4(): kotlin.collections/Map<kotlin/Int, kotlin/String>? // com.splendo.kaluga.bytes.schema/Type.Sealed.component4|component4(){}[0]
+        final fun component5(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.component5|component5(){}[0]
+        final fun component6(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.splendo.kaluga.bytes.schema/Type.Sealed.component6|component6(){}[0]
+        final fun component7(): kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> // com.splendo.kaluga.bytes.schema/Type.Sealed.component7|component7(){}[0]
+        final fun copy(com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/Int, kotlin/String>? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ..., kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> = ...): com.splendo.kaluga.bytes.schema/Type.Sealed // com.splendo.kaluga.bytes.schema/Type.Sealed.copy|copy(com.splendo.kaluga.bytes.schema.Type.Sealed.LengthPrefix?;kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.Int,kotlin.String>?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.List<com.splendo.kaluga.bytes.schema.Field>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Sealed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Sealed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Sealed.toString|toString(){}[0]
+
+        final enum class LengthPrefix : kotlin/Enum<com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix> { // com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix|null[0]
+            enum entry BYTE // com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix.BYTE|null[0]
+            enum entry OVERFLOW // com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix.OVERFLOW|null[0]
+            enum entry SHORT // com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix.SHORT|null[0]
+
+            final val entries // com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix.entries|#static{}entries[0]
+                final fun <get-entries>(): kotlin.enums/EnumEntries<com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix> // com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix.entries.<get-entries>|<get-entries>#static(){}[0]
+
+            final fun valueOf(kotlin/String): com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix // com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix.valueOf|valueOf#static(kotlin.String){}[0]
+            final fun values(): kotlin/Array<com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix> // com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix.values|values#static(){}[0]
+
+            final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix.Companion|null[0]
+                final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix> // com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix.Companion.serializer|serializer(){}[0]
+                final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+            }
+        }
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Sealed> { // com.splendo.kaluga.bytes.schema/Type.Sealed.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.Sealed.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Sealed.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Sealed.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Sealed // com.splendo.kaluga.bytes.schema/Type.Sealed.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Sealed) // com.splendo.kaluga.bytes.schema/Type.Sealed.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Sealed){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.Sealed.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.Sealed.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Sealed> // com.splendo.kaluga.bytes.schema/Type.Sealed.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Structure : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Structure|null[0]
+        constructor <init>(kotlin/String? = ..., kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field>) // com.splendo.kaluga.bytes.schema/Type.Structure.<init>|<init>(kotlin.String?;kotlin.collections.List<com.splendo.kaluga.bytes.schema.Field>){}[0]
+
+        final val base // com.splendo.kaluga.bytes.schema/Type.Structure.base|{}base[0]
+            final fun <get-base>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Structure.base.<get-base>|<get-base>(){}[0]
+        final val fields // com.splendo.kaluga.bytes.schema/Type.Structure.fields|{}fields[0]
+            final fun <get-fields>(): kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> // com.splendo.kaluga.bytes.schema/Type.Structure.fields.<get-fields>|<get-fields>(){}[0]
+
+        final fun component1(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Structure.component1|component1(){}[0]
+        final fun component2(): kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> // com.splendo.kaluga.bytes.schema/Type.Structure.component2|component2(){}[0]
+        final fun copy(kotlin/String? = ..., kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> = ...): com.splendo.kaluga.bytes.schema/Type.Structure // com.splendo.kaluga.bytes.schema/Type.Structure.copy|copy(kotlin.String?;kotlin.collections.List<com.splendo.kaluga.bytes.schema.Field>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Structure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Structure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Structure.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Structure> { // com.splendo.kaluga.bytes.schema/Type.Structure.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.Structure.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Structure.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Structure.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Structure // com.splendo.kaluga.bytes.schema/Type.Structure.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Structure) // com.splendo.kaluga.bytes.schema/Type.Structure.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Structure){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.Structure.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.Structure.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Structure> // com.splendo.kaluga.bytes.schema/Type.Structure.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Text : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Text|null[0]
+        constructor <init>(com.splendo.kaluga.bytes.schema/TextEncoding, com.splendo.kaluga.bytes.schema/TextMarking) // com.splendo.kaluga.bytes.schema/Type.Text.<init>|<init>(com.splendo.kaluga.bytes.schema.TextEncoding;com.splendo.kaluga.bytes.schema.TextMarking){}[0]
+
+        final val encoding // com.splendo.kaluga.bytes.schema/Type.Text.encoding|{}encoding[0]
+            final fun <get-encoding>(): com.splendo.kaluga.bytes.schema/TextEncoding // com.splendo.kaluga.bytes.schema/Type.Text.encoding.<get-encoding>|<get-encoding>(){}[0]
+        final val marking // com.splendo.kaluga.bytes.schema/Type.Text.marking|{}marking[0]
+            final fun <get-marking>(): com.splendo.kaluga.bytes.schema/TextMarking // com.splendo.kaluga.bytes.schema/Type.Text.marking.<get-marking>|<get-marking>(){}[0]
+
+        final fun component1(): com.splendo.kaluga.bytes.schema/TextEncoding // com.splendo.kaluga.bytes.schema/Type.Text.component1|component1(){}[0]
+        final fun component2(): com.splendo.kaluga.bytes.schema/TextMarking // com.splendo.kaluga.bytes.schema/Type.Text.component2|component2(){}[0]
+        final fun copy(com.splendo.kaluga.bytes.schema/TextEncoding = ..., com.splendo.kaluga.bytes.schema/TextMarking = ...): com.splendo.kaluga.bytes.schema/Type.Text // com.splendo.kaluga.bytes.schema/Type.Text.copy|copy(com.splendo.kaluga.bytes.schema.TextEncoding;com.splendo.kaluga.bytes.schema.TextMarking){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Text.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Text.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Text.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Type.Text> { // com.splendo.kaluga.bytes.schema/Type.Text.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Type.Text.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Type.Text.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Type.Text.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Type.Text // com.splendo.kaluga.bytes.schema/Type.Text.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Type.Text) // com.splendo.kaluga.bytes.schema/Type.Text.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Type.Text){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Type.Text.Companion|null[0]
+            final val $childSerializers // com.splendo.kaluga.bytes.schema/Type.Text.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Text> // com.splendo.kaluga.bytes.schema/Type.Text.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final object Bool : com.splendo.kaluga.bytes.schema/Type, kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Type.Bool|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Bool.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Bool.hashCode|hashCode(){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type.Bool> // com.splendo.kaluga.bytes.schema/Type.Bool.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Type.Bool.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Bool.toString|toString(){}[0]
+    }
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Type.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Type> // com.splendo.kaluga.bytes.schema/Type.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Type.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+final class com.splendo.kaluga.bytes.schema/Checksum { // com.splendo.kaluga.bytes.schema/Checksum|null[0]
+    constructor <init>(kotlin/Int, kotlin/String, kotlin/String, kotlin/String, kotlin/Boolean, kotlin/Boolean) // com.splendo.kaluga.bytes.schema/Checksum.<init>|<init>(kotlin.Int;kotlin.String;kotlin.String;kotlin.String;kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val init // com.splendo.kaluga.bytes.schema/Checksum.init|{}init[0]
+        final fun <get-init>(): kotlin/String // com.splendo.kaluga.bytes.schema/Checksum.init.<get-init>|<get-init>(){}[0]
+    final val polynomial // com.splendo.kaluga.bytes.schema/Checksum.polynomial|{}polynomial[0]
+        final fun <get-polynomial>(): kotlin/String // com.splendo.kaluga.bytes.schema/Checksum.polynomial.<get-polynomial>|<get-polynomial>(){}[0]
+    final val reflectIn // com.splendo.kaluga.bytes.schema/Checksum.reflectIn|{}reflectIn[0]
+        final fun <get-reflectIn>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Checksum.reflectIn.<get-reflectIn>|<get-reflectIn>(){}[0]
+    final val reflectOut // com.splendo.kaluga.bytes.schema/Checksum.reflectOut|{}reflectOut[0]
+        final fun <get-reflectOut>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Checksum.reflectOut.<get-reflectOut>|<get-reflectOut>(){}[0]
+    final val width // com.splendo.kaluga.bytes.schema/Checksum.width|{}width[0]
+        final fun <get-width>(): kotlin/Int // com.splendo.kaluga.bytes.schema/Checksum.width.<get-width>|<get-width>(){}[0]
+    final val xorOut // com.splendo.kaluga.bytes.schema/Checksum.xorOut|{}xorOut[0]
+        final fun <get-xorOut>(): kotlin/String // com.splendo.kaluga.bytes.schema/Checksum.xorOut.<get-xorOut>|<get-xorOut>(){}[0]
+
+    final fun component1(): kotlin/Int // com.splendo.kaluga.bytes.schema/Checksum.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.splendo.kaluga.bytes.schema/Checksum.component2|component2(){}[0]
+    final fun component3(): kotlin/String // com.splendo.kaluga.bytes.schema/Checksum.component3|component3(){}[0]
+    final fun component4(): kotlin/String // com.splendo.kaluga.bytes.schema/Checksum.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Checksum.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Checksum.component6|component6(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/String = ..., kotlin/String = ..., kotlin/String = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): com.splendo.kaluga.bytes.schema/Checksum // com.splendo.kaluga.bytes.schema/Checksum.copy|copy(kotlin.Int;kotlin.String;kotlin.String;kotlin.String;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Checksum.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Checksum.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Checksum.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Checksum> { // com.splendo.kaluga.bytes.schema/Checksum.$serializer|null[0]
+        final val descriptor // com.splendo.kaluga.bytes.schema/Checksum.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Checksum.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Checksum.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Checksum // com.splendo.kaluga.bytes.schema/Checksum.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Checksum) // com.splendo.kaluga.bytes.schema/Checksum.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Checksum){}[0]
+    }
+
+    final object Companion { // com.splendo.kaluga.bytes.schema/Checksum.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Checksum> // com.splendo.kaluga.bytes.schema/Checksum.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.splendo.kaluga.bytes.schema/Definition : com.splendo.kaluga.bytes.schema/Layout { // com.splendo.kaluga.bytes.schema/Definition|null[0]
+    constructor <init>(kotlin/String? = ..., com.splendo.kaluga.bytes.schema/Order? = ..., com.splendo.kaluga.bytes.schema/Order? = ..., com.splendo.kaluga.bytes.schema/Frame? = ..., com.splendo.kaluga.bytes.schema/Type) // com.splendo.kaluga.bytes.schema/Definition.<init>|<init>(kotlin.String?;com.splendo.kaluga.bytes.schema.Order?;com.splendo.kaluga.bytes.schema.Order?;com.splendo.kaluga.bytes.schema.Frame?;com.splendo.kaluga.bytes.schema.Type){}[0]
+
+    final val doc // com.splendo.kaluga.bytes.schema/Definition.doc|{}doc[0]
+        final fun <get-doc>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Definition.doc.<get-doc>|<get-doc>(){}[0]
+    final val frame // com.splendo.kaluga.bytes.schema/Definition.frame|{}frame[0]
+        final fun <get-frame>(): com.splendo.kaluga.bytes.schema/Frame? // com.splendo.kaluga.bytes.schema/Definition.frame.<get-frame>|<get-frame>(){}[0]
+    final val order // com.splendo.kaluga.bytes.schema/Definition.order|{}order[0]
+        final fun <get-order>(): com.splendo.kaluga.bytes.schema/Order? // com.splendo.kaluga.bytes.schema/Definition.order.<get-order>|<get-order>(){}[0]
+    final val type // com.splendo.kaluga.bytes.schema/Definition.type|{}type[0]
+        final fun <get-type>(): com.splendo.kaluga.bytes.schema/Type // com.splendo.kaluga.bytes.schema/Definition.type.<get-type>|<get-type>(){}[0]
+    final val valueOrder // com.splendo.kaluga.bytes.schema/Definition.valueOrder|{}valueOrder[0]
+        final fun <get-valueOrder>(): com.splendo.kaluga.bytes.schema/Order? // com.splendo.kaluga.bytes.schema/Definition.valueOrder.<get-valueOrder>|<get-valueOrder>(){}[0]
+
+    final fun component1(): kotlin/String? // com.splendo.kaluga.bytes.schema/Definition.component1|component1(){}[0]
+    final fun component2(): com.splendo.kaluga.bytes.schema/Order? // com.splendo.kaluga.bytes.schema/Definition.component2|component2(){}[0]
+    final fun component3(): com.splendo.kaluga.bytes.schema/Order? // com.splendo.kaluga.bytes.schema/Definition.component3|component3(){}[0]
+    final fun component4(): com.splendo.kaluga.bytes.schema/Frame? // com.splendo.kaluga.bytes.schema/Definition.component4|component4(){}[0]
+    final fun component5(): com.splendo.kaluga.bytes.schema/Type // com.splendo.kaluga.bytes.schema/Definition.component5|component5(){}[0]
+    final fun copy(kotlin/String? = ..., com.splendo.kaluga.bytes.schema/Order? = ..., com.splendo.kaluga.bytes.schema/Order? = ..., com.splendo.kaluga.bytes.schema/Frame? = ..., com.splendo.kaluga.bytes.schema/Type = ...): com.splendo.kaluga.bytes.schema/Definition // com.splendo.kaluga.bytes.schema/Definition.copy|copy(kotlin.String?;com.splendo.kaluga.bytes.schema.Order?;com.splendo.kaluga.bytes.schema.Order?;com.splendo.kaluga.bytes.schema.Frame?;com.splendo.kaluga.bytes.schema.Type){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Definition.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Definition.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Definition.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Definition> { // com.splendo.kaluga.bytes.schema/Definition.$serializer|null[0]
+        final val descriptor // com.splendo.kaluga.bytes.schema/Definition.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Definition.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Definition.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Definition // com.splendo.kaluga.bytes.schema/Definition.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Definition) // com.splendo.kaluga.bytes.schema/Definition.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Definition){}[0]
+    }
+
+    final object Companion { // com.splendo.kaluga.bytes.schema/Definition.Companion|null[0]
+        final val $childSerializers // com.splendo.kaluga.bytes.schema/Definition.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Definition> // com.splendo.kaluga.bytes.schema/Definition.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.splendo.kaluga.bytes.schema/DefinitionReference : com.splendo.kaluga.bytes.schema/Layout { // com.splendo.kaluga.bytes.schema/DefinitionReference|null[0]
+    constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.schema/DefinitionReference.<init>|<init>(kotlin.String){}[0]
+
+    final val definition // com.splendo.kaluga.bytes.schema/DefinitionReference.definition|{}definition[0]
+        final fun <get-definition>(): kotlin/String // com.splendo.kaluga.bytes.schema/DefinitionReference.definition.<get-definition>|<get-definition>(){}[0]
+
+    final fun component1(): kotlin/String // com.splendo.kaluga.bytes.schema/DefinitionReference.component1|component1(){}[0]
+    final fun copy(kotlin/String = ...): com.splendo.kaluga.bytes.schema/DefinitionReference // com.splendo.kaluga.bytes.schema/DefinitionReference.copy|copy(kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/DefinitionReference.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/DefinitionReference.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/DefinitionReference.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/DefinitionReference> { // com.splendo.kaluga.bytes.schema/DefinitionReference.$serializer|null[0]
+        final val descriptor // com.splendo.kaluga.bytes.schema/DefinitionReference.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/DefinitionReference.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/DefinitionReference.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/DefinitionReference // com.splendo.kaluga.bytes.schema/DefinitionReference.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/DefinitionReference) // com.splendo.kaluga.bytes.schema/DefinitionReference.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.DefinitionReference){}[0]
+    }
+
+    final object Companion { // com.splendo.kaluga.bytes.schema/DefinitionReference.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/DefinitionReference> // com.splendo.kaluga.bytes.schema/DefinitionReference.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.splendo.kaluga.bytes.schema/Delta { // com.splendo.kaluga.bytes.schema/Delta|null[0]
+    constructor <init>(kotlin/Int) // com.splendo.kaluga.bytes.schema/Delta.<init>|<init>(kotlin.Int){}[0]
+
+    final val step // com.splendo.kaluga.bytes.schema/Delta.step|{}step[0]
+        final fun <get-step>(): kotlin/Int // com.splendo.kaluga.bytes.schema/Delta.step.<get-step>|<get-step>(){}[0]
+
+    final fun component1(): kotlin/Int // com.splendo.kaluga.bytes.schema/Delta.component1|component1(){}[0]
+    final fun copy(kotlin/Int = ...): com.splendo.kaluga.bytes.schema/Delta // com.splendo.kaluga.bytes.schema/Delta.copy|copy(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Delta.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Delta.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Delta.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Delta> { // com.splendo.kaluga.bytes.schema/Delta.$serializer|null[0]
+        final val descriptor // com.splendo.kaluga.bytes.schema/Delta.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Delta.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Delta.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Delta // com.splendo.kaluga.bytes.schema/Delta.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Delta) // com.splendo.kaluga.bytes.schema/Delta.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Delta){}[0]
+    }
+
+    final object Companion { // com.splendo.kaluga.bytes.schema/Delta.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Delta> // com.splendo.kaluga.bytes.schema/Delta.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.splendo.kaluga.bytes.schema/Field { // com.splendo.kaluga.bytes.schema/Field|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ..., kotlin/Int? = ..., kotlin.collections/List<kotlin/Int>? = ..., com.splendo.kaluga.bytes.schema/Order? = ..., com.splendo.kaluga.bytes.schema/Order? = ..., kotlin/Boolean = ..., kotlin.collections/List<kotlin/Int> = ..., kotlin/Boolean = ..., kotlin.collections/List<kotlin/Int>? = ..., kotlin/Int? = ..., kotlin/String? = ..., com.splendo.kaluga.bytes.schema/Frame? = ..., com.splendo.kaluga.bytes.schema/Type? = ...) // com.splendo.kaluga.bytes.schema/Field.<init>|<init>(kotlin.String;kotlin.String?;kotlin.Int?;kotlin.collections.List<kotlin.Int>?;com.splendo.kaluga.bytes.schema.Order?;com.splendo.kaluga.bytes.schema.Order?;kotlin.Boolean;kotlin.collections.List<kotlin.Int>;kotlin.Boolean;kotlin.collections.List<kotlin.Int>?;kotlin.Int?;kotlin.String?;com.splendo.kaluga.bytes.schema.Frame?;com.splendo.kaluga.bytes.schema.Type?){}[0]
+
+    final val bits // com.splendo.kaluga.bytes.schema/Field.bits|{}bits[0]
+        final fun <get-bits>(): kotlin.collections/List<kotlin/Int>? // com.splendo.kaluga.bytes.schema/Field.bits.<get-bits>|<get-bits>(){}[0]
+    final val definition // com.splendo.kaluga.bytes.schema/Field.definition|{}definition[0]
+        final fun <get-definition>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Field.definition.<get-definition>|<get-definition>(){}[0]
+    final val doc // com.splendo.kaluga.bytes.schema/Field.doc|{}doc[0]
+        final fun <get-doc>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Field.doc.<get-doc>|<get-doc>(){}[0]
+    final val frame // com.splendo.kaluga.bytes.schema/Field.frame|{}frame[0]
+        final fun <get-frame>(): com.splendo.kaluga.bytes.schema/Frame? // com.splendo.kaluga.bytes.schema/Field.frame.<get-frame>|<get-frame>(){}[0]
+    final val index // com.splendo.kaluga.bytes.schema/Field.index|{}index[0]
+        final fun <get-index>(): kotlin/Int? // com.splendo.kaluga.bytes.schema/Field.index.<get-index>|<get-index>(){}[0]
+    final val maxLength // com.splendo.kaluga.bytes.schema/Field.maxLength|{}maxLength[0]
+        final fun <get-maxLength>(): kotlin/Int? // com.splendo.kaluga.bytes.schema/Field.maxLength.<get-maxLength>|<get-maxLength>(){}[0]
+    final val name // com.splendo.kaluga.bytes.schema/Field.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.splendo.kaluga.bytes.schema/Field.name.<get-name>|<get-name>(){}[0]
+    final val nullable // com.splendo.kaluga.bytes.schema/Field.nullable|{}nullable[0]
+        final fun <get-nullable>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Field.nullable.<get-nullable>|<get-nullable>(){}[0]
+    final val order // com.splendo.kaluga.bytes.schema/Field.order|{}order[0]
+        final fun <get-order>(): com.splendo.kaluga.bytes.schema/Order? // com.splendo.kaluga.bytes.schema/Field.order.<get-order>|<get-order>(){}[0]
+    final val presentWhen // com.splendo.kaluga.bytes.schema/Field.presentWhen|{}presentWhen[0]
+        final fun <get-presentWhen>(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Field.presentWhen.<get-presentWhen>|<get-presentWhen>(){}[0]
+    final val reserved // com.splendo.kaluga.bytes.schema/Field.reserved|{}reserved[0]
+        final fun <get-reserved>(): kotlin.collections/List<kotlin/Int>? // com.splendo.kaluga.bytes.schema/Field.reserved.<get-reserved>|<get-reserved>(){}[0]
+    final val trailing // com.splendo.kaluga.bytes.schema/Field.trailing|{}trailing[0]
+        final fun <get-trailing>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Field.trailing.<get-trailing>|<get-trailing>(){}[0]
+    final val type // com.splendo.kaluga.bytes.schema/Field.type|{}type[0]
+        final fun <get-type>(): com.splendo.kaluga.bytes.schema/Type? // com.splendo.kaluga.bytes.schema/Field.type.<get-type>|<get-type>(){}[0]
+    final val valueOrder // com.splendo.kaluga.bytes.schema/Field.valueOrder|{}valueOrder[0]
+        final fun <get-valueOrder>(): com.splendo.kaluga.bytes.schema/Order? // com.splendo.kaluga.bytes.schema/Field.valueOrder.<get-valueOrder>|<get-valueOrder>(){}[0]
+
+    final fun component1(): kotlin/String // com.splendo.kaluga.bytes.schema/Field.component1|component1(){}[0]
+    final fun component10(): kotlin.collections/List<kotlin/Int>? // com.splendo.kaluga.bytes.schema/Field.component10|component10(){}[0]
+    final fun component11(): kotlin/Int? // com.splendo.kaluga.bytes.schema/Field.component11|component11(){}[0]
+    final fun component12(): kotlin/String? // com.splendo.kaluga.bytes.schema/Field.component12|component12(){}[0]
+    final fun component13(): com.splendo.kaluga.bytes.schema/Frame? // com.splendo.kaluga.bytes.schema/Field.component13|component13(){}[0]
+    final fun component14(): com.splendo.kaluga.bytes.schema/Type? // com.splendo.kaluga.bytes.schema/Field.component14|component14(){}[0]
+    final fun component2(): kotlin/String? // com.splendo.kaluga.bytes.schema/Field.component2|component2(){}[0]
+    final fun component3(): kotlin/Int? // com.splendo.kaluga.bytes.schema/Field.component3|component3(){}[0]
+    final fun component4(): kotlin.collections/List<kotlin/Int>? // com.splendo.kaluga.bytes.schema/Field.component4|component4(){}[0]
+    final fun component5(): com.splendo.kaluga.bytes.schema/Order? // com.splendo.kaluga.bytes.schema/Field.component5|component5(){}[0]
+    final fun component6(): com.splendo.kaluga.bytes.schema/Order? // com.splendo.kaluga.bytes.schema/Field.component6|component6(){}[0]
+    final fun component7(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Field.component7|component7(){}[0]
+    final fun component8(): kotlin.collections/List<kotlin/Int> // com.splendo.kaluga.bytes.schema/Field.component8|component8(){}[0]
+    final fun component9(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Field.component9|component9(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String? = ..., kotlin/Int? = ..., kotlin.collections/List<kotlin/Int>? = ..., com.splendo.kaluga.bytes.schema/Order? = ..., com.splendo.kaluga.bytes.schema/Order? = ..., kotlin/Boolean = ..., kotlin.collections/List<kotlin/Int> = ..., kotlin/Boolean = ..., kotlin.collections/List<kotlin/Int>? = ..., kotlin/Int? = ..., kotlin/String? = ..., com.splendo.kaluga.bytes.schema/Frame? = ..., com.splendo.kaluga.bytes.schema/Type? = ...): com.splendo.kaluga.bytes.schema/Field // com.splendo.kaluga.bytes.schema/Field.copy|copy(kotlin.String;kotlin.String?;kotlin.Int?;kotlin.collections.List<kotlin.Int>?;com.splendo.kaluga.bytes.schema.Order?;com.splendo.kaluga.bytes.schema.Order?;kotlin.Boolean;kotlin.collections.List<kotlin.Int>;kotlin.Boolean;kotlin.collections.List<kotlin.Int>?;kotlin.Int?;kotlin.String?;com.splendo.kaluga.bytes.schema.Frame?;com.splendo.kaluga.bytes.schema.Type?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Field.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Field.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Field.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Field> { // com.splendo.kaluga.bytes.schema/Field.$serializer|null[0]
+        final val descriptor // com.splendo.kaluga.bytes.schema/Field.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Field.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Field.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Field // com.splendo.kaluga.bytes.schema/Field.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Field) // com.splendo.kaluga.bytes.schema/Field.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Field){}[0]
+    }
+
+    final object Companion { // com.splendo.kaluga.bytes.schema/Field.Companion|null[0]
+        final val $childSerializers // com.splendo.kaluga.bytes.schema/Field.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Field> // com.splendo.kaluga.bytes.schema/Field.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.splendo.kaluga.bytes.schema/Frame { // com.splendo.kaluga.bytes.schema/Frame|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ..., com.splendo.kaluga.bytes.schema/Checksum? = ..., com.splendo.kaluga.bytes.schema/Stuffing? = ..., kotlin/String? = ...) // com.splendo.kaluga.bytes.schema/Frame.<init>|<init>(kotlin.String?;kotlin.String?;com.splendo.kaluga.bytes.schema.Checksum?;com.splendo.kaluga.bytes.schema.Stuffing?;kotlin.String?){}[0]
+
+    final val checksum // com.splendo.kaluga.bytes.schema/Frame.checksum|{}checksum[0]
+        final fun <get-checksum>(): com.splendo.kaluga.bytes.schema/Checksum? // com.splendo.kaluga.bytes.schema/Frame.checksum.<get-checksum>|<get-checksum>(){}[0]
+    final val postfix // com.splendo.kaluga.bytes.schema/Frame.postfix|{}postfix[0]
+        final fun <get-postfix>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Frame.postfix.<get-postfix>|<get-postfix>(){}[0]
+    final val prefix // com.splendo.kaluga.bytes.schema/Frame.prefix|{}prefix[0]
+        final fun <get-prefix>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Frame.prefix.<get-prefix>|<get-prefix>(){}[0]
+    final val stuffing // com.splendo.kaluga.bytes.schema/Frame.stuffing|{}stuffing[0]
+        final fun <get-stuffing>(): com.splendo.kaluga.bytes.schema/Stuffing? // com.splendo.kaluga.bytes.schema/Frame.stuffing.<get-stuffing>|<get-stuffing>(){}[0]
+    final val terminator // com.splendo.kaluga.bytes.schema/Frame.terminator|{}terminator[0]
+        final fun <get-terminator>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Frame.terminator.<get-terminator>|<get-terminator>(){}[0]
+
+    final fun component1(): kotlin/String? // com.splendo.kaluga.bytes.schema/Frame.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // com.splendo.kaluga.bytes.schema/Frame.component2|component2(){}[0]
+    final fun component3(): com.splendo.kaluga.bytes.schema/Checksum? // com.splendo.kaluga.bytes.schema/Frame.component3|component3(){}[0]
+    final fun component4(): com.splendo.kaluga.bytes.schema/Stuffing? // com.splendo.kaluga.bytes.schema/Frame.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // com.splendo.kaluga.bytes.schema/Frame.component5|component5(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String? = ..., com.splendo.kaluga.bytes.schema/Checksum? = ..., com.splendo.kaluga.bytes.schema/Stuffing? = ..., kotlin/String? = ...): com.splendo.kaluga.bytes.schema/Frame // com.splendo.kaluga.bytes.schema/Frame.copy|copy(kotlin.String?;kotlin.String?;com.splendo.kaluga.bytes.schema.Checksum?;com.splendo.kaluga.bytes.schema.Stuffing?;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Frame.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Frame.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Frame.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Frame> { // com.splendo.kaluga.bytes.schema/Frame.$serializer|null[0]
+        final val descriptor // com.splendo.kaluga.bytes.schema/Frame.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Frame.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Frame.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Frame // com.splendo.kaluga.bytes.schema/Frame.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Frame) // com.splendo.kaluga.bytes.schema/Frame.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Frame){}[0]
+    }
+
+    final object Companion { // com.splendo.kaluga.bytes.schema/Frame.Companion|null[0]
+        final val $childSerializers // com.splendo.kaluga.bytes.schema/Frame.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Frame> // com.splendo.kaluga.bytes.schema/Frame.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class com.splendo.kaluga.bytes.schema/Schema { // com.splendo.kaluga.bytes.schema/Schema|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.schema/Layout>, kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.schema/Definition>) // com.splendo.kaluga.bytes.schema/Schema.<init>|<init>(kotlin.String;kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.schema.Layout>;kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.schema.Definition>){}[0]
+    constructor <init>(kotlin/String, kotlin/Int, kotlin/String, kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.schema/Layout>, kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.schema/Definition>) // com.splendo.kaluga.bytes.schema/Schema.<init>|<init>(kotlin.String;kotlin.Int;kotlin.String;kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.schema.Layout>;kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.schema.Definition>){}[0]
+
+    final val definitions // com.splendo.kaluga.bytes.schema/Schema.definitions|{}definitions[0]
+        final fun <get-definitions>(): kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.schema/Definition> // com.splendo.kaluga.bytes.schema/Schema.definitions.<get-definitions>|<get-definitions>(){}[0]
+    final val format // com.splendo.kaluga.bytes.schema/Schema.format|{}format[0]
+        final fun <get-format>(): kotlin/String // com.splendo.kaluga.bytes.schema/Schema.format.<get-format>|<get-format>(){}[0]
+    final val layouts // com.splendo.kaluga.bytes.schema/Schema.layouts|{}layouts[0]
+        final fun <get-layouts>(): kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.schema/Layout> // com.splendo.kaluga.bytes.schema/Schema.layouts.<get-layouts>|<get-layouts>(){}[0]
+    final val source // com.splendo.kaluga.bytes.schema/Schema.source|{}source[0]
+        final fun <get-source>(): kotlin/String // com.splendo.kaluga.bytes.schema/Schema.source.<get-source>|<get-source>(){}[0]
+    final val version // com.splendo.kaluga.bytes.schema/Schema.version|{}version[0]
+        final fun <get-version>(): kotlin/Int // com.splendo.kaluga.bytes.schema/Schema.version.<get-version>|<get-version>(){}[0]
+
+    final fun component1(): kotlin/String // com.splendo.kaluga.bytes.schema/Schema.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // com.splendo.kaluga.bytes.schema/Schema.component2|component2(){}[0]
+    final fun component3(): kotlin/String // com.splendo.kaluga.bytes.schema/Schema.component3|component3(){}[0]
+    final fun component4(): kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.schema/Layout> // com.splendo.kaluga.bytes.schema/Schema.component4|component4(){}[0]
+    final fun component5(): kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.schema/Definition> // com.splendo.kaluga.bytes.schema/Schema.component5|component5(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., kotlin/String = ..., kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.schema/Layout> = ..., kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.schema/Definition> = ...): com.splendo.kaluga.bytes.schema/Schema // com.splendo.kaluga.bytes.schema/Schema.copy|copy(kotlin.String;kotlin.Int;kotlin.String;kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.schema.Layout>;kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.schema.Definition>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Schema.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Schema.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Schema.toString|toString(){}[0]
+    final fun write(): kotlin/String // com.splendo.kaluga.bytes.schema/Schema.write|write(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Schema> { // com.splendo.kaluga.bytes.schema/Schema.$serializer|null[0]
+        final val descriptor // com.splendo.kaluga.bytes.schema/Schema.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Schema.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Schema.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Schema // com.splendo.kaluga.bytes.schema/Schema.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Schema) // com.splendo.kaluga.bytes.schema/Schema.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Schema){}[0]
+    }
+
+    final object Companion { // com.splendo.kaluga.bytes.schema/Schema.Companion|null[0]
+        final const val FORMAT // com.splendo.kaluga.bytes.schema/Schema.Companion.FORMAT|{}FORMAT[0]
+            final fun <get-FORMAT>(): kotlin/String // com.splendo.kaluga.bytes.schema/Schema.Companion.FORMAT.<get-FORMAT>|<get-FORMAT>(){}[0]
+        final const val VERSION // com.splendo.kaluga.bytes.schema/Schema.Companion.VERSION|{}VERSION[0]
+            final fun <get-VERSION>(): kotlin/Int // com.splendo.kaluga.bytes.schema/Schema.Companion.VERSION.<get-VERSION>|<get-VERSION>(){}[0]
+
+        final val $childSerializers // com.splendo.kaluga.bytes.schema/Schema.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun read(kotlin/String): com.splendo.kaluga.bytes.schema/Schema // com.splendo.kaluga.bytes.schema/Schema.Companion.read|read(kotlin.String){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Schema> // com.splendo.kaluga.bytes.schema/Schema.Companion.serializer|serializer(){}[0]
+    }
+}

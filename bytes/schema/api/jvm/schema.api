@@ -1,0 +1,1210 @@
+public final class com/splendo/kaluga/bytes/schema/Checksum {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Checksum$Companion;
+	public fun <init> (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZ)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun copy (ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZ)Lcom/splendo/kaluga/bytes/schema/Checksum;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Checksum;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Checksum;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInit ()Ljava/lang/String;
+	public final fun getPolynomial ()Ljava/lang/String;
+	public final fun getReflectIn ()Z
+	public final fun getReflectOut ()Z
+	public final fun getWidth ()I
+	public final fun getXorOut ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Checksum$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Checksum$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Checksum;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Checksum;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Checksum$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/splendo/kaluga/bytes/schema/CollectionMarking : com/splendo/kaluga/bytes/schema/Marking {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/CollectionMarking$Companion;
+}
+
+public final class com/splendo/kaluga/bytes/schema/CollectionMarking$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Definition : com/splendo/kaluga/bytes/schema/Layout {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Definition$Companion;
+	public fun <init> (Ljava/lang/String;Lcom/splendo/kaluga/bytes/schema/Order;Lcom/splendo/kaluga/bytes/schema/Order;Lcom/splendo/kaluga/bytes/schema/Frame;Lcom/splendo/kaluga/bytes/schema/Type;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/splendo/kaluga/bytes/schema/Order;Lcom/splendo/kaluga/bytes/schema/Order;Lcom/splendo/kaluga/bytes/schema/Frame;Lcom/splendo/kaluga/bytes/schema/Type;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/splendo/kaluga/bytes/schema/Order;
+	public final fun component3 ()Lcom/splendo/kaluga/bytes/schema/Order;
+	public final fun component4 ()Lcom/splendo/kaluga/bytes/schema/Frame;
+	public final fun component5 ()Lcom/splendo/kaluga/bytes/schema/Type;
+	public final fun copy (Ljava/lang/String;Lcom/splendo/kaluga/bytes/schema/Order;Lcom/splendo/kaluga/bytes/schema/Order;Lcom/splendo/kaluga/bytes/schema/Frame;Lcom/splendo/kaluga/bytes/schema/Type;)Lcom/splendo/kaluga/bytes/schema/Definition;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Definition;Ljava/lang/String;Lcom/splendo/kaluga/bytes/schema/Order;Lcom/splendo/kaluga/bytes/schema/Order;Lcom/splendo/kaluga/bytes/schema/Frame;Lcom/splendo/kaluga/bytes/schema/Type;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Definition;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDoc ()Ljava/lang/String;
+	public final fun getFrame ()Lcom/splendo/kaluga/bytes/schema/Frame;
+	public final fun getOrder ()Lcom/splendo/kaluga/bytes/schema/Order;
+	public final fun getType ()Lcom/splendo/kaluga/bytes/schema/Type;
+	public final fun getValueOrder ()Lcom/splendo/kaluga/bytes/schema/Order;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Definition$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Definition$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Definition;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Definition;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Definition$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/DefinitionReference : com/splendo/kaluga/bytes/schema/Layout {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/DefinitionReference$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/DefinitionReference;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/DefinitionReference;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/DefinitionReference;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefinition ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/DefinitionReference$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/DefinitionReference$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/DefinitionReference;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/DefinitionReference;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/DefinitionReference$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Delta {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Delta$Companion;
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lcom/splendo/kaluga/bytes/schema/Delta;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Delta;IILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Delta;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStep ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Delta$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Delta$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Delta;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Delta;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Delta$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Field {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Field$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;Lcom/splendo/kaluga/bytes/schema/Order;Lcom/splendo/kaluga/bytes/schema/Order;ZLjava/util/List;ZLjava/util/List;Ljava/lang/Integer;Ljava/lang/String;Lcom/splendo/kaluga/bytes/schema/Frame;Lcom/splendo/kaluga/bytes/schema/Type;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;Lcom/splendo/kaluga/bytes/schema/Order;Lcom/splendo/kaluga/bytes/schema/Order;ZLjava/util/List;ZLjava/util/List;Ljava/lang/Integer;Ljava/lang/String;Lcom/splendo/kaluga/bytes/schema/Frame;Lcom/splendo/kaluga/bytes/schema/Type;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/List;
+	public final fun component11 ()Ljava/lang/Integer;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Lcom/splendo/kaluga/bytes/schema/Frame;
+	public final fun component14 ()Lcom/splendo/kaluga/bytes/schema/Type;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/Integer;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Lcom/splendo/kaluga/bytes/schema/Order;
+	public final fun component6 ()Lcom/splendo/kaluga/bytes/schema/Order;
+	public final fun component7 ()Z
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;Lcom/splendo/kaluga/bytes/schema/Order;Lcom/splendo/kaluga/bytes/schema/Order;ZLjava/util/List;ZLjava/util/List;Ljava/lang/Integer;Ljava/lang/String;Lcom/splendo/kaluga/bytes/schema/Frame;Lcom/splendo/kaluga/bytes/schema/Type;)Lcom/splendo/kaluga/bytes/schema/Field;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Field;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/util/List;Lcom/splendo/kaluga/bytes/schema/Order;Lcom/splendo/kaluga/bytes/schema/Order;ZLjava/util/List;ZLjava/util/List;Ljava/lang/Integer;Ljava/lang/String;Lcom/splendo/kaluga/bytes/schema/Frame;Lcom/splendo/kaluga/bytes/schema/Type;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Field;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBits ()Ljava/util/List;
+	public final fun getDefinition ()Ljava/lang/String;
+	public final fun getDoc ()Ljava/lang/String;
+	public final fun getFrame ()Lcom/splendo/kaluga/bytes/schema/Frame;
+	public final fun getIndex ()Ljava/lang/Integer;
+	public final fun getMaxLength ()Ljava/lang/Integer;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getNullable ()Z
+	public final fun getOrder ()Lcom/splendo/kaluga/bytes/schema/Order;
+	public final fun getPresentWhen ()Ljava/util/List;
+	public final fun getReserved ()Ljava/util/List;
+	public final fun getTrailing ()Z
+	public final fun getType ()Lcom/splendo/kaluga/bytes/schema/Type;
+	public final fun getValueOrder ()Lcom/splendo/kaluga/bytes/schema/Order;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Field$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Field$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Field;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Field;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Field$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Frame {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Frame$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/splendo/kaluga/bytes/schema/Checksum;Lcom/splendo/kaluga/bytes/schema/Stuffing;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/splendo/kaluga/bytes/schema/Checksum;Lcom/splendo/kaluga/bytes/schema/Stuffing;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/splendo/kaluga/bytes/schema/Checksum;
+	public final fun component4 ()Lcom/splendo/kaluga/bytes/schema/Stuffing;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/splendo/kaluga/bytes/schema/Checksum;Lcom/splendo/kaluga/bytes/schema/Stuffing;Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/Frame;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Frame;Ljava/lang/String;Ljava/lang/String;Lcom/splendo/kaluga/bytes/schema/Checksum;Lcom/splendo/kaluga/bytes/schema/Stuffing;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Frame;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChecksum ()Lcom/splendo/kaluga/bytes/schema/Checksum;
+	public final fun getPostfix ()Ljava/lang/String;
+	public final fun getPrefix ()Ljava/lang/String;
+	public final fun getStuffing ()Lcom/splendo/kaluga/bytes/schema/Stuffing;
+	public final fun getTerminator ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Frame$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Frame$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Frame;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Frame;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Frame$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/splendo/kaluga/bytes/schema/Layout {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Layout$Companion;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Layout$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/splendo/kaluga/bytes/schema/Marking {
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$Count : com/splendo/kaluga/bytes/schema/CollectionMarking {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Marking$Count$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/splendo/kaluga/bytes/schema/Marking$Count;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Marking$Count;Ljava/util/List;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Marking$Count;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLengths ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Marking$Count$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Marking$Count$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Marking$Count;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Marking$Count;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$Count$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$Fixed : com/splendo/kaluga/bytes/schema/TextMarking {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Marking$Fixed$Companion;
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lcom/splendo/kaluga/bytes/schema/Marking$Fixed;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Marking$Fixed;IILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Marking$Fixed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLength ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Marking$Fixed$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Marking$Fixed$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Marking$Fixed;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Marking$Fixed;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$Fixed$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$FixedCount : com/splendo/kaluga/bytes/schema/CollectionMarking {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Marking$FixedCount$Companion;
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lcom/splendo/kaluga/bytes/schema/Marking$FixedCount;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Marking$FixedCount;IILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Marking$FixedCount;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCount ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Marking$FixedCount$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Marking$FixedCount$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Marking$FixedCount;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Marking$FixedCount;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$FixedCount$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$FlagCount : com/splendo/kaluga/bytes/schema/CollectionMarking {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Marking$FlagCount$Companion;
+	public fun <init> (I)V
+	public final fun component1 ()I
+	public final fun copy (I)Lcom/splendo/kaluga/bytes/schema/Marking$FlagCount;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Marking$FlagCount;IILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Marking$FlagCount;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBits ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Marking$FlagCount$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Marking$FlagCount$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Marking$FlagCount;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Marking$FlagCount;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$FlagCount$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$NullTerminated : com/splendo/kaluga/bytes/schema/TextMarking {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Marking$NullTerminated;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$Prefix16 : com/splendo/kaluga/bytes/schema/CollectionMarking, com/splendo/kaluga/bytes/schema/TextMarking {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Marking$Prefix16;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$Prefix8 : com/splendo/kaluga/bytes/schema/CollectionMarking, com/splendo/kaluga/bytes/schema/TextMarking {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Marking$Prefix8;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$PrefixOverflow : com/splendo/kaluga/bytes/schema/CollectionMarking, com/splendo/kaluga/bytes/schema/TextMarking {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Marking$PrefixOverflow$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/Marking$PrefixOverflow;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Marking$PrefixOverflow;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Marking$PrefixOverflow;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSentinel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Marking$PrefixOverflow$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Marking$PrefixOverflow$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Marking$PrefixOverflow;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Marking$PrefixOverflow;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$PrefixOverflow$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$Stuffed : com/splendo/kaluga/bytes/schema/TextMarking {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Marking$Stuffed$Companion;
+	public fun <init> (Lcom/splendo/kaluga/bytes/schema/Stuffing;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/splendo/kaluga/bytes/schema/Stuffing;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/splendo/kaluga/bytes/schema/Stuffing;Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/Marking$Stuffed;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Marking$Stuffed;Lcom/splendo/kaluga/bytes/schema/Stuffing;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Marking$Stuffed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStuffing ()Lcom/splendo/kaluga/bytes/schema/Stuffing;
+	public final fun getTerminator ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Marking$Stuffed$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Marking$Stuffed$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Marking$Stuffed;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Marking$Stuffed;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$Stuffed$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$Terminated : com/splendo/kaluga/bytes/schema/CollectionMarking, com/splendo/kaluga/bytes/schema/TextMarking {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Marking$Terminated$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/Marking$Terminated;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Marking$Terminated;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Marking$Terminated;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTerminator ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Marking$Terminated$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Marking$Terminated$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Marking$Terminated;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Marking$Terminated;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$Terminated$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Marking$Unmarked : com/splendo/kaluga/bytes/schema/CollectionMarking, com/splendo/kaluga/bytes/schema/TextMarking {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Marking$Unmarked;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Order : java/lang/Enum {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Order$Companion;
+	public static final field LEAST_SIGNIFICANT_FIRST Lcom/splendo/kaluga/bytes/schema/Order;
+	public static final field MOST_SIGNIFICANT_FIRST Lcom/splendo/kaluga/bytes/schema/Order;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/Order;
+	public static fun values ()[Lcom/splendo/kaluga/bytes/schema/Order;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Order$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Schema {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Schema$Companion;
+	public static final field FORMAT Ljava/lang/String;
+	public static final field VERSION I
+	public fun <init> (Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/Map;
+	public final fun component5 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;Ljava/util/Map;)Lcom/splendo/kaluga/bytes/schema/Schema;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Schema;Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;Ljava/util/Map;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Schema;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefinitions ()Ljava/util/Map;
+	public final fun getFormat ()Ljava/lang/String;
+	public final fun getLayouts ()Ljava/util/Map;
+	public final fun getSource ()Ljava/lang/String;
+	public final fun getVersion ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public final fun write ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Schema$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Schema$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Schema;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Schema;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Schema$Companion {
+	public final fun read (Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/Schema;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/splendo/kaluga/bytes/schema/Stuffing {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Stuffing$Companion;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Stuffing$CSafe : com/splendo/kaluga/bytes/schema/Stuffing {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Stuffing$CSafe$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/Stuffing$CSafe;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Stuffing$CSafe;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Stuffing$CSafe;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEscape ()Ljava/lang/String;
+	public final fun getMask ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Stuffing$CSafe$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Stuffing$CSafe$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Stuffing$CSafe;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Stuffing$CSafe;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Stuffing$CSafe$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Stuffing$Cobs : com/splendo/kaluga/bytes/schema/Stuffing {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Stuffing$Cobs;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Stuffing$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Stuffing$Slip : com/splendo/kaluga/bytes/schema/Stuffing {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Stuffing$Slip$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/Stuffing$Slip;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Stuffing$Slip;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Stuffing$Slip;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnd ()Ljava/lang/String;
+	public final fun getEscape ()Ljava/lang/String;
+	public final fun getEscapedEnd ()Ljava/lang/String;
+	public final fun getEscapedEsc ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Stuffing$Slip$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Stuffing$Slip$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Stuffing$Slip;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Stuffing$Slip;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Stuffing$Slip$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Stuffing$Xor : com/splendo/kaluga/bytes/schema/Stuffing {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Stuffing$Xor$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/Stuffing$Xor;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Stuffing$Xor;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Stuffing$Xor;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditional ()Ljava/util/List;
+	public final fun getDelimiter ()Ljava/lang/String;
+	public final fun getEscape ()Ljava/lang/String;
+	public final fun getKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Stuffing$Xor$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Stuffing$Xor$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Stuffing$Xor;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Stuffing$Xor;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Stuffing$Xor$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/TextEncoding : java/lang/Enum {
+	public static final field ASCII Lcom/splendo/kaluga/bytes/schema/TextEncoding;
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/TextEncoding$Companion;
+	public static final field ISO_8859_1 Lcom/splendo/kaluga/bytes/schema/TextEncoding;
+	public static final field UTF_16 Lcom/splendo/kaluga/bytes/schema/TextEncoding;
+	public static final field UTF_8 Lcom/splendo/kaluga/bytes/schema/TextEncoding;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/TextEncoding;
+	public static fun values ()[Lcom/splendo/kaluga/bytes/schema/TextEncoding;
+}
+
+public final class com/splendo/kaluga/bytes/schema/TextEncoding$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/splendo/kaluga/bytes/schema/TextMarking : com/splendo/kaluga/bytes/schema/Marking {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/TextMarking$Companion;
+}
+
+public final class com/splendo/kaluga/bytes/schema/TextMarking$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Companion;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Bool : com/splendo/kaluga/bytes/schema/Type {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Bool;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Character : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Character$Companion;
+	public fun <init> (Lcom/splendo/kaluga/bytes/schema/TextEncoding;)V
+	public final fun component1 ()Lcom/splendo/kaluga/bytes/schema/TextEncoding;
+	public final fun copy (Lcom/splendo/kaluga/bytes/schema/TextEncoding;)Lcom/splendo/kaluga/bytes/schema/Type$Character;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Character;Lcom/splendo/kaluga/bytes/schema/TextEncoding;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Character;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEncoding ()Lcom/splendo/kaluga/bytes/schema/TextEncoding;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Character$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Character$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Character;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Character;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Character$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Contextual : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Contextual$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/splendo/kaluga/bytes/schema/Type$Contextual;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Contextual;Ljava/util/List;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Contextual;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElements ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Contextual$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Contextual$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Contextual;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Contextual;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Contextual$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Decimal : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Decimal$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/splendo/kaluga/bytes/schema/Type$Decimal;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Decimal;Ljava/util/List;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Decimal;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLengths ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Decimal$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Decimal$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Decimal;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Decimal;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Decimal$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Discriminator : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Discriminator$Companion;
+	public fun <init> (Ljava/util/List;Z)V
+	public synthetic fun <init> (Ljava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/util/List;Z)Lcom/splendo/kaluga/bytes/schema/Type$Discriminator;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Discriminator;Ljava/util/List;ZILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Discriminator;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLengths ()Ljava/util/List;
+	public final fun getSigned ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Discriminator$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Discriminator$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Discriminator;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Discriminator;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Discriminator$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Enumeration : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Enumeration$Companion;
+	public fun <init> (Ljava/lang/String;ZLjava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;ZLjava/util/List;)Lcom/splendo/kaluga/bytes/schema/Type$Enumeration;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Enumeration;Ljava/lang/String;ZLjava/util/List;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Enumeration;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefinition ()Ljava/lang/String;
+	public final fun getOpen ()Z
+	public final fun getValues ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Enumeration$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Enumeration$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Enumeration;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Enumeration;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Enumeration$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Enumeration$Entry {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Enumeration$Entry$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;J)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;J)Lcom/splendo/kaluga/bytes/schema/Type$Enumeration$Entry;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Enumeration$Entry;Ljava/lang/String;Ljava/lang/String;JILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Enumeration$Entry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDoc ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getValue ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Enumeration$Entry$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Enumeration$Entry$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Enumeration$Entry;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Enumeration$Entry;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Enumeration$Entry$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$ListOf : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$ListOf$Companion;
+	public fun <init> (Lcom/splendo/kaluga/bytes/schema/CollectionMarking;Lcom/splendo/kaluga/bytes/schema/Delta;ZLcom/splendo/kaluga/bytes/schema/Stuffing;Lcom/splendo/kaluga/bytes/schema/Field;)V
+	public synthetic fun <init> (Lcom/splendo/kaluga/bytes/schema/CollectionMarking;Lcom/splendo/kaluga/bytes/schema/Delta;ZLcom/splendo/kaluga/bytes/schema/Stuffing;Lcom/splendo/kaluga/bytes/schema/Field;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/splendo/kaluga/bytes/schema/CollectionMarking;
+	public final fun component2 ()Lcom/splendo/kaluga/bytes/schema/Delta;
+	public final fun component3 ()Z
+	public final fun component4 ()Lcom/splendo/kaluga/bytes/schema/Stuffing;
+	public final fun component5 ()Lcom/splendo/kaluga/bytes/schema/Field;
+	public final fun copy (Lcom/splendo/kaluga/bytes/schema/CollectionMarking;Lcom/splendo/kaluga/bytes/schema/Delta;ZLcom/splendo/kaluga/bytes/schema/Stuffing;Lcom/splendo/kaluga/bytes/schema/Field;)Lcom/splendo/kaluga/bytes/schema/Type$ListOf;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$ListOf;Lcom/splendo/kaluga/bytes/schema/CollectionMarking;Lcom/splendo/kaluga/bytes/schema/Delta;ZLcom/splendo/kaluga/bytes/schema/Stuffing;Lcom/splendo/kaluga/bytes/schema/Field;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$ListOf;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDelta ()Lcom/splendo/kaluga/bytes/schema/Delta;
+	public final fun getItem ()Lcom/splendo/kaluga/bytes/schema/Field;
+	public final fun getMarking ()Lcom/splendo/kaluga/bytes/schema/CollectionMarking;
+	public final fun getNullIfEmpty ()Z
+	public final fun getStuffing ()Lcom/splendo/kaluga/bytes/schema/Stuffing;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$ListOf$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$ListOf$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$ListOf;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$ListOf;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$ListOf$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$MapOf : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$MapOf$Companion;
+	public fun <init> (Lcom/splendo/kaluga/bytes/schema/CollectionMarking;Lcom/splendo/kaluga/bytes/schema/Delta;ZLcom/splendo/kaluga/bytes/schema/Stuffing;Lcom/splendo/kaluga/bytes/schema/Field;Lcom/splendo/kaluga/bytes/schema/Field;)V
+	public synthetic fun <init> (Lcom/splendo/kaluga/bytes/schema/CollectionMarking;Lcom/splendo/kaluga/bytes/schema/Delta;ZLcom/splendo/kaluga/bytes/schema/Stuffing;Lcom/splendo/kaluga/bytes/schema/Field;Lcom/splendo/kaluga/bytes/schema/Field;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/splendo/kaluga/bytes/schema/CollectionMarking;
+	public final fun component2 ()Lcom/splendo/kaluga/bytes/schema/Delta;
+	public final fun component3 ()Z
+	public final fun component4 ()Lcom/splendo/kaluga/bytes/schema/Stuffing;
+	public final fun component5 ()Lcom/splendo/kaluga/bytes/schema/Field;
+	public final fun component6 ()Lcom/splendo/kaluga/bytes/schema/Field;
+	public final fun copy (Lcom/splendo/kaluga/bytes/schema/CollectionMarking;Lcom/splendo/kaluga/bytes/schema/Delta;ZLcom/splendo/kaluga/bytes/schema/Stuffing;Lcom/splendo/kaluga/bytes/schema/Field;Lcom/splendo/kaluga/bytes/schema/Field;)Lcom/splendo/kaluga/bytes/schema/Type$MapOf;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$MapOf;Lcom/splendo/kaluga/bytes/schema/CollectionMarking;Lcom/splendo/kaluga/bytes/schema/Delta;ZLcom/splendo/kaluga/bytes/schema/Stuffing;Lcom/splendo/kaluga/bytes/schema/Field;Lcom/splendo/kaluga/bytes/schema/Field;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$MapOf;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDelta ()Lcom/splendo/kaluga/bytes/schema/Delta;
+	public final fun getKey ()Lcom/splendo/kaluga/bytes/schema/Field;
+	public final fun getMarking ()Lcom/splendo/kaluga/bytes/schema/CollectionMarking;
+	public final fun getNullIfEmpty ()Z
+	public final fun getStuffing ()Lcom/splendo/kaluga/bytes/schema/Stuffing;
+	public final fun getValue ()Lcom/splendo/kaluga/bytes/schema/Field;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$MapOf$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$MapOf$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$MapOf;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$MapOf;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$MapOf$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$MedFloat : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$MedFloat$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/splendo/kaluga/bytes/schema/Type$MedFloat;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$MedFloat;Ljava/util/List;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$MedFloat;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLengths ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$MedFloat$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$MedFloat$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$MedFloat;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$MedFloat;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$MedFloat$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Natural : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Natural$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Integer;Ljava/util/List;Z)V
+	public synthetic fun <init> (Ljava/lang/Integer;Ljava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Integer;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/Integer;Ljava/util/List;Z)Lcom/splendo/kaluga/bytes/schema/Type$Natural;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Natural;Ljava/lang/Integer;Ljava/util/List;ZILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Natural;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFlagBits ()Ljava/lang/Integer;
+	public final fun getLengths ()Ljava/util/List;
+	public final fun getSigned ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Natural$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Natural$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Natural;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Natural;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Natural$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Open : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Open$Companion;
+	public fun <init> (Ljava/util/Map;Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/util/Map;Ljava/util/List;)Lcom/splendo/kaluga/bytes/schema/Type$Open;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Open;Ljava/util/Map;Ljava/util/List;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Open;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDiscriminators ()Ljava/util/Map;
+	public final fun getOptions ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Open$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Open$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Open;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Open;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Open$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$OtherFlags : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$OtherFlags$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/Type$OtherFlags;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$OtherFlags;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$OtherFlags;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefinition ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$OtherFlags$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$OtherFlags$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$OtherFlags;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$OtherFlags;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$OtherFlags$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Range : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Range$Companion;
+	public fun <init> (Ljava/util/List;DD)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun copy (Ljava/util/List;DD)Lcom/splendo/kaluga/bytes/schema/Type$Range;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Range;Ljava/util/List;DDILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Range;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLengths ()Ljava/util/List;
+	public final fun getMax ()D
+	public final fun getMin ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Range$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Range$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Range;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Range;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Range$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Scalar : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Scalar$Companion;
+	public fun <init> (Ljava/util/List;ZIIII)V
+	public synthetic fun <init> (Ljava/util/List;ZIIIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Z
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun copy (Ljava/util/List;ZIIII)Lcom/splendo/kaluga/bytes/schema/Type$Scalar;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Scalar;Ljava/util/List;ZIIIIILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Scalar;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBinaryExponent ()I
+	public final fun getDecimalExponent ()I
+	public final fun getLengths ()Ljava/util/List;
+	public final fun getMultiplier ()I
+	public final fun getOffset ()I
+	public final fun getSigned ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Scalar$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Scalar$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Scalar;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Scalar;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Scalar$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Sealed : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Sealed$Companion;
+	public fun <init> (Lcom/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;)V
+	public synthetic fun <init> (Lcom/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/Map;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/Map;
+	public final fun component7 ()Ljava/util/List;
+	public final fun copy (Lcom/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;)Lcom/splendo/kaluga/bytes/schema/Type$Sealed;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Sealed;Lcom/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;Ljava/util/Map;Ljava/util/List;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Sealed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBase ()Ljava/lang/String;
+	public final fun getDiscriminators ()Ljava/util/Map;
+	public final fun getFallback ()Ljava/lang/String;
+	public final fun getLengthPrefix ()Lcom/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix;
+	public final fun getOptions ()Ljava/util/List;
+	public final fun getSizeDispatch ()Ljava/util/Map;
+	public final fun getSizeFallback ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Sealed$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Sealed$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Sealed;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Sealed;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Sealed$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix : java/lang/Enum {
+	public static final field BYTE Lcom/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix;
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix$Companion;
+	public static final field OVERFLOW Lcom/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix;
+	public static final field SHORT Lcom/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix;
+	public static fun values ()[Lcom/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Sealed$LengthPrefix$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Structure : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Structure$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lcom/splendo/kaluga/bytes/schema/Type$Structure;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Structure;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Structure;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBase ()Ljava/lang/String;
+	public final fun getFields ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Structure$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Structure$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Structure;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Structure;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Structure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Text : com/splendo/kaluga/bytes/schema/Type {
+	public static final field Companion Lcom/splendo/kaluga/bytes/schema/Type$Text$Companion;
+	public fun <init> (Lcom/splendo/kaluga/bytes/schema/TextEncoding;Lcom/splendo/kaluga/bytes/schema/TextMarking;)V
+	public final fun component1 ()Lcom/splendo/kaluga/bytes/schema/TextEncoding;
+	public final fun component2 ()Lcom/splendo/kaluga/bytes/schema/TextMarking;
+	public final fun copy (Lcom/splendo/kaluga/bytes/schema/TextEncoding;Lcom/splendo/kaluga/bytes/schema/TextMarking;)Lcom/splendo/kaluga/bytes/schema/Type$Text;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/schema/Type$Text;Lcom/splendo/kaluga/bytes/schema/TextEncoding;Lcom/splendo/kaluga/bytes/schema/TextMarking;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/schema/Type$Text;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEncoding ()Lcom/splendo/kaluga/bytes/schema/TextEncoding;
+	public final fun getMarking ()Lcom/splendo/kaluga/bytes/schema/TextMarking;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/splendo/kaluga/bytes/schema/Type$Text$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/bytes/schema/Type$Text$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/bytes/schema/Type$Text;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/bytes/schema/Type$Text;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/splendo/kaluga/bytes/schema/Type$Text$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
