@@ -39,6 +39,13 @@ public final class com/splendo/kaluga/bytes/layout/ChecksumSpec {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/splendo/kaluga/bytes/layout/ClaimedFlagBitsSet : kotlinx/serialization/SerializationException {
+	public synthetic fun <init> (Ljava/lang/String;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBits-s-VKNKU ()J
+	public fun getMessage ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+}
+
 public final class com/splendo/kaluga/bytes/layout/CollectionSettings {
 	public fun <init> (Lcom/splendo/kaluga/bytes/layout/CollectionSettings$LengthMarking;ZLcom/splendo/kaluga/bytes/stuffing/ByteStuffingScheme;Lcom/splendo/kaluga/bytes/layout/CollectionSettings$DeltaCoding;Ljava/lang/Integer;)V
 	public synthetic fun <init> (Lcom/splendo/kaluga/bytes/layout/CollectionSettings$LengthMarking;ZLcom/splendo/kaluga/bytes/stuffing/ByteStuffingScheme;Lcom/splendo/kaluga/bytes/layout/CollectionSettings$DeltaCoding;Ljava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -250,6 +257,10 @@ public final class com/splendo/kaluga/bytes/layout/InvalidMaxLengthLayout : kotl
 }
 
 public final class com/splendo/kaluga/bytes/layout/InvalidNumericSettings : kotlinx/serialization/SerializationException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/splendo/kaluga/bytes/layout/InvalidOtherFlagsLayout : kotlinx/serialization/SerializationException {
 	public fun <init> (Ljava/lang/String;)V
 }
 
@@ -576,6 +587,21 @@ public final class com/splendo/kaluga/bytes/layout/TypeLayout$OpenEnumeration {
 	public final fun getDiscriminator ()Lcom/splendo/kaluga/bytes/layout/NumericSettings$Natural;
 	public final fun getFallback ()Ljava/lang/String;
 	public final fun getValues ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/splendo/kaluga/bytes/layout/TypeLayout$OtherFlags : com/splendo/kaluga/bytes/layout/TypeLayout {
+	public synthetic fun <init> (Lcom/splendo/kaluga/bytes/annotations/Length;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/splendo/kaluga/bytes/annotations/Length;
+	public final fun component2-s-VKNKU ()J
+	public final fun copy-2TYgG_w (Lcom/splendo/kaluga/bytes/annotations/Length;J)Lcom/splendo/kaluga/bytes/layout/TypeLayout$OtherFlags;
+	public static synthetic fun copy-2TYgG_w$default (Lcom/splendo/kaluga/bytes/layout/TypeLayout$OtherFlags;Lcom/splendo/kaluga/bytes/annotations/Length;JILjava/lang/Object;)Lcom/splendo/kaluga/bytes/layout/TypeLayout$OtherFlags;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBits ()I
+	public fun getChildren ()Ljava/util/List;
+	public final fun getClaimed-s-VKNKU ()J
+	public final fun getLength ()Lcom/splendo/kaluga/bytes/annotations/Length;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

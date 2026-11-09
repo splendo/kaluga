@@ -222,6 +222,26 @@ sealed interface com.splendo.kaluga.bytes.layout/TypeLayout { // com.splendo.kal
         final fun toString(): kotlin/String // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.toString|toString(){}[0]
     }
 
+    final class OtherFlags : com.splendo.kaluga.bytes.layout/TypeLayout { // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags|null[0]
+        constructor <init>(com.splendo.kaluga.bytes.annotations/Length, kotlin/ULong) // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.<init>|<init>(com.splendo.kaluga.bytes.annotations.Length;kotlin.ULong){}[0]
+
+        final val bits // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.bits|{}bits[0]
+            final fun <get-bits>(): kotlin/Int // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.bits.<get-bits>|<get-bits>(){}[0]
+        final val children // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.children|{}children[0]
+            final fun <get-children>(): kotlin.collections/List<com.splendo.kaluga.bytes.layout/FieldLayout> // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.children.<get-children>|<get-children>(){}[0]
+        final val claimed // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.claimed|{}claimed[0]
+            final fun <get-claimed>(): kotlin/ULong // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.claimed.<get-claimed>|<get-claimed>(){}[0]
+        final val length // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.length|{}length[0]
+            final fun <get-length>(): com.splendo.kaluga.bytes.annotations/Length // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.length.<get-length>|<get-length>(){}[0]
+
+        final fun component1(): com.splendo.kaluga.bytes.annotations/Length // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.component1|component1(){}[0]
+        final fun component2(): kotlin/ULong // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.component2|component2(){}[0]
+        final fun copy(com.splendo.kaluga.bytes.annotations/Length = ..., kotlin/ULong = ...): com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.copy|copy(com.splendo.kaluga.bytes.annotations.Length;kotlin.ULong){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.toString|toString(){}[0]
+    }
+
     final class Sealed : com.splendo.kaluga.bytes.layout/TypeLayout { // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed|null[0]
         constructor <init>(kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.layout/ByteArrayHolder>, kotlin.collections/Map<kotlin/Int, kotlin/String>, kotlin/String?, kotlin.collections/List<com.splendo.kaluga.bytes.layout/FieldLayout>, com.splendo.kaluga.bytes.strings/StringEncodingSettings.LengthPrefix? = ..., kotlin/String? = ...) // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.<init>|<init>(kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.layout.ByteArrayHolder>;kotlin.collections.Map<kotlin.Int,kotlin.String>;kotlin.String?;kotlin.collections.List<com.splendo.kaluga.bytes.layout.FieldLayout>;com.splendo.kaluga.bytes.strings.StringEncodingSettings.LengthPrefix?;kotlin.String?){}[0]
 
@@ -329,6 +349,17 @@ final class com.splendo.kaluga.bytes.layout/ChecksumSpec { // com.splendo.kaluga
     final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.layout/ChecksumSpec.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.layout/ChecksumSpec.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.splendo.kaluga.bytes.layout/ChecksumSpec.toString|toString(){}[0]
+}
+
+final class com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet : kotlinx.serialization/SerializationException { // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet|null[0]
+    constructor <init>(kotlin/String, kotlin/ULong) // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.<init>|<init>(kotlin.String;kotlin.ULong){}[0]
+
+    final val bits // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.bits|{}bits[0]
+        final fun <get-bits>(): kotlin/ULong // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.bits.<get-bits>|<get-bits>(){}[0]
+    final val message // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.message|{}message[0]
+        final fun <get-message>(): kotlin/String // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.message.<get-message>|<get-message>(){}[0]
+    final val name // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.name.<get-name>|<get-name>(){}[0]
 }
 
 final class com.splendo.kaluga.bytes.layout/CollectionSettings { // com.splendo.kaluga.bytes.layout/CollectionSettings|null[0]
@@ -574,6 +605,10 @@ final class com.splendo.kaluga.bytes.layout/InvalidMaxLengthLayout : kotlinx.ser
 
 final class com.splendo.kaluga.bytes.layout/InvalidNumericSettings : kotlinx.serialization/SerializationException { // com.splendo.kaluga.bytes.layout/InvalidNumericSettings|null[0]
     constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.layout/InvalidNumericSettings.<init>|<init>(kotlin.String){}[0]
+}
+
+final class com.splendo.kaluga.bytes.layout/InvalidOtherFlagsLayout : kotlinx.serialization/SerializationException { // com.splendo.kaluga.bytes.layout/InvalidOtherFlagsLayout|null[0]
+    constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.layout/InvalidOtherFlagsLayout.<init>|<init>(kotlin.String){}[0]
 }
 
 final class com.splendo.kaluga.bytes.layout/InvalidPostfix : kotlinx.serialization/SerializationException { // com.splendo.kaluga.bytes.layout/InvalidPostfix|null[0]

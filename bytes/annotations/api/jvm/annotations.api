@@ -187,6 +187,9 @@ public abstract interface annotation class com/splendo/kaluga/bytes/annotations/
 public abstract interface annotation class com/splendo/kaluga/bytes/annotations/NullTerminated : java/lang/annotation/Annotation {
 }
 
+public abstract interface annotation class com/splendo/kaluga/bytes/annotations/OtherFlags : java/lang/annotation/Annotation {
+}
+
 public abstract interface annotation class com/splendo/kaluga/bytes/annotations/Postfix : java/lang/annotation/Annotation {
 	public abstract fun value ()[B
 }
