@@ -21,4 +21,5 @@ kaluga {
 bluetooth {
     target.add(BluetoothTarget.SERVER)
     implementFor.add(ImplementFor.SIMULATOR)
+    generateNames = true
 }

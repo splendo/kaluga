@@ -139,6 +139,14 @@ open class BluetoothExtension(private val kspExtension: KspExtension, objects: O
      */
     var apiPackage: String? = null
 
+    /**
+     * When `true`, generates a `<Service>Names` object for every `@BluetoothService`, naming the service and its
+     * characteristics and descriptors for logging (see `ConnectionSettings.names` in `bluetooth-client`). Defaults to
+     * `false`. Nothing else generated references these objects, so a binary that does not use them can drop them.
+     * Names are generated with the API, so set this on the module that generates it.
+     */
+    var generateNames: Boolean = false
+
     /** Configuration for generating `@Bluetooth` definitions from Bluetooth SIG GATT XML; see [generateFromXml]. */
     class XmlGeneration(val deviceName: String, val sourceDirectories: Set<String>, val packageName: String?, val outputDirectory: String?)
 
@@ -168,6 +176,7 @@ open class BluetoothExtension(private val kspExtension: KspExtension, objects: O
         kspExtension.arg("target", target.get().joinToString(separator = ",") { it.name })
         kspExtension.arg("implementFor", implementFor.get().joinToString(separator = ",") { it.name })
         kspExtension.arg("generateApi", "$generateApi")
+        kspExtension.arg("generateNames", "$generateNames")
         generatedPackage?.let { kspExtension.arg("generatedPackage", it) }
         apiPackage?.let { kspExtension.arg("apiPackage", it) }
         val externalPaths = externalAnnotationSourceDirectories.get()

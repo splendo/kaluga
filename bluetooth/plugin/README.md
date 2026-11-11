@@ -113,6 +113,7 @@ bluetooth {
 | `generatedPackage` | package of the definitions | Package the generated code is placed in. |
 | `apiPackage` | `generatedPackage` | Package the generated API interfaces live in (set on an implementation module that `useExternalApi()`). |
 | `annotationSource(path)` | — | Add a directory of annotated definitions to generate from; lets multiple modules share one set of definitions. |
+| `generateNames` | `false` | Generate a `<Service>Names` object per `@BluetoothService` naming its attributes in logs; see [Naming attributes in logs](#naming-attributes-in-logs). |
 
 ## What gets generated
 
@@ -149,6 +150,32 @@ reading.readValueMock.verifyWithin()           // assert it was called
 The generated client and server APIs are implementation-agnostic: the same `DemoDeviceClient` code works against the
 real `Bluetooth*` implementation, the `Simulated*` one (useful for previews), or the `Mock*` one (useful for stubbing and
 verifying interactions in tests of code that *consumes* the generated API).
+
+## Naming attributes in logs
+
+The client logs the actions it performs by the UUID of the attribute they act on. With `generateNames = true` the plugin
+also generates, for every `@BluetoothService`, an object named after it with a `Names` suffix: a `ServiceNames` (from
+`bluetooth-core`) that names the service after its interface, and each characteristic and descriptor after the property
+declaring it. Hand it to the connection settings, combining services with `+`:
+
+```kotlin
+bluetooth {
+    generateNames = true
+}
+
+// in code that only debug builds compile
+val settings = ConnectionSettings(logger = logger, names = ThermometerServiceNames + BatteryServiceNames)
+```
+
+so the state and action logs read `DeviceAction.Write.Characteristic(interval A1B2C3D4-…)` rather than just the UUID.
+Without names they are unchanged.
+
+Names reveal how a device's protocol is laid out, which a release binary need not carry. That is why they live in
+objects of their own that no other generated code references: a binary that never references them (for instance a
+release build whose connection settings keep the default `BluetoothNames.None`) has them removed by dead-code
+elimination, by R8 when minifying on Android and by the Kotlin/Native and Kotlin/JS and Wasm compilers. Referencing
+them from code that ships keeps them in. The option applies to the definitions a module generates the API for,
+including those generated through `generateFromXml`.
 
 ## Values typed by a `@BytesLayout`
 

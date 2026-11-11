@@ -40,6 +40,7 @@ Generation is configured through KSP options (`ksp { arg("name", "value") }`), w
 | `generateApi` | `true` / `false` | Whether to generate the API interfaces (`false` imports them from another module). |
 | `generatedPackage` | package name | Package for the generated code (defaults to the definitions' package). |
 | `apiPackage` | package name | Package the generated API interfaces live in (defaults to `generatedPackage`). |
+| `generateNames` | `true` / `false` | Whether to generate a `<Service>Names` object per `@BluetoothService` with the API (default `false`); see [Naming attributes in logs](../plugin/README.md#naming-attributes-in-logs). |
 | `commonSource` | `:`-separated source dirs | The common source directories holding the definitions; used in a multiplatform build to generate shared definitions once (in the metadata pass) instead of once per target. |
 | `isSingleTarget` | `true` / `false` | `true` for a single-target build; when `false` the processor uses `commonSource` to avoid generating common definitions per target. |
 | `generate` | `DATA`, `VIEW` (comma-separated) | The [bytes plugin](../../bytes/plugin/)'s module-wide default, which sets it; decides whether a value typed by a `@BytesLayout` without its own `generate` is read through the layout's view. Both when absent, as for the bytes processor. |

@@ -23,5 +23,6 @@ kaluga {
 bluetooth {
     apiOnly()
     useScientificUnits = true
+    generateNames = true
     generateFromXml("Thermometer", "src/gatt")
 }
