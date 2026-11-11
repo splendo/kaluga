@@ -19,6 +19,7 @@ package com.splendo.kaluga.bluetooth.device
 
 import com.splendo.kaluga.base.state.HandleAfterOldStateIsRemoved
 import com.splendo.kaluga.base.state.KalugaState
+import com.splendo.kaluga.bluetooth.BluetoothNames
 import com.splendo.kaluga.bluetooth.GattResponse
 import com.splendo.kaluga.bluetooth.MTU
 import com.splendo.kaluga.bluetooth.RemoteCharacteristic
@@ -53,6 +54,11 @@ sealed class DeviceAction<Response : GattResponse> {
     val response: Deferred<Response> by ::_response
 
     /**
+     * Describes this action for logging, naming the attribute it acts on by [names].
+     */
+    internal open fun describe(names: BluetoothNames): String = toString()
+
+    /**
      * A [DeviceAction] that attempts to read an [com.splendo.kaluga.bluetooth.RemoteAttribute]
      * Returns a [GattResponse.ReadResponse]
      */
@@ -65,7 +71,8 @@ sealed class DeviceAction<Response : GattResponse> {
          * @property characteristic the [RemoteCharacteristic] to read the value of
          */
         class Characteristic(val characteristic: RemoteCharacteristic) : Read() {
-            override fun toString(): String = "DeviceAction.Read.Characteristic(${characteristic.uuid})"
+            override fun toString(): String = describe(BluetoothNames.None)
+            override fun describe(names: BluetoothNames): String = "DeviceAction.Read.Characteristic(${names.describe(characteristic)})"
         }
 
         /**
@@ -73,7 +80,8 @@ sealed class DeviceAction<Response : GattResponse> {
          * @property descriptor the [RemoteDescriptor] to read the value of
          */
         class Descriptor(val descriptor: RemoteDescriptor) : Read() {
-            override fun toString(): String = "DeviceAction.Read.Descriptor(${descriptor.uuid})"
+            override fun toString(): String = describe(BluetoothNames.None)
+            override fun describe(names: BluetoothNames): String = "DeviceAction.Read.Descriptor(${names.describe(descriptor)})"
         }
     }
 
@@ -93,7 +101,8 @@ sealed class DeviceAction<Response : GattResponse> {
          * @property writeType the [WriteType] to use, or `null` to infer it from the characteristic's properties
          */
         class Characteristic(newValue: ByteArray, val characteristic: RemoteCharacteristic, val writeType: WriteType? = null) : Write(newValue) {
-            override fun toString(): String = "DeviceAction.Write.Characteristic(${characteristic.uuid})"
+            override fun toString(): String = describe(BluetoothNames.None)
+            override fun describe(names: BluetoothNames): String = "DeviceAction.Write.Characteristic(${names.describe(characteristic)})"
         }
 
         /**
@@ -102,7 +111,8 @@ sealed class DeviceAction<Response : GattResponse> {
          * @property descriptor the [RemoteDescriptor] to read the value of
          */
         class Descriptor(newValue: ByteArray, val descriptor: RemoteDescriptor) : Write(newValue) {
-            override fun toString(): String = "DeviceAction.Write.Descriptor(${descriptor.uuid})"
+            override fun toString(): String = describe(BluetoothNames.None)
+            override fun describe(names: BluetoothNames): String = "DeviceAction.Write.Descriptor(${names.describe(descriptor)})"
         }
     }
 
@@ -120,7 +130,8 @@ sealed class DeviceAction<Response : GattResponse> {
          * @param characteristic the [RemoteCharacteristic] to notify
          */
         class Enable(characteristic: RemoteCharacteristic) : Notification(characteristic) {
-            override fun toString(): String = "DeviceAction.Notification.Enable(${characteristic.uuid})"
+            override fun toString(): String = describe(BluetoothNames.None)
+            override fun describe(names: BluetoothNames): String = "DeviceAction.Notification.Enable(${names.describe(characteristic)})"
         }
 
         /**
@@ -128,7 +139,8 @@ sealed class DeviceAction<Response : GattResponse> {
          * @param characteristic the [RemoteCharacteristic] to no longer notify
          */
         class Disable(characteristic: RemoteCharacteristic) : Notification(characteristic) {
-            override fun toString(): String = "DeviceAction.Notification.Disable(${characteristic.uuid})"
+            override fun toString(): String = describe(BluetoothNames.None)
+            override fun describe(names: BluetoothNames): String = "DeviceAction.Notification.Disable(${names.describe(characteristic)})"
         }
     }
 

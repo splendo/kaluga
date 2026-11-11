@@ -354,7 +354,7 @@ class ConnectableDeviceImpl(
     }
 
     private fun DeviceConnectionManager.Event.CompletedAction<*>.stateTransition(state: ConnectableDeviceState): suspend () -> ConnectableDeviceState {
-        debug(TAG) { "Action $action has received response: $response" }
+        debug(TAG) { "Action ${action?.describe(connectionSettings.names)} has received response: $response" }
         complete()
         return if (state is ConnectableDeviceState.Connected.HandlingAction && state.action === action) {
             state.actionCompleted(response)

@@ -259,6 +259,8 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
 
     internal val logger = settings.logger(deviceWrapper.identifier)
 
+    private val names = settings.names
+
     private val defaultReconnectionSettings = settings.reconnectionSettings
 
     protected var currentAction: DeviceAction<*>? = null
@@ -325,7 +327,7 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
     }
 
     final override suspend fun performAction(action: DeviceAction<*>) {
-        logger.stateLogger.stateChangeLogger.info { "Perform action $action" }
+        logger.stateLogger.stateChangeLogger.info { "Perform action ${action.describe(names)}" }
         didStartPerformingAction(action)
     }
 
@@ -406,7 +408,7 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
     internal fun handleDiscoverCompleted(serviceWrappers: List<RemoteServiceWrapper>) = handleDiscoverCompleted(serviceWrappers.map { createService(it) })
 
     protected fun handleDiscoverCompleted(services: List<RemoteService>) {
-        logger.stateLogger.stateChangeLogger.info { "Discovered services: ${services.map { it.uuid.uuidString }}" }
+        logger.stateLogger.stateChangeLogger.info { "Discovered services: ${services.map { names.describe(it) }}" }
         emitEvent(DeviceConnectionManager.Event.DiscoveredServices(services))
     }
 
@@ -442,37 +444,37 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
 
     private fun <R : GattResponse> DeviceAction<R>.logCompletion(response: R) {
         when (response) {
-            is GattResponse.Success -> logger.stateLogger.actionLogger.info { "Completed $this successfully" }
+            is GattResponse.Success -> logger.stateLogger.actionLogger.info { "Completed ${describe(names)} successfully" }
 
             is GattResponse.Error -> {
-                logger.stateLogger.actionLogger.error { "Failed to complete $this" }
+                logger.stateLogger.actionLogger.error { "Failed to complete ${describe(names)}" }
                 logUnknownStatus(response, response)
             }
 
             is GattResponse.DeviceUnavailable -> {
                 val cause = response.cause
-                if (cause == null) logger.stateLogger.actionLogger.error { "Failed to start $this" } else logLinkDown(cause, response)
+                if (cause == null) logger.stateLogger.actionLogger.error { "Failed to start ${describe(names)}" } else logLinkDown(cause, response)
             }
 
-            is GattResponse.Superseded -> logger.stateLogger.actionLogger.error { "Failed to start $this" }
+            is GattResponse.Superseded -> logger.stateLogger.actionLogger.error { "Failed to start ${describe(names)}" }
 
             is GattResponse.MTUDeviceUnavailable -> {
                 val cause = response.cause
-                if (cause == null) logger.stateLogger.actionLogger.error { "Failed to start $this" } else logLinkDown(cause, response)
+                if (cause == null) logger.stateLogger.actionLogger.error { "Failed to start ${describe(names)}" } else logLinkDown(cause, response)
             }
 
-            is GattResponse.MTUError -> logger.stateLogger.actionLogger.error { "Failed to complete $this: $response" }
+            is GattResponse.MTUError -> logger.stateLogger.actionLogger.error { "Failed to complete ${describe(names)}: $response" }
         }
     }
 
     private fun DeviceAction<*>.logLinkDown(cause: GattResponse.Error, response: GattResponse) {
-        logger.stateLogger.actionLogger.error { "Failed to complete $this: the link went down as the platform failed it with $cause" }
+        logger.stateLogger.actionLogger.error { "Failed to complete ${describe(names)}: the link went down as the platform failed it with $cause" }
         logUnknownStatus(cause, response)
     }
 
     private fun DeviceAction<*>.logUnknownStatus(error: GattResponse.Error, response: GattResponse) {
         if (error is GattResponse.UnknownError) {
-            logger.stateLogger.actionLogger.debug { "$this failed with status 0x${error.statusCode.toString(16)}, which no other error describes; answered $response" }
+            logger.stateLogger.actionLogger.debug { "${describe(names)} failed with status 0x${error.statusCode.toString(16)}, which no other error describes; answered $response" }
         }
     }
 
@@ -513,7 +515,7 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
 
     private fun DeviceAction<*>.isAlreadyCompleted(): Boolean = response.isCompleted.also { isCompleted ->
         if (isCompleted) {
-            logger.stateLogger.actionLogger.info { "Ignoring completion of $this: it was already answered" }
+            logger.stateLogger.actionLogger.info { "Ignoring completion of ${describe(names)}: it was already answered" }
         }
     }
 
@@ -542,7 +544,7 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
         if (action is DeviceAction.Read.Characteristic && action.characteristic.uuid.uuidString == uuid.uuidString) {
             if (response is GattResponse.ReadSuccess && response.value.size >= MAX_ATTRIBUTE_LENGTH) {
                 logger.stateLogger.actionLogger.debug {
-                    "$action read ${response.value.size} bytes, at or past the $MAX_ATTRIBUTE_LENGTH bytes an attribute holds; the stack reads no further"
+                    "${action.describe(names)} read ${response.value.size} bytes, at or past the $MAX_ATTRIBUTE_LENGTH bytes an attribute holds; the stack reads no further"
                 }
             }
             action.handleActionCompleted(response)

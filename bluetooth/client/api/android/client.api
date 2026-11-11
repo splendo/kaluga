@@ -591,10 +591,11 @@ public final class com/splendo/kaluga/bluetooth/device/ConnectedDeviceBinding$Re
 }
 
 public final class com/splendo/kaluga/bluetooth/device/ConnectionSettings {
-	public fun <init> (Lcom/splendo/kaluga/bluetooth/device/ConnectionSettings$ReconnectionSettings;Lcom/splendo/kaluga/logging/Logger;Lcom/splendo/kaluga/logging/Logger;)V
-	public synthetic fun <init> (Lcom/splendo/kaluga/bluetooth/device/ConnectionSettings$ReconnectionSettings;Lcom/splendo/kaluga/logging/Logger;Lcom/splendo/kaluga/logging/Logger;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun <init> (Lcom/splendo/kaluga/bluetooth/device/ConnectionSettings$ReconnectionSettings;Lcom/splendo/kaluga/logging/Logger;Lkotlin/jvm/functions/Function1;)V
-	public synthetic fun <init> (Lcom/splendo/kaluga/bluetooth/device/ConnectionSettings$ReconnectionSettings;Lcom/splendo/kaluga/logging/Logger;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/splendo/kaluga/bluetooth/device/ConnectionSettings$ReconnectionSettings;Lcom/splendo/kaluga/logging/Logger;Lcom/splendo/kaluga/bluetooth/BluetoothNames;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/splendo/kaluga/bluetooth/device/ConnectionSettings$ReconnectionSettings;Lcom/splendo/kaluga/logging/Logger;Lcom/splendo/kaluga/bluetooth/BluetoothNames;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/splendo/kaluga/bluetooth/device/ConnectionSettings$ReconnectionSettings;Lcom/splendo/kaluga/logging/Logger;Lcom/splendo/kaluga/logging/Logger;Lcom/splendo/kaluga/bluetooth/BluetoothNames;)V
+	public synthetic fun <init> (Lcom/splendo/kaluga/bluetooth/device/ConnectionSettings$ReconnectionSettings;Lcom/splendo/kaluga/logging/Logger;Lcom/splendo/kaluga/logging/Logger;Lcom/splendo/kaluga/bluetooth/BluetoothNames;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getNames ()Lcom/splendo/kaluga/bluetooth/BluetoothNames;
 	public final fun getReconnectionSettings ()Lcom/splendo/kaluga/bluetooth/device/ConnectionSettings$ReconnectionSettings;
 }
 

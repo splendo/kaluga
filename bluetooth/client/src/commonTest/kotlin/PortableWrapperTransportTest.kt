@@ -35,11 +35,16 @@ import com.splendo.kaluga.bluetooth.extensions.descriptor
 import com.splendo.kaluga.bluetooth.test.device.MockAdvertisementData
 import com.splendo.kaluga.bluetooth.test.randomIdentifier
 import com.splendo.kaluga.bluetooth.test.randomUUID
+import com.splendo.kaluga.logging.LogLevel
+import com.splendo.kaluga.logging.Logger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -186,5 +191,73 @@ class PortableWrapperTransportTest : BaseTest() {
 
         device.disconnect()
         device.state.filterIsInstance<ConnectableDeviceState.Disconnected>().first()
+    }
+
+    private class RecordingLogger : Logger {
+        val messages = MutableStateFlow(emptyList<String>())
+
+        override fun log(level: LogLevel, tag: String?, throwable: Throwable?, message: (() -> String)?) {
+            message?.invoke()?.let { text -> messages.update { it + text } }
+        }
+    }
+
+    @Test
+    fun stateAndActionLogsNameAttributes() = testBlockingAndCancelScope {
+        val serviceUuid = randomUUID()
+        val characteristicUuid = randomUUID()
+        val descriptorUuid = randomUUID()
+        val names = ServiceNames(
+            serviceUuid,
+            "Thermometer",
+            ServiceNames.Characteristic(characteristicUuid, "interval", ServiceNames.Descriptor(descriptorUuid, "label")),
+        )
+
+        val log = logOfWrites(serviceUuid, characteristicUuid, descriptorUuid, names)
+
+        assertContains(log, "Discovered services: [Thermometer ${serviceUuid.uuidString}]")
+        assertContains(log, "Perform action DeviceAction.Write.Characteristic(interval ${characteristicUuid.uuidString})")
+        assertContains(log, "Completed DeviceAction.Write.Characteristic(interval ${characteristicUuid.uuidString}) successfully")
+        assertContains(log, "Perform action DeviceAction.Write.Descriptor(label ${descriptorUuid.uuidString})")
+        assertContains(log, "Completed DeviceAction.Write.Descriptor(label ${descriptorUuid.uuidString}) successfully")
+    }
+
+    @Test
+    fun stateAndActionLogsShowOnlyUuidsWithoutNames() = testBlockingAndCancelScope {
+        val serviceUuid = randomUUID()
+        val characteristicUuid = randomUUID()
+        val descriptorUuid = randomUUID()
+
+        val log = logOfWrites(serviceUuid, characteristicUuid, descriptorUuid, BluetoothNames.None)
+
+        assertContains(log, "Discovered services: [${serviceUuid.uuidString}]")
+        assertContains(log, "Perform action DeviceAction.Write.Characteristic(${characteristicUuid.uuidString})")
+        assertContains(log, "Completed DeviceAction.Write.Characteristic(${characteristicUuid.uuidString}) successfully")
+        assertContains(log, "Perform action DeviceAction.Write.Descriptor(${descriptorUuid.uuidString})")
+        assertContains(log, "Completed DeviceAction.Write.Descriptor(${descriptorUuid.uuidString}) successfully")
+    }
+
+    /** Connects, writes a characteristic and a descriptor and disconnects, returning what was logged. */
+    private suspend fun CoroutineScope.logOfWrites(serviceUuid: UUID, characteristicUuid: UUID, descriptorUuid: UUID, names: BluetoothNames): String {
+        val serviceWrapper = ServiceWrapper(
+            serviceUuid,
+            listOf { service -> CharacteristicWrapper(characteristicUuid, service, setOf(CharacteristicProperty.Write), listOf(descriptorUuid)) },
+        )
+        val deviceWrapper = InProcessDeviceWrapper("In-process device", randomIdentifier())
+        val logger = RecordingLogger()
+        val settings = ConnectionSettings(reconnectionSettings = ConnectionSettings.ReconnectionSettings.Never, logger = logger, names = names)
+        val device = ConnectableDeviceImpl(
+            deviceWrapper.identifier,
+            DeviceInfoImpl(deviceWrapper, rssi = -50, MockAdvertisementData(serviceUUIDs = listOf(serviceUuid))),
+            settings,
+            { InProcessConnectionManager(deviceWrapper, it, this, serviceWrapper) },
+            this,
+        )
+
+        assertTrue(device.connect())
+        assertIs<GattResponse.WriteSuccess>(device.characteristic(serviceUuid.uuidString, characteristicUuid.uuidString).write(byteArrayOf(1)))
+        assertIs<GattResponse.WriteSuccess>(device.descriptor(serviceUuid.uuidString, characteristicUuid.uuidString, descriptorUuid.uuidString).write(byteArrayOf(2)))
+        device.disconnect()
+        device.state.filterIsInstance<ConnectableDeviceState.Disconnected>().first()
+        return logger.messages.value.joinToString(separator = "\n")
     }
 }

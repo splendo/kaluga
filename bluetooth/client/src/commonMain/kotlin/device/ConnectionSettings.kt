@@ -17,6 +17,7 @@
 
 package com.splendo.kaluga.bluetooth.device
 
+import com.splendo.kaluga.bluetooth.BluetoothNames
 import com.splendo.kaluga.bluetooth.UUID
 import com.splendo.kaluga.bluetooth.uuidString
 import com.splendo.kaluga.logging.ContextualLogger
@@ -27,9 +28,11 @@ import com.splendo.kaluga.logging.RestrictedLogger
 /**
  * Settings to apply to a [Device] when connecting
  * @property reconnectionSettings the [ReconnectionSettings] to apply when reconnecting
+ * @property names the [BluetoothNames] shown beside the [UUID]s of attributes in the state and action logs
  */
 class ConnectionSettings private constructor(
     val reconnectionSettings: ReconnectionSettings = ReconnectionSettings.Always,
+    val names: BluetoothNames,
     private val connectionLoggerBuilders: (Identifier) -> ConnectionLogger,
 ) {
 
@@ -37,13 +40,15 @@ class ConnectionSettings private constructor(
      * Constructor
      * @param reconnectionSettings the [ReconnectionSettings] to apply when reconnecting
      * @param rootLogger the [Logger] to use as the root for all logging as configured by [buildLogger]
+     * @param names the [BluetoothNames] shown beside the [UUID]s of attributes in the state and action logs
      * @param buildLogger the [LoggerDSL] to use for logging
      */
     constructor(
         reconnectionSettings: ReconnectionSettings = ReconnectionSettings.Always,
         rootLogger: Logger = RestrictedLogger(RestrictedLogLevel.None),
+        names: BluetoothNames = BluetoothNames.None,
         buildLogger: LoggerDSL.() -> Unit,
-    ) : this(reconnectionSettings, { identifier ->
+    ) : this(reconnectionSettings, names, { identifier ->
         ConnectionLoggerDSLImpl(identifier, rootLogger).apply(buildLogger).build()
     })
 
@@ -52,12 +57,14 @@ class ConnectionSettings private constructor(
      * @param reconnectionSettings the [ReconnectionSettings] to apply when reconnecting
      * @param logger the [Logger] to use for logging state
      * @param dataLogger the [Logger] to use for logging of sensitive, potentially high volume data
+     * @param names the [BluetoothNames] shown beside the [UUID]s of attributes in the state and action logs
      */
     constructor(
         reconnectionSettings: ReconnectionSettings = ReconnectionSettings.Always,
         logger: Logger = RestrictedLogger(RestrictedLogLevel.None),
         dataLogger: Logger = RestrictedLogger(RestrictedLogLevel.None),
-    ) : this(reconnectionSettings, rootLogger = logger, {
+        names: BluetoothNames = BluetoothNames.None,
+    ) : this(reconnectionSettings, rootLogger = logger, names = names, {
         logData(contextualLogger.withLogger(dataLogger))
     })
 
