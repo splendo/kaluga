@@ -90,6 +90,13 @@ class BluetoothSymbolProcessor(private val environment: SymbolProcessorEnvironme
         serviceDeclarations.forEach { serviceDeclaration ->
             serviceDeclaration.generateBluetoothServiceFile(serviceDeclaration.getAnnotationsByType(BluetoothService::class).first(), options)
         }
+        if (options.generateNames && options.generateApi) {
+            resolver.getSymbolsWithAnnotation(BluetoothService::class.java.name).filterIsInstance<KSClassDeclaration>().filter {
+                pass.owns(it) && !options.isFromExternalSource(it)
+            }.distinctBy { it.qualifiedName?.asString() }.forEach { serviceDeclaration ->
+                serviceDeclaration.generateBluetoothNamesFile(serviceDeclaration.getAnnotationsByType(BluetoothService::class).first(), options)
+            }
+        }
         val characteristicDeclarations = resolver.getSymbolsWithAnnotation(BluetoothCharacteristic::class.java.name).filterIsInstance<KSClassDeclaration>().filter {
             pass.owns(it) && it.parentDeclaration == null && !options.isFromExternalSource(it)
         }.distinctBy { it.qualifiedName?.asString() }
@@ -142,6 +149,13 @@ class BluetoothSymbolProcessor(private val environment: SymbolProcessorEnvironme
             BluetoothLocalServiceBuilder(this, service, options, logger),
             options,
         )
+    }
+
+    private fun KSClassDeclaration.generateBluetoothNamesFile(service: BluetoothService, options: Options) {
+        val builder = BluetoothNamesBuilder(this, service, options)
+        FileSpec.builder(builder.className)
+            .addType(builder.generate())
+            .generate(listOfNotNull(containingFile))
     }
 
     private fun KSClassDeclaration.generateBluetoothCharacteristicFile(characteristic: BluetoothCharacteristic, options: Options) {

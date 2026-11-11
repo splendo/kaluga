@@ -32,6 +32,7 @@ data class Options(
     val generatedPackage: String?,
     val apiPackage: String?,
     val externalSources: List<String>,
+    val generateNames: Boolean = false,
     val layoutViews: LayoutViews,
 ) {
     /**
@@ -48,6 +49,7 @@ data class Options(
         environment.options["generatedPackage"]?.takeIf { it.isNotBlank() },
         environment.options["apiPackage"]?.takeIf { it.isNotBlank() },
         environment.options["externalSources"].orEmpty().split(":").filter { it.isNotBlank() },
+        environment.options["generateNames"] == "true",
         LayoutViews(
             resolver,
             LayoutViews.defaultGenerate(environment.options[LayoutViews.GENERATE_OPTION]),

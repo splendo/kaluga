@@ -109,6 +109,9 @@ object References {
         val notifyProperty = className("CharacteristicProperty", "Notify")
         val indicatableProperty = className("CharacteristicProperty", "Indicate")
         val uuid = className("UUID")
+        val serviceNames = className("ServiceNames")
+        val characteristicNames = className("ServiceNames", "Characteristic")
+        val descriptorNames = className("ServiceNames", "Descriptor")
 
         val writeTypeWithResponse = MemberName(className("WriteType"), "WithResponse")
         val writeTypeWithoutResponse = MemberName(className("WriteType"), "WithoutResponse")
