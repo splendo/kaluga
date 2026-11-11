@@ -37,6 +37,53 @@ abstract interface com.splendo.kaluga.bluetooth/BluetoothMonitor : com.splendo.k
     }
 }
 
+abstract interface com.splendo.kaluga.bluetooth/BluetoothNames { // com.splendo.kaluga.bluetooth/BluetoothNames|null[0]
+    open fun plus(com.splendo.kaluga.bluetooth/BluetoothNames): com.splendo.kaluga.bluetooth/BluetoothNames // com.splendo.kaluga.bluetooth/BluetoothNames.plus|plus(com.splendo.kaluga.bluetooth.BluetoothNames){}[0]
+
+    final object None : com.splendo.kaluga.bluetooth/BluetoothNames { // com.splendo.kaluga.bluetooth/BluetoothNames.None|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bluetooth/BluetoothNames.None.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bluetooth/BluetoothNames.None.hashCode|hashCode(){}[0]
+        final fun plus(com.splendo.kaluga.bluetooth/BluetoothNames): com.splendo.kaluga.bluetooth/BluetoothNames // com.splendo.kaluga.bluetooth/BluetoothNames.None.plus|plus(com.splendo.kaluga.bluetooth.BluetoothNames){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bluetooth/BluetoothNames.None.toString|toString(){}[0]
+
+        // Targets: [apple]
+        final fun characteristicName(platform.CoreBluetooth/CBUUID, platform.CoreBluetooth/CBUUID): kotlin/String? // com.splendo.kaluga.bluetooth/BluetoothNames.None.characteristicName|characteristicName(platform.CoreBluetooth.CBUUID;platform.CoreBluetooth.CBUUID){}[0]
+
+        // Targets: [apple]
+        final fun descriptorName(platform.CoreBluetooth/CBUUID, platform.CoreBluetooth/CBUUID, platform.CoreBluetooth/CBUUID): kotlin/String? // com.splendo.kaluga.bluetooth/BluetoothNames.None.descriptorName|descriptorName(platform.CoreBluetooth.CBUUID;platform.CoreBluetooth.CBUUID;platform.CoreBluetooth.CBUUID){}[0]
+
+        // Targets: [apple]
+        final fun serviceName(platform.CoreBluetooth/CBUUID): kotlin/String? // com.splendo.kaluga.bluetooth/BluetoothNames.None.serviceName|serviceName(platform.CoreBluetooth.CBUUID){}[0]
+
+        // Targets: [js, wasmJs]
+        final fun characteristicName(com.splendo.kaluga.bluetooth/UUID, com.splendo.kaluga.bluetooth/UUID): kotlin/String? // com.splendo.kaluga.bluetooth/BluetoothNames.None.characteristicName|characteristicName(com.splendo.kaluga.bluetooth.UUID;com.splendo.kaluga.bluetooth.UUID){}[0]
+
+        // Targets: [js, wasmJs]
+        final fun descriptorName(com.splendo.kaluga.bluetooth/UUID, com.splendo.kaluga.bluetooth/UUID, com.splendo.kaluga.bluetooth/UUID): kotlin/String? // com.splendo.kaluga.bluetooth/BluetoothNames.None.descriptorName|descriptorName(com.splendo.kaluga.bluetooth.UUID;com.splendo.kaluga.bluetooth.UUID;com.splendo.kaluga.bluetooth.UUID){}[0]
+
+        // Targets: [js, wasmJs]
+        final fun serviceName(com.splendo.kaluga.bluetooth/UUID): kotlin/String? // com.splendo.kaluga.bluetooth/BluetoothNames.None.serviceName|serviceName(com.splendo.kaluga.bluetooth.UUID){}[0]
+    }
+
+    // Targets: [apple]
+    abstract fun characteristicName(platform.CoreBluetooth/CBUUID, platform.CoreBluetooth/CBUUID): kotlin/String? // com.splendo.kaluga.bluetooth/BluetoothNames.characteristicName|characteristicName(platform.CoreBluetooth.CBUUID;platform.CoreBluetooth.CBUUID){}[0]
+
+    // Targets: [apple]
+    abstract fun descriptorName(platform.CoreBluetooth/CBUUID, platform.CoreBluetooth/CBUUID, platform.CoreBluetooth/CBUUID): kotlin/String? // com.splendo.kaluga.bluetooth/BluetoothNames.descriptorName|descriptorName(platform.CoreBluetooth.CBUUID;platform.CoreBluetooth.CBUUID;platform.CoreBluetooth.CBUUID){}[0]
+
+    // Targets: [apple]
+    abstract fun serviceName(platform.CoreBluetooth/CBUUID): kotlin/String? // com.splendo.kaluga.bluetooth/BluetoothNames.serviceName|serviceName(platform.CoreBluetooth.CBUUID){}[0]
+
+    // Targets: [js, wasmJs]
+    abstract fun characteristicName(com.splendo.kaluga.bluetooth/UUID, com.splendo.kaluga.bluetooth/UUID): kotlin/String? // com.splendo.kaluga.bluetooth/BluetoothNames.characteristicName|characteristicName(com.splendo.kaluga.bluetooth.UUID;com.splendo.kaluga.bluetooth.UUID){}[0]
+
+    // Targets: [js, wasmJs]
+    abstract fun descriptorName(com.splendo.kaluga.bluetooth/UUID, com.splendo.kaluga.bluetooth/UUID, com.splendo.kaluga.bluetooth/UUID): kotlin/String? // com.splendo.kaluga.bluetooth/BluetoothNames.descriptorName|descriptorName(com.splendo.kaluga.bluetooth.UUID;com.splendo.kaluga.bluetooth.UUID;com.splendo.kaluga.bluetooth.UUID){}[0]
+
+    // Targets: [js, wasmJs]
+    abstract fun serviceName(com.splendo.kaluga.bluetooth/UUID): kotlin/String? // com.splendo.kaluga.bluetooth/BluetoothNames.serviceName|serviceName(com.splendo.kaluga.bluetooth.UUID){}[0]
+}
+
 abstract interface com.splendo.kaluga.bluetooth/Characteristic : com.splendo.kaluga.bluetooth/Attribute { // com.splendo.kaluga.bluetooth/Characteristic|null[0]
     abstract val descriptors // com.splendo.kaluga.bluetooth/Characteristic.descriptors|{}descriptors[0]
         abstract fun <get-descriptors>(): kotlin.collections/List<com.splendo.kaluga.bluetooth/Descriptor> // com.splendo.kaluga.bluetooth/Characteristic.descriptors.<get-descriptors>|<get-descriptors>(){}[0]
@@ -530,6 +577,79 @@ open class com.splendo.kaluga.bluetooth.device/IdentifierSerializer : kotlinx.se
 
     open fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bluetooth.device/SerializableIdentifier // com.splendo.kaluga.bluetooth.device/IdentifierSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
     open fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bluetooth.device/SerializableIdentifier) // com.splendo.kaluga.bluetooth.device/IdentifierSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bluetooth.device.SerializableIdentifier){}[0]
+}
+
+open class com.splendo.kaluga.bluetooth/ServiceNames : com.splendo.kaluga.bluetooth/BluetoothNames { // com.splendo.kaluga.bluetooth/ServiceNames|null[0]
+    final val characteristics // com.splendo.kaluga.bluetooth/ServiceNames.characteristics|{}characteristics[0]
+        final fun <get-characteristics>(): kotlin.collections/List<com.splendo.kaluga.bluetooth/ServiceNames.Characteristic> // com.splendo.kaluga.bluetooth/ServiceNames.characteristics.<get-characteristics>|<get-characteristics>(){}[0]
+    final val name // com.splendo.kaluga.bluetooth/ServiceNames.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.splendo.kaluga.bluetooth/ServiceNames.name.<get-name>|<get-name>(){}[0]
+    final val uuid // com.splendo.kaluga.bluetooth/ServiceNames.uuid|{}uuid[0]
+        // Targets: [apple]
+        final fun <get-uuid>(): platform.CoreBluetooth/CBUUID // com.splendo.kaluga.bluetooth/ServiceNames.uuid.<get-uuid>|<get-uuid>(){}[0]
+
+        // Targets: [js, wasmJs]
+        final fun <get-uuid>(): com.splendo.kaluga.bluetooth/UUID // com.splendo.kaluga.bluetooth/ServiceNames.uuid.<get-uuid>|<get-uuid>(){}[0]
+
+    final class Characteristic { // com.splendo.kaluga.bluetooth/ServiceNames.Characteristic|null[0]
+        final val descriptors // com.splendo.kaluga.bluetooth/ServiceNames.Characteristic.descriptors|{}descriptors[0]
+            final fun <get-descriptors>(): kotlin.collections/List<com.splendo.kaluga.bluetooth/ServiceNames.Descriptor> // com.splendo.kaluga.bluetooth/ServiceNames.Characteristic.descriptors.<get-descriptors>|<get-descriptors>(){}[0]
+        final val name // com.splendo.kaluga.bluetooth/ServiceNames.Characteristic.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.splendo.kaluga.bluetooth/ServiceNames.Characteristic.name.<get-name>|<get-name>(){}[0]
+        final val uuid // com.splendo.kaluga.bluetooth/ServiceNames.Characteristic.uuid|{}uuid[0]
+            // Targets: [apple]
+            final fun <get-uuid>(): platform.CoreBluetooth/CBUUID // com.splendo.kaluga.bluetooth/ServiceNames.Characteristic.uuid.<get-uuid>|<get-uuid>(){}[0]
+
+            // Targets: [js, wasmJs]
+            final fun <get-uuid>(): com.splendo.kaluga.bluetooth/UUID // com.splendo.kaluga.bluetooth/ServiceNames.Characteristic.uuid.<get-uuid>|<get-uuid>(){}[0]
+
+        // Targets: [apple]
+        constructor <init>(platform.CoreBluetooth/CBUUID, kotlin/String, kotlin/Array<out com.splendo.kaluga.bluetooth/ServiceNames.Descriptor>...) // com.splendo.kaluga.bluetooth/ServiceNames.Characteristic.<init>|<init>(platform.CoreBluetooth.CBUUID;kotlin.String;kotlin.Array<out|com.splendo.kaluga.bluetooth.ServiceNames.Descriptor>...){}[0]
+
+        // Targets: [js, wasmJs]
+        constructor <init>(com.splendo.kaluga.bluetooth/UUID, kotlin/String, kotlin/Array<out com.splendo.kaluga.bluetooth/ServiceNames.Descriptor>...) // com.splendo.kaluga.bluetooth/ServiceNames.Characteristic.<init>|<init>(com.splendo.kaluga.bluetooth.UUID;kotlin.String;kotlin.Array<out|com.splendo.kaluga.bluetooth.ServiceNames.Descriptor>...){}[0]
+    }
+
+    final class Descriptor { // com.splendo.kaluga.bluetooth/ServiceNames.Descriptor|null[0]
+        final val name // com.splendo.kaluga.bluetooth/ServiceNames.Descriptor.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.splendo.kaluga.bluetooth/ServiceNames.Descriptor.name.<get-name>|<get-name>(){}[0]
+        final val uuid // com.splendo.kaluga.bluetooth/ServiceNames.Descriptor.uuid|{}uuid[0]
+            // Targets: [apple]
+            final fun <get-uuid>(): platform.CoreBluetooth/CBUUID // com.splendo.kaluga.bluetooth/ServiceNames.Descriptor.uuid.<get-uuid>|<get-uuid>(){}[0]
+
+            // Targets: [js, wasmJs]
+            final fun <get-uuid>(): com.splendo.kaluga.bluetooth/UUID // com.splendo.kaluga.bluetooth/ServiceNames.Descriptor.uuid.<get-uuid>|<get-uuid>(){}[0]
+
+        // Targets: [apple]
+        constructor <init>(platform.CoreBluetooth/CBUUID, kotlin/String) // com.splendo.kaluga.bluetooth/ServiceNames.Descriptor.<init>|<init>(platform.CoreBluetooth.CBUUID;kotlin.String){}[0]
+
+        // Targets: [js, wasmJs]
+        constructor <init>(com.splendo.kaluga.bluetooth/UUID, kotlin/String) // com.splendo.kaluga.bluetooth/ServiceNames.Descriptor.<init>|<init>(com.splendo.kaluga.bluetooth.UUID;kotlin.String){}[0]
+    }
+
+    // Targets: [apple]
+    constructor <init>(platform.CoreBluetooth/CBUUID, kotlin/String, kotlin/Array<out com.splendo.kaluga.bluetooth/ServiceNames.Characteristic>...) // com.splendo.kaluga.bluetooth/ServiceNames.<init>|<init>(platform.CoreBluetooth.CBUUID;kotlin.String;kotlin.Array<out|com.splendo.kaluga.bluetooth.ServiceNames.Characteristic>...){}[0]
+
+    // Targets: [apple]
+    open fun characteristicName(platform.CoreBluetooth/CBUUID, platform.CoreBluetooth/CBUUID): kotlin/String? // com.splendo.kaluga.bluetooth/ServiceNames.characteristicName|characteristicName(platform.CoreBluetooth.CBUUID;platform.CoreBluetooth.CBUUID){}[0]
+
+    // Targets: [apple]
+    open fun descriptorName(platform.CoreBluetooth/CBUUID, platform.CoreBluetooth/CBUUID, platform.CoreBluetooth/CBUUID): kotlin/String? // com.splendo.kaluga.bluetooth/ServiceNames.descriptorName|descriptorName(platform.CoreBluetooth.CBUUID;platform.CoreBluetooth.CBUUID;platform.CoreBluetooth.CBUUID){}[0]
+
+    // Targets: [apple]
+    open fun serviceName(platform.CoreBluetooth/CBUUID): kotlin/String? // com.splendo.kaluga.bluetooth/ServiceNames.serviceName|serviceName(platform.CoreBluetooth.CBUUID){}[0]
+
+    // Targets: [js, wasmJs]
+    constructor <init>(com.splendo.kaluga.bluetooth/UUID, kotlin/String, kotlin/Array<out com.splendo.kaluga.bluetooth/ServiceNames.Characteristic>...) // com.splendo.kaluga.bluetooth/ServiceNames.<init>|<init>(com.splendo.kaluga.bluetooth.UUID;kotlin.String;kotlin.Array<out|com.splendo.kaluga.bluetooth.ServiceNames.Characteristic>...){}[0]
+
+    // Targets: [js, wasmJs]
+    open fun characteristicName(com.splendo.kaluga.bluetooth/UUID, com.splendo.kaluga.bluetooth/UUID): kotlin/String? // com.splendo.kaluga.bluetooth/ServiceNames.characteristicName|characteristicName(com.splendo.kaluga.bluetooth.UUID;com.splendo.kaluga.bluetooth.UUID){}[0]
+
+    // Targets: [js, wasmJs]
+    open fun descriptorName(com.splendo.kaluga.bluetooth/UUID, com.splendo.kaluga.bluetooth/UUID, com.splendo.kaluga.bluetooth/UUID): kotlin/String? // com.splendo.kaluga.bluetooth/ServiceNames.descriptorName|descriptorName(com.splendo.kaluga.bluetooth.UUID;com.splendo.kaluga.bluetooth.UUID;com.splendo.kaluga.bluetooth.UUID){}[0]
+
+    // Targets: [js, wasmJs]
+    open fun serviceName(com.splendo.kaluga.bluetooth/UUID): kotlin/String? // com.splendo.kaluga.bluetooth/ServiceNames.serviceName|serviceName(com.splendo.kaluga.bluetooth.UUID){}[0]
 }
 
 sealed class com.splendo.kaluga.bluetooth/CharacteristicProperty { // com.splendo.kaluga.bluetooth/CharacteristicProperty|null[0]

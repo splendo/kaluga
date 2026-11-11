@@ -18,6 +18,28 @@ public final class com/splendo/kaluga/bluetooth/BluetoothMonitor$Builder {
 	public final fun create ()Lcom/splendo/kaluga/bluetooth/BluetoothMonitor;
 }
 
+public abstract interface class com/splendo/kaluga/bluetooth/BluetoothNames {
+	public abstract fun characteristicName (Ljava/util/UUID;Ljava/util/UUID;)Ljava/lang/String;
+	public abstract fun descriptorName (Ljava/util/UUID;Ljava/util/UUID;Ljava/util/UUID;)Ljava/lang/String;
+	public fun plus (Lcom/splendo/kaluga/bluetooth/BluetoothNames;)Lcom/splendo/kaluga/bluetooth/BluetoothNames;
+	public abstract fun serviceName (Ljava/util/UUID;)Ljava/lang/String;
+}
+
+public final class com/splendo/kaluga/bluetooth/BluetoothNames$DefaultImpls {
+	public static fun plus (Lcom/splendo/kaluga/bluetooth/BluetoothNames;Lcom/splendo/kaluga/bluetooth/BluetoothNames;)Lcom/splendo/kaluga/bluetooth/BluetoothNames;
+}
+
+public final class com/splendo/kaluga/bluetooth/BluetoothNames$None : com/splendo/kaluga/bluetooth/BluetoothNames {
+	public static final field INSTANCE Lcom/splendo/kaluga/bluetooth/BluetoothNames$None;
+	public fun characteristicName (Ljava/util/UUID;Ljava/util/UUID;)Ljava/lang/String;
+	public fun descriptorName (Ljava/util/UUID;Ljava/util/UUID;Ljava/util/UUID;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun plus (Lcom/splendo/kaluga/bluetooth/BluetoothNames;)Lcom/splendo/kaluga/bluetooth/BluetoothNames;
+	public fun serviceName (Ljava/util/UUID;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class com/splendo/kaluga/bluetooth/Characteristic : com/splendo/kaluga/bluetooth/Attribute {
 	public abstract fun getDescriptors ()Ljava/util/List;
 	public abstract fun getProperties ()Ljava/util/Set;
@@ -511,6 +533,30 @@ public final class com/splendo/kaluga/bluetooth/Service$Type : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/splendo/kaluga/bluetooth/Service$Type;
 	public static fun values ()[Lcom/splendo/kaluga/bluetooth/Service$Type;
+}
+
+public class com/splendo/kaluga/bluetooth/ServiceNames : com/splendo/kaluga/bluetooth/BluetoothNames {
+	public fun <init> (Ljava/util/UUID;Ljava/lang/String;[Lcom/splendo/kaluga/bluetooth/ServiceNames$Characteristic;)V
+	public fun characteristicName (Ljava/util/UUID;Ljava/util/UUID;)Ljava/lang/String;
+	public fun descriptorName (Ljava/util/UUID;Ljava/util/UUID;Ljava/util/UUID;)Ljava/lang/String;
+	public final fun getCharacteristics ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getUuid ()Ljava/util/UUID;
+	public fun plus (Lcom/splendo/kaluga/bluetooth/BluetoothNames;)Lcom/splendo/kaluga/bluetooth/BluetoothNames;
+	public fun serviceName (Ljava/util/UUID;)Ljava/lang/String;
+}
+
+public final class com/splendo/kaluga/bluetooth/ServiceNames$Characteristic {
+	public fun <init> (Ljava/util/UUID;Ljava/lang/String;[Lcom/splendo/kaluga/bluetooth/ServiceNames$Descriptor;)V
+	public final fun getDescriptors ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getUuid ()Ljava/util/UUID;
+}
+
+public final class com/splendo/kaluga/bluetooth/ServiceNames$Descriptor {
+	public fun <init> (Ljava/util/UUID;Ljava/lang/String;)V
+	public final fun getName ()Ljava/lang/String;
+	public final fun getUuid ()Ljava/util/UUID;
 }
 
 public abstract class com/splendo/kaluga/bluetooth/UUIDException : java/lang/Exception {
