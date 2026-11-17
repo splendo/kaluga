@@ -525,6 +525,11 @@ internal fun BinaryDescriptor.decodeBoolean(decoder: BinaryDescriptorDecoder): B
 }
 
 internal fun BinaryDescriptor.decodeNaturalNumericElement(decoder: BinaryDescriptorDecoder, settings: NumericSettings.Natural): Long {
+    otherFlags?.let { otherFlags ->
+        return (0 until otherFlags.bits).fold(0L) { acc, bit ->
+            if ((otherFlags.claimed shr bit) and 1uL == 0uL && decoder.flags[bit]) acc or (1L shl bit) else acc
+        }
+    }
     settings.inFlagsBits?.let { bits ->
         // Value packed into the flag region, least-significant bit first (mirrors the encoder).
         val raw = (0 until bits).fold(0L) { acc, bit -> if (decoder.flags[bitIndex + bit]) acc or (1L shl bit) else acc }

@@ -58,6 +58,7 @@ import com.splendo.kaluga.bytes.annotations.MaxLength
 import com.splendo.kaluga.bytes.annotations.MedFloat
 import com.splendo.kaluga.bytes.annotations.NullIfEmpty
 import com.splendo.kaluga.bytes.annotations.NullTerminated
+import com.splendo.kaluga.bytes.annotations.OtherFlags
 import com.splendo.kaluga.bytes.annotations.Postfix
 import com.splendo.kaluga.bytes.annotations.Prefix
 import com.splendo.kaluga.bytes.annotations.PresentWhenAllSet
@@ -116,6 +117,13 @@ object LayoutCompiler {
             byteOrderAnnotation?.order ?: ByteOrder.LEAST_SIGNIFICANT_FIRST,
             byteOrderAnnotation?.takeIf { !it.excludeStructure }?.order ?: ByteOrder.LEAST_SIGNIFICANT_FIRST,
         ) {
+        }.also { requireInStructure(it, shape.serialName) }
+    }
+
+    /** Rejects [field], the whole of [holder] or one item of it, when it is `@OtherFlags`, which only a structure has a header for. */
+    private fun requireInStructure(field: FieldLayout, holder: String) {
+        if (field.type is TypeLayout.OtherFlags) {
+            throw InvalidOtherFlagsLayout("@OtherFlags in '$holder' only applies to a property of a structure, whose flag header it holds")
         }
     }
 
@@ -310,17 +318,35 @@ object LayoutCompiler {
             throw InvalidSealedLayout("@LengthPrefix on '${shape.serialName}' only applies to a sealed class, whose subtypes it frames")
         }
 
+        val otherFlags = annotations.any { it is OtherFlags }
+        if (otherFlags) checkOtherFlags(fieldName, kind, isNullable, annotations)
         val type = when (kind) {
             TypeKind.BOOLEAN -> TypeLayout.Bool
-            TypeKind.BYTE, TypeKind.SHORT, TypeKind.INT, TypeKind.LONG, TypeKind.FLOAT, TypeKind.DOUBLE -> TypeLayout.Numeric(numericSettings!!)
+
+            TypeKind.BYTE, TypeKind.SHORT, TypeKind.INT, TypeKind.LONG -> if (otherFlags) {
+                TypeLayout.OtherFlags(supportedLengths.single(), 0u)
+            } else {
+                TypeLayout.Numeric(numericSettings!!)
+            }
+
+            TypeKind.FLOAT, TypeKind.DOUBLE -> TypeLayout.Numeric(numericSettings!!)
+
             TypeKind.STRING -> TypeLayout.Text(stringSettings!!)
+
             TypeKind.CHAR -> TypeLayout.Character(stringSettings!!.encoding)
+
             TypeKind.ENUM -> TypeLayout.Enumeration(enumMap, children)
+
             TypeKind.STRUCTURE -> TypeLayout.Structure(children)
+
             TypeKind.LIST -> TypeLayout.ListLayout(collectionSettings!!, children.single())
+
             TypeKind.MAP -> TypeLayout.MapLayout(collectionSettings!!, children[0], children[1])
+
             TypeKind.SEALED -> sealedType(shape, byteOrder, polymorphicMap, sizePolymorphicMap, sizePolymorphicFallback, children)
+
             TypeKind.OPEN -> TypeLayout.Open(polymorphicMap, children)
+
             TypeKind.CONTEXTUAL -> TypeLayout.Contextual(children)
         }
 
@@ -377,7 +403,55 @@ object LayoutCompiler {
         // The subtypes a sealed type holds are alternatives rather than a sequence. A @Discriminator takes no bytes, so it
         // may be declared anywhere; it only becomes one once its sealed type is compiled.
         if (shape.kind == TypeKind.STRUCTURE) checkTrailing(shape.serialName, children, shape.discriminatorElements().toSet())
-        return children
+        return if (shape.kind == TypeKind.STRUCTURE) withOtherFlags(shape.serialName, children) else children
+    }
+
+    /** Rejects an `@OtherFlags` property [name] that is not an unsigned integer holding the header bits alone. */
+    private fun checkOtherFlags(name: String, kind: TypeKind, isNullable: Boolean, annotations: List<Annotation>) {
+        if (kind !in setOf(TypeKind.BYTE, TypeKind.SHORT, TypeKind.INT, TypeKind.LONG) || annotations.none { it is Unsigned }) {
+            throw InvalidOtherFlagsLayout("@OtherFlags '$name' holds flag header bits, so it must be a UByte, UShort, UInt or ULong")
+        }
+        if (isNullable) throw InvalidOtherFlagsLayout("@OtherFlags '$name' is the flag header itself, so it cannot be nullable")
+        val conflicts = listOfNotNull(
+            "@FlagIndex".takeIf { annotations.any { it is FlagIndex } },
+            "@FlagWidth".takeIf { annotations.any { it is FlagWidth } },
+            "@PresentWhenAllSet".takeIf { annotations.any { it is PresentWhenAllSet } },
+            "@Reserved".takeIf { annotations.any { it is Reserved } },
+            "@Trailing".takeIf { annotations.any { it is Trailing } },
+            "@Size".takeIf { annotations.any { it is Size } },
+            "@Scalar".takeIf { annotations.any { it is Scalar } },
+            "@MedFloat".takeIf { annotations.any { it is MedFloat } },
+            "@Range".takeIf { annotations.any { it is Range } },
+        )
+        if (conflicts.isNotEmpty()) {
+            throw InvalidOtherFlagsLayout("@OtherFlags '$name' holds the flag header bits no other property claims, so it cannot be combined with ${conflicts.joinToString()}")
+        }
+    }
+
+    /**
+     * The [children] of the structure [name] with its `@OtherFlags` property, if it has one, told which header bits the
+     * others claim, which must fit in its width.
+     */
+    private fun withOtherFlags(name: String, children: List<FieldLayout>): List<FieldLayout> {
+        val holders = children.filter { it.type is TypeLayout.OtherFlags }
+        val holder = holders.singleOrNull() ?: if (holders.isEmpty()) {
+            return children
+        } else {
+            throw InvalidOtherFlagsLayout("'$name' has more than one @OtherFlags property: ${holders.joinToString { "'${it.name}'" }}")
+        }
+        val type = holder.type as TypeLayout.OtherFlags
+        val others = children.filter { it !== holder }
+        val claimedBits = others.maxOfOrNull { it.claimedHeaderBits } ?: 0
+        if (claimedBits > type.bits) {
+            throw InvalidOtherFlagsLayout(
+                "@OtherFlags '${holder.name}' of '$name' fixes the flag header at ${type.bits} bits, but its other properties claim $claimedBits; give it a wider type",
+            )
+        }
+        val claimed = others.fold(0uL) { mask, child ->
+            val owned = if (child.bitIndex >= 0) (child.bitIndex until child.bitIndex + child.bitWidth).toList() else emptyList()
+            (owned + child.presenceFlagIndices).fold(mask) { bits, bit -> bits or (1uL shl bit) }
+        }
+        return children.map { if (it === holder) it.copy(type = type.copy(claimed = claimed)) else it }
     }
 
     /**
@@ -396,7 +470,7 @@ object LayoutCompiler {
                             "declare its own optional fields @Trailing instead",
                     )
                 }
-            } else if (first in 0..<index && index !in discriminators) {
+            } else if (first in 0..<index && index !in discriminators && child.type !is TypeLayout.OtherFlags) {
                 throw InvalidTrailingLayout(
                     "'${child.name}' of '$name' follows @Trailing '${children[first].name}', so it must be @Trailing too: only a tail of the properties can be optional",
                 )
@@ -461,7 +535,10 @@ object LayoutCompiler {
                 reservedSubIndices += flagIndicesToUse
             },
         )
-        items.forEach { checkTrailingItem(shape.serialName, it) }
+        items.forEach {
+            requireInStructure(it, shape.serialName)
+            checkTrailingItem(shape.serialName, it)
+        }
         return items
     }
 
@@ -504,7 +581,10 @@ object LayoutCompiler {
                 reservedValueSubIndices += flagIndicesToUse
             },
         )
-        entries.forEach { checkTrailingItem(shape.serialName, it) }
+        entries.forEach {
+            requireInStructure(it, shape.serialName)
+            checkTrailingItem(shape.serialName, it)
+        }
         return entries
     }
 
@@ -1172,6 +1252,8 @@ internal fun FieldLayout.staticChildBodyBytes(): Int? {
             else -> s.supportedLengths.singleOrNull()?.bytes
         }
 
+        type is TypeLayout.OtherFlags -> 0
+
         type is TypeLayout.Text -> when (val em = type.settings.endMarking) {
             is StringEncodingSettings.FixedLength -> em.length
             else -> null
@@ -1249,7 +1331,7 @@ private fun FieldLayout.hasTrailingTail(): Boolean = when (val type = type) {
 }
 
 /** Whether [this] may write bytes in its parent's body, which a structure running to the end of the value cannot have after it. */
-private fun FieldLayout.mayWriteBody(): Boolean = type !is TypeLayout.Discriminator && !isPurelyFlagPacked()
+private fun FieldLayout.mayWriteBody(): Boolean = type !is TypeLayout.Discriminator && type !is TypeLayout.OtherFlags && !isPurelyFlagPacked()
 
 /** True when a field's entire encoding lives in the flag header and contributes no body bytes. */
 private fun FieldLayout.isPurelyFlagPacked(): Boolean {

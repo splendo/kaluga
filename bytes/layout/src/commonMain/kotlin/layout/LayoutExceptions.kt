@@ -63,6 +63,20 @@ class InvalidDeltaCoding(message: String) : SerializationException(message)
 class InvalidEnumLayout(message: String) : SerializationException(message)
 
 /**
+ * Thrown when `@OtherFlags` cannot apply: a property that is not an unsigned integer, is nullable or placed by another
+ * annotation, a second one in a structure, or a type narrower than the flag header bits the other properties claim.
+ */
+class InvalidOtherFlagsLayout(message: String) : SerializationException(message)
+
+/**
+ * Exception thrown when the `@OtherFlags` property [name] is encoded with [bits] set, flag header bits that other
+ * properties of its structure claim, so they would not read back as it holds them.
+ */
+class ClaimedFlagBitsSet(val name: String, val bits: ULong) : SerializationException() {
+    override val message: String = "@OtherFlags '$name' sets the flag header bits 0x${bits.toString(16)}, which other properties of its structure claim"
+}
+
+/**
  * Thrown when the numeric annotations on a property describe an encoding that cannot be represented,
  * such as a [NumericSettings.Decimal] with a 16-bit size.
  */

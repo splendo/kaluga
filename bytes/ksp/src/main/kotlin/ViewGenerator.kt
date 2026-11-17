@@ -1071,7 +1071,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             if (access is Access.Collection) {
                 walkCollection(walk, field, access, value)
             } else if (field.nullable) {
-                val hasBody = field.access !is Access.HeaderBit && field.access !is Access.PackedEnum && field.access !is Access.PackedNumber
+                val hasBody = field.access !is Access.HeaderBit && field.access !is Access.PackedEnum && field.access !is Access.PackedNumber && field.access !is Access.OtherFlags
                 if (hasBody || !walk.dry) {
                     if (hasBody) walk.goRuntime()
                     walk.begin("if (%L != null)", value)
@@ -1250,7 +1250,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         when (val access = field.access) {
             is Access.Collection -> error("Walked by walkCollection")
 
-            is Access.HeaderBit, is Access.PackedNumber, is Access.PackedEnum -> if (!walk.dry) {
+            is Access.HeaderBit, is Access.PackedNumber, is Access.PackedEnum, is Access.OtherFlags -> if (!walk.dry) {
                 write(field, access, Location(CodeBlock.of("s"), null), leaf).forEach { walk.code(it) }
             }
 
@@ -2879,7 +2879,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         is Access.BodyBit -> 1
 
         // Flag bits a value class wraps live in its parent's flag header, not inside its frame.
-        is Access.HeaderBit, is Access.PackedNumber, is Access.PackedEnum -> 0
+        is Access.HeaderBit, is Access.PackedNumber, is Access.PackedEnum, is Access.OtherFlags -> 0
 
         is Access.Framed -> (access.prefix?.size ?: 0) + fixedContentBytes(access.inner) + (access.checksum?.crc?.byteWidth ?: 0) + (access.postfix?.size ?: 0)
 
@@ -3013,6 +3013,8 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             is Access.BodyBit -> CodeBlock.of("%T.bit(b, %L, %L, lim)", VIEW_BYTES, pos, location.bit!!)
 
             is Access.PackedNumber -> CodeBlock.of("%T.packedNatural(b, s, %L, %L, %L, lim)%L", VIEW_BYTES, access.bitPos, access.bits, access.signed, fromLong(kind))
+
+            is Access.OtherFlags -> CodeBlock.of("%T.otherBits(b, s, %L, %L, %L, lim)%L", VIEW_BYTES, access.bitPos, access.bits, longLiteral(access.claimed), fromLong(kind))
 
             is Access.PackedEnum -> CodeBlock.of(
                 "%T.entry(%T.entries, %T.bits(b, s, %L, %L, lim).toInt(), %S)",
@@ -3157,6 +3159,18 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             )
 
             is Access.PackedEnum -> listOf(CodeBlock.of("%T.setBits(b, s, %L, %L, %L.ordinal.toLong(), lim)", VIEW_BYTES, access.bitPos, access.bits, value))
+
+            is Access.OtherFlags -> listOf(
+                CodeBlock.of(
+                    "%T.setOtherBits(b, s, %L, %L, %L, %L, %S, lim)",
+                    VIEW_BYTES,
+                    access.bitPos,
+                    access.bits,
+                    longLiteral(access.claimed),
+                    toLong(kind, value, true),
+                    name,
+                ),
+            )
 
             is Access.EnumTable -> listOfNotNull(
                 access.prefix?.let { CodeBlock.of("%T.write(b, %L, %N, lim)", VIEW_BYTES, pos, "${name}Prefix") },
@@ -3305,6 +3319,9 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         kind == TypeKind.LONG -> value
         else -> CodeBlock.of("%L.toLong()", value)
     }
+
+    // A mask with its top bit set is no Long literal, so it is spelled as the unsigned number it is.
+    private fun longLiteral(bits: ULong): String = if (bits shr (ULong.SIZE_BITS - 1) == 0uL) "0x${bits.toString(16)}L" else "0x${bits.toString(16)}uL.toLong()"
 
     private fun fromLong(kind: TypeKind): String = when (kind) {
         TypeKind.BYTE -> ".toByte()"

@@ -30,6 +30,7 @@ import com.splendo.kaluga.bytes.isBitSet
 import com.splendo.kaluga.bytes.medfloat.MedFloat16
 import com.splendo.kaluga.bytes.medfloat.MedFloat32
 import com.splendo.kaluga.bytes.annotations.Length
+import com.splendo.kaluga.bytes.layout.ClaimedFlagBitsSet
 import com.splendo.kaluga.bytes.layout.CollectionSettings
 import com.splendo.kaluga.bytes.layout.FrameSettings
 import com.splendo.kaluga.bytes.layout.NumericCodec
@@ -625,6 +626,15 @@ internal fun BinaryBuilder.encodeBooleanElement(value: Boolean, binaryDescriptor
 }
 
 internal fun BinaryBuilder.encodeNumericElement(value: Number, binaryDescriptor: BinaryDescriptor, settings: NumericSettings) {
+    binaryDescriptor.otherFlags?.let { otherFlags ->
+        val raw = value.toLong()
+        val claimed = raw.toULong() and otherFlags.claimed
+        if (claimed != 0uL) throw ClaimedFlagBitsSet(binaryDescriptor.fieldName, claimed)
+        for (bit in 0 until otherFlags.bits) {
+            if ((otherFlags.claimed shr bit) and 1uL == 0uL) addFlag(bit, (raw shr bit) and 1L == 1L)
+        }
+        return
+    }
     when (settings) {
         is NumericSettings.Natural -> settings.inFlagsBits?.let { bits ->
             // Sub-byte value packed straight into the flag region, least-significant bit first (like an enum ordinal).

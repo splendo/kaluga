@@ -213,6 +213,9 @@ internal sealed class Access {
     /** An enum ordinal packed into [bits] flag header bits. */
     data class PackedEnum(val bitPos: Int, val bits: Int) : Access()
 
+    /** The [bits] flag header bits from [bitPos] but those set in [claimed], which other properties own. */
+    data class OtherFlags(val bitPos: Int, val bits: Int, val claimed: ULong) : Access()
+
     /** A number of [width], decoded in [readOrder] and encoded in [writeOrder]. */
     data class Number(val width: Width, val settings: NumericSettings, val readOrder: ByteOrder, val writeOrder: ByteOrder) : Access()
 

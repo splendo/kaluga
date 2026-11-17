@@ -70,16 +70,20 @@ internal data class BinaryDescriptor(
     val isDiscriminator: Boolean = false,
     // A @Trailing property: present when the bytes of the value reach it, with no flag bit of its own.
     val isTrailing: Boolean = false,
+    // An @OtherFlags property: the bits of its parent's flag header no other property claims, in no bytes of the body.
+    val otherFlags: TypeLayout.OtherFlags? = null,
 ) {
 
     /**
-     * Number of bits used by this flag based on its children, including any bits a child derives its presence from.
+     * Number of bits used by this flag based on its children, including any bits a child derives its presence from, or
+     * the width of an `@OtherFlags` child.
      */
     val flagBitSize = if (children.isNotEmpty()) {
         children.maxOf {
             maxOf(
                 if (it.bitIndex >= 0) it.bitIndex + it.bitWidth else 0,
                 it.presenceFlagIndices.maxOrNull()?.plus(1) ?: 0,
+                it.otherFlags?.bits ?: 0,
             )
         }
     } else {
@@ -118,6 +122,7 @@ internal fun FieldLayout.toBinaryDescriptor(): BinaryDescriptor {
         numericSettings = when (type) {
             is TypeLayout.Numeric -> type.settings
             is TypeLayout.Discriminator -> type.settings
+            is TypeLayout.OtherFlags -> NumericSettings.Natural(setOf(type.length), signed = false)
             else -> null
         },
         stringSettings = when (type) {
@@ -147,6 +152,7 @@ internal fun FieldLayout.toBinaryDescriptor(): BinaryDescriptor {
         polymorphicFallback = (type as? TypeLayout.Sealed)?.fallback,
         isDiscriminator = type is TypeLayout.Discriminator,
         isTrailing = isTrailing,
+        otherFlags = type as? TypeLayout.OtherFlags,
     )
 }
 

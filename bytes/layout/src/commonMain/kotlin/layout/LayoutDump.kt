@@ -83,6 +83,7 @@ private fun TypeLayout.describe(): String = when (this) {
     is TypeLayout.Bool -> "bool"
     is TypeLayout.Numeric -> settings.describe()
     is TypeLayout.Discriminator -> "discriminator ${settings.describe()}"
+    is TypeLayout.OtherFlags -> "otherFlags($bits claimed=${claimed.toString(16)})"
     is TypeLayout.Text -> "string(${settings.encoding} ${settings.endMarking.describe()}${settings.maxLength?.let { " max=$it" }.orEmpty()})"
     is TypeLayout.Character -> "char($encoding)"
     is TypeLayout.Enumeration -> "enum"

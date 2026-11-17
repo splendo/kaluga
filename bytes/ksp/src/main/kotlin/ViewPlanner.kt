@@ -568,7 +568,7 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
 
     /** The body bits [access] takes when that does not depend on the content, `null` when it does. */
     private fun contentBits(access: Access): Int? = when (access) {
-        is Access.HeaderBit, is Access.PackedNumber, is Access.PackedEnum -> 0
+        is Access.HeaderBit, is Access.PackedNumber, is Access.PackedEnum, is Access.OtherFlags -> 0
 
         is Access.BodyBit -> 1
 
@@ -628,6 +628,8 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
 
             is TypeLayout.Numeric -> numberAccess(child, type.settings, bitPos, offset, headerStart)
 
+            is TypeLayout.OtherFlags -> Access.OtherFlags(headerStart, type.bits, type.claimed)
+
             is TypeLayout.Character -> Access.Character(type.encoding, child.byteOrder, child.valueByteOrder)
 
             is TypeLayout.Enumeration -> if (ownsBits) {
@@ -673,7 +675,7 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
                 else -> null
             }
             if (expected != null && expected != value.leafKind) unsupported("a ${value.typeName} property encoded as ${expected.name.lowercase()}", node)
-            if ((access is Access.Number || access is Access.PackedNumber) && !value.leafKind.isNumeric) {
+            if ((access is Access.Number || access is Access.PackedNumber || access is Access.OtherFlags) && !value.leafKind.isNumeric) {
                 unsupported("a ${value.typeName} property encoded as a number", node)
             }
         }

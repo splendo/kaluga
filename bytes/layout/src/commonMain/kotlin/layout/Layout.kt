@@ -74,14 +74,16 @@ data class FieldLayout(
 ) {
 
     /**
-     * Number of bits in the flag header of this property's body: the highest bit any child owns or derives its presence from.
+     * Number of bits in the flag header of this property's body: the highest bit any child owns or derives its presence
+     * from, or the width of a [TypeLayout.OtherFlags] child, which holds the bits the others leave.
      */
-    val headerBits: Int get() = type.children.maxOfOrNull {
-        maxOf(
-            if (it.bitIndex >= 0) it.bitIndex + it.bitWidth else 0,
-            it.presenceFlagIndices.maxOrNull()?.plus(1) ?: 0,
-        )
-    } ?: 0
+    val headerBits: Int get() = type.children.maxOfOrNull { maxOf(it.claimedHeaderBits, (it.type as? TypeLayout.OtherFlags)?.bits ?: 0) } ?: 0
+
+    /** The flag header bits of its parent this property claims: those it owns and those its presence is derived from. */
+    internal val claimedHeaderBits: Int get() = maxOf(
+        if (bitIndex >= 0) bitIndex + bitWidth else 0,
+        presenceFlagIndices.maxOrNull()?.plus(1) ?: 0,
+    )
 
     /** Bytes written after the body: the checksum followed by the postfix. */
     val footerBytes: Int get() = (frame.checksum?.crc?.byteWidth ?: 0) + (frame.postfix?.array?.size ?: 0)
@@ -145,6 +147,17 @@ sealed interface TypeLayout {
      */
     data class Discriminator(val settings: NumericSettings.Natural) : TypeLayout {
         override val children: List<FieldLayout> get() = emptyList()
+    }
+
+    /**
+     * An `@OtherFlags` property: the flag header of its structure as an integer of [length], with the bits other
+     * properties claim, set in [claimed], cleared. It takes no bytes of the body, and fixes the header at its width.
+     */
+    data class OtherFlags(val length: Length, val claimed: ULong) : TypeLayout {
+        override val children: List<FieldLayout> get() = emptyList()
+
+        /** The number of header bits it covers. */
+        val bits: Int get() = length.bytes * Byte.SIZE_BITS
     }
 
     data class Text(val settings: StringSettings) : TypeLayout {
