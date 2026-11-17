@@ -155,6 +155,7 @@ public final class com/splendo/kaluga/bytes/view/ViewCollections {
 	public static final field INSTANCE Lcom/splendo/kaluga/bytes/view/ViewCollections;
 	public static final field UNBOUNDED I
 	public final fun checkCount (IILjava/lang/String;)V
+	public final fun checkMaxLength (IILjava/lang/String;)V
 	public final fun checkNotTerminator ([BIIBI)V
 	public final fun end ([BIIILjava/lang/Byte;Lcom/splendo/kaluga/bytes/view/ItemEnd;Lcom/splendo/kaluga/bytes/view/ItemEnd;)I
 	public static synthetic fun end$default (Lcom/splendo/kaluga/bytes/view/ViewCollections;[BIIILjava/lang/Byte;Lcom/splendo/kaluga/bytes/view/ItemEnd;Lcom/splendo/kaluga/bytes/view/ItemEnd;ILjava/lang/Object;)I
@@ -181,6 +182,7 @@ public final class com/splendo/kaluga/bytes/view/ViewContents {
 
 public final class com/splendo/kaluga/bytes/view/ViewDeltas {
 	public static final field INSTANCE Lcom/splendo/kaluga/bytes/view/ViewDeltas;
+	public final fun count (IILcom/splendo/kaluga/bytes/annotations/Length;Lcom/splendo/kaluga/bytes/annotations/Length;)I
 	public final fun end (IILcom/splendo/kaluga/bytes/annotations/Length;Lcom/splendo/kaluga/bytes/annotations/Length;)I
 	public final fun ints ([BIILcom/splendo/kaluga/bytes/annotations/Length;ZLcom/splendo/kaluga/bytes/annotations/Length;Lcom/splendo/kaluga/bytes/ByteOrder;)Lcom/splendo/kaluga/bytes/view/DeltaCodedIntList;
 	public final fun longs ([BIILcom/splendo/kaluga/bytes/annotations/Length;ZLcom/splendo/kaluga/bytes/annotations/Length;Lcom/splendo/kaluga/bytes/ByteOrder;)Lcom/splendo/kaluga/bytes/view/DeltaCodedLongList;
@@ -196,6 +198,8 @@ public abstract interface class com/splendo/kaluga/bytes/view/ViewParent {
 public final class com/splendo/kaluga/bytes/view/ViewStrings {
 	public static final field INSTANCE Lcom/splendo/kaluga/bytes/view/ViewStrings;
 	public final fun check ([BIILcom/splendo/kaluga/bytes/strings/StringEncodingSettings;)V
+	public final fun checkMaxLength (Ljava/lang/String;Lcom/splendo/kaluga/bytes/strings/Encoding;ILjava/lang/String;)V
+	public final fun checkMaxLength ([BIILcom/splendo/kaluga/bytes/strings/StringEncodingSettings;ILjava/lang/String;)V
 	public final fun read ([BIILcom/splendo/kaluga/bytes/strings/StringEncodingSettings;)Ljava/lang/String;
 	public final fun readDown ([BIILcom/splendo/kaluga/bytes/strings/StringEncodingSettings;)Ljava/lang/String;
 	public final fun size ([BIILcom/splendo/kaluga/bytes/strings/StringEncodingSettings;)I

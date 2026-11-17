@@ -257,6 +257,13 @@ open annotation class com.splendo.kaluga.bytes.annotations/LengthPrefix : kotlin
         final fun <get-sentinel>(): kotlin/Byte // com.splendo.kaluga.bytes.annotations/LengthPrefix.sentinel.<get-sentinel>|<get-sentinel>(){}[0]
 }
 
+open annotation class com.splendo.kaluga.bytes.annotations/MaxLength : kotlin/Annotation { // com.splendo.kaluga.bytes.annotations/MaxLength|null[0]
+    constructor <init>(kotlin/Int) // com.splendo.kaluga.bytes.annotations/MaxLength.<init>|<init>(kotlin.Int){}[0]
+
+    final val length // com.splendo.kaluga.bytes.annotations/MaxLength.length|{}length[0]
+        final fun <get-length>(): kotlin/Int // com.splendo.kaluga.bytes.annotations/MaxLength.length.<get-length>|<get-length>(){}[0]
+}
+
 open annotation class com.splendo.kaluga.bytes.annotations/MedFloat : kotlin/Annotation { // com.splendo.kaluga.bytes.annotations/MedFloat|null[0]
     constructor <init>() // com.splendo.kaluga.bytes.annotations/MedFloat.<init>|<init>(){}[0]
 }
