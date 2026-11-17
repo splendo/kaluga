@@ -78,6 +78,35 @@ Control how nullable fields and boolean flags are encoded in a packed flag heade
 An integer with `@FlagIndex` and `@FlagWidth` but no `@Size` is packed straight into the flag bits. Like any number it is signed unless its type is unsigned (`UByte`, `UShort`, `UInt`, `ULong`) or it carries `@Unsigned`, and a signed one is two's complement within its bits: `BytesFormat` sign-extends it when decoding, so a 2-bit `Byte` reads `2` back as `-2`, and refuses to encode a value outside `-2..1`. A field narrower than a byte is hardly ever meant that way, so a layout with a signed one is rejected, by `BytesFormat` when it first encodes or decodes the type and by the [bytes code generator](../ksp/) at compile time; declare it with the unsigned type or `@Unsigned`, which holds `0..3` in 2 bits. From 8 bits up a signed type is accepted and keeps its sign.
 - `@PresentWhenAllSet(vararg indices: Int)` — A nullable field is present only when all listed flag bit positions are set. The field reserves no flag bit itself; the listed bits belong to other properties or flags.
 - `@Trailing` — A nullable field at the end of a layout is present when the bytes of the value reach it, and `null` when they end before it, with no flag bit at all. See [Optional tails](#optional-tails).
+- `@OtherFlags` — An unsigned integer property (`UByte`, `UShort`, `UInt`, `ULong`) that holds every bit of the flag header no other property claims, so a bit nothing names is kept. See [Words of named bits](#words-of-named-bits).
+
+#### Words of named bits
+
+A protocol field of option bits grows with the other side: a later version sets a bit this version does not know. The flag header has no place for such a bit, so decoding drops it and encoding writes it back as 0, and a reader that rewrites or relays a value loses it. `@OtherFlags` gives those bits a place: it holds the header with the bits the other properties claim cleared, and encoding sets the bits it holds again. A layout of `@FlagIndex` Booleans and an `@OtherFlags` property is then a word of named bits, and nested in another layout its bytes are its flag header alone:
+
+```kotlin
+/** How a reading was taken. */
+@BytesLayout
+interface ReadingOptions {
+    /** The reading is in kelvin rather than degrees. */
+    @FlagIndex(0) val kelvin: Boolean
+    @FlagIndex(3) val calibrated: Boolean
+    /** The bits a later version sets. */
+    @OtherFlags val other: UByte
+}
+
+@BytesLayout
+interface Reading {
+    val options: ReadingOptions
+    val value: Short
+}
+```
+
+`F1 07 00` reads as `Reading(ReadingOptions(kelvin = true, calibrated = false, other = 0xF0), 7)` and is written back as it was.
+
+- **Width**: the type of the property fixes the width of the header, so a word is as wide on the wire as its type however few bits it names, and grows only when the type does. The other properties may claim no bit beyond that width.
+- **Claimed bits**: a bit is claimed when a property owns it, as a `@FlagIndex` Boolean, a presence bit, the bits selecting one of several `@Size`s, a value packed into the header or a count in it, or when a `@PresentWhenAllSet` reads it. `@OtherFlags` reads a claimed bit as clear, and encoding a value with one set throws `ClaimedFlagBitsSet`, as it would not read back as it was written. Everything else in the header works beside it.
+- **Placement**: it takes no bytes of the body, so it may be declared anywhere among the properties. A layout has at most one; it cannot be nullable, `@Reserved` or `@Trailing`, nor carry `@FlagIndex`, `@FlagWidth`, `@PresentWhenAllSet` or an annotation that changes how a number is written, such as `@Size`. Only a structure has a header for it to hold: as a value class property encoded alone, or the item of a collection, it is refused.
 
 ### Numbers
 
@@ -265,7 +294,7 @@ sealed interface Mode {
 
 #### Open enumerations
 
-A protocol field that holds one of a set of named values grows with the other side: a later version sends a value this version does not know. An enum class cannot hold such a value, so an open enumeration keeps it as it is and writes it back unchanged.
+A protocol field that holds one of a set of named values grows with the other side: a later version sends a value this version does not know. An enum class cannot hold such a value, so an open enumeration keeps it as it is and writes it back unchanged. Bits a later version adds to a field of option bits are kept by a [word of named bits](#words-of-named-bits).
 
 A sealed layout of hand-written options alone is an **open enumeration**: objects for the values it names and a `@Fallback` class for any other. On the wire it is the discriminator and nothing else, a number of one size, so it is read and written as one wherever a number can be:
 

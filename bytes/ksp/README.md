@@ -115,6 +115,12 @@ A view does not involve the twins. A frame reads a hand-written object as the ob
 
 A property whose type compiles to an open enumeration, hand-written or hand-rolled, reads as the number its discriminator holds, mapped to the object it names, allocating nothing, or to the fallback constructed over any other value. The setter of a `MutableXView` or `XSlice` writes the object's value, or the fallback's. It takes the bytes of its `@Discriminator` property, in that property's byte order, so it may be nullable, follow a property of several sizes, or sit in a frame accumulated `MOST_SIGNIFICANT_FIRST` like any number. A sealed layout of sub-layouts without properties is read the same way when it generates DATA, its values the DATA objects; without DATA it is viewed as any sealed layout.
 
+### Words of named bits
+
+An `@OtherFlags` property holds the flag header bits no other property of its layout claims, so a layout of `@FlagIndex` Booleans and an `@OtherFlags` property is a word of named bits that keeps the bits a later version sets; the [annotations](../annotations/#words-of-named-bits) README has the rules. One that cannot hold the header, such as a type narrower than the bits the other properties claim, is a compile error, as `BytesFormat` refuses it. DATA needs nothing new: the data class carries the annotation, which `BytesFormat` reads.
+
+In a view the property reads the header with the claimed bits cleared and the setter of a `MutableXView` or `XSlice` writes the other bits, keeping the claimed ones, both in place and allocating nothing; a value with a claimed bit set throws `ClaimedFlagBitsSet`, as `BytesFormat` does. A word nested in another layout is a nested view of its header alone, as a property, an item or a field of a sealed option. A frame accumulated `MOST_SIGNIFICANT_FIRST` has no flag bits in a view yet, so neither has an `@OtherFlags` property there.
+
 ### Delta-coded lists
 
 A `@DeltaCoded(step)` list is its first item, then a signed `step` from each item to the next, added modulo 2 to the power of an item's size; the [annotations](../annotations/#delta-coded-lists) README has the rules. Like `@Unsized` it runs to the end of what holds it, so it is the last property of a value or of a type-length-value record, whose length bounds it while further records follow; a property after it that is always written is a compile error saying so, and a view's `encode` throws `DataAfterUnconstrainedData` for one that may be absent, such as a nullable one, while it is present, as `BytesFormat` does. DATA needs nothing new: the data class carries `@DeltaCoded`, which `BytesFormat` reads.
@@ -188,7 +194,7 @@ Byte stuffing cannot read in place. For byte-stuffed layouts:
 
 ## Supported VIEW features
 
-Numbers (including multiple `@Size`s), flag and body Booleans, flag-packed and byte-valued enums, open enumerations, chars, strings of every end marking, lists/sets/maps/arrays with every count marking, delta-coded lists of `Short`, `Int` and `Long` items, sealed layouts and properties, type-length-value records and `@Fallback` subtypes, nullable, `@PresentWhenAllSet` and `@Trailing` properties, `@Reserved`, nested layouts and value classes, prefixes, postfixes, and checksums.
+Numbers (including multiple `@Size`s), flag and body Booleans, flag-packed and byte-valued enums, open enumerations, `@OtherFlags`, chars, strings of every end marking, lists/sets/maps/arrays with every count marking, delta-coded lists of `Short`, `Int` and `Long` items, sealed layouts and properties, type-length-value records and `@Fallback` subtypes, nullable, `@PresentWhenAllSet` and `@Trailing` properties, `@Reserved`, nested layouts and value classes, prefixes, postfixes, and checksums.
 
 Positions depending on earlier properties' presence or size are computed from the flag header at read time; others are constants. String getters decode on every read; only fixed-length strings have setters. A `@Count` collection of fixed-size items has a setter that rewrites its items in place and, like the constructors, refuses another number of items. Lists are read in place: `FixedStrideList` when all items are the same size, a `DeltaCodedShortList` or `DeltaCodedIntList` when `@DeltaCoded`, otherwise `ScannedList`. Sets, maps and arrays are decoded when read.
 

@@ -71,6 +71,7 @@ When decoding, if `validateChecksum` is `true` the checksum will be automaticall
 - Use `@FlagIndex` to change the position of the header flag(s) to be used for storing headers.
 If applied to a Boolean, the boolean will be stored as a flag instead of within the body itself.
 - Use `@FlagWidth` to change the width of the flags to be used by this element. If the desired width is bigger than this width, flag will be ignored.
+- Use `@OtherFlags` on an unsigned integer property to hold every flag header bit no other property claims, so a bit a later version sets is kept and written back as it was read. Its type fixes the width of the header, and encoding a value with a claimed bit set throws `ClaimedFlagBitsSet`. See [Words of named bits](../annotations/#words-of-named-bits).
 - Use `@ByteOrder` to change the byte order in which this element is encoded. Nested structures must have the same byte order, though primary types can change.
 - Use `@LengthPrefix` to change the length prefix used in Strings or Collections.
 - Use `@Encoded` to change the encoding used in Strings.
