@@ -133,6 +133,13 @@ class ViewAllocationTest {
         val session = MutableOpenEnumFixturesSessionView(OpenEnumFixturesModeRunningData, 1u)
         assertNone("open enum of a sealed layout") { any = session.mode }
         assertNone("open enum of a sealed layout setter") { session.mode = OpenEnumFixturesModeIdleData }
+        val word = MutableOtherFlagsFixturesReadingOptionsView(kelvin = true, calibrated = false, other = 0x80u)
+        assertNone("named bit of a word") { boolean = word.kelvin }
+        assertNone("other flags of a word") { int = word.other.toInt() }
+        assertNone("other flags setter") { word.other = 0x40u }
+        val measurement = MutableOtherFlagsFixturesMeasurementView(active = true, note = 0x11u, level = 0x1234, other = 0x00E0u, readings = listOf(1u), tail = 0u)
+        assertNone("other flags beside a count") { int = measurement.other.toInt() }
+        assertNone("other flags setter beside a count") { measurement.other = 0x0020u }
     }
 
     @Test
