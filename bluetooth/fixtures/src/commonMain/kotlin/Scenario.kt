@@ -74,7 +74,17 @@ abstract class ScenarioGroup<S : Scenario> {
 object DeviceScenarios {
 
     val groups: List<ScenarioGroup<*>> by lazy {
-        emptyList()
+        listOf(
+            PeripheralDisconnectScenarios,
+            PeripheralDuplicateUuidScenarios,
+            PeripheralErrorResponseScenarios,
+            PeripheralLongValueScenarios,
+            PeripheralNotificationScenarios,
+            PeripheralScanScenarios,
+            PeripheralServiceChangedScenarios,
+            PeripheralTrailingLayoutScenarios,
+            PeripheralUnansweredReadScenarios,
+        )
     }
 
     val scenarios: List<Scenario> get() = groups.flatMap { it.scenarios }
