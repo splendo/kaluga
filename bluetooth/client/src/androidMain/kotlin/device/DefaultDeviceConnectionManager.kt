@@ -281,11 +281,10 @@ internal actual class DefaultDeviceConnectionManager(
                 action.handleActionCompleted(GattResponse.DeviceUnavailable())
             }
 
-            is DeviceAction.Write.Characteristic -> if (!readyGatt.writeCharacteristic(action.characteristic, action.newValue, action.writeType)) {
-                action.handleActionCompleted(GattResponse.DeviceUnavailable())
-            }
-
-            is DeviceAction.Write.Descriptor -> if (!readyGatt.writeDescriptor(action.descriptor, action.newValue)) {
+            // BluetoothGatt throws on a value longer than an attribute can hold instead of failing the request.
+            is DeviceAction.Write -> if (action.newValue.size > MAX_ATTRIBUTE_LENGTH) {
+                action.handleActionCompleted(GattResponse.InvalidAttributeValueLength)
+            } else if (!readyGatt.write(action)) {
                 action.handleActionCompleted(GattResponse.DeviceUnavailable())
             }
 
@@ -346,6 +345,11 @@ internal actual class DefaultDeviceConnectionManager(
         } finally {
             context.unregisterReceiver(receiver)
         }
+    }
+
+    private fun BluetoothGattWrapper.write(action: DeviceAction.Write): Boolean = when (action) {
+        is DeviceAction.Write.Characteristic -> writeCharacteristic(action.characteristic, action.newValue, action.writeType)
+        is DeviceAction.Write.Descriptor -> writeDescriptor(action.descriptor, action.newValue)
     }
 
     private fun BluetoothGattWrapper.writeCharacteristic(characteristic: RemoteCharacteristic, value: ByteArray, writeType: WriteType?): Boolean {
@@ -450,6 +454,8 @@ internal actual class DefaultDeviceConnectionManager(
         held.released.complete(Unit)
     }
 }
+
+private const val MAX_ATTRIBUTE_LENGTH = 512
 
 /**
  * Asks the platform for the GATT connection state of the device of a [BluetoothGatt], as a [BluetoothProfile] state, or
