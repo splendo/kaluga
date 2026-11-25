@@ -102,6 +102,10 @@ jobs:
             target: google_apis
           - api-level: 36
             target: google_apis
+    env:
+      # The Bluetooth device tests talk to a simulated peripheral on the emulator's virtual radio,
+      # which older system images do not have.
+      NETSIM: ${{ matrix.leg.name == 'bluetooth' && matrix.api-level == 36 }}
     steps:
       - name: checkout
         uses: actions/checkout@v7
@@ -152,6 +156,13 @@ jobs:
         if: inputs.video
         run: ./gradlew -p ${{ matrix.leg.dir }} packageDebugAndroidTest
 
+      - name: install the simulated Bluetooth devices
+        if: env.NETSIM == 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/netsim"
+          "$RUNNER_TEMP/netsim/bin/pip" install -r bluetooth/fixtures/python/requirements.txt
+          echo "NETSIM_PYTHON=$RUNNER_TEMP/netsim/bin/python" >> "$GITHUB_ENV"
+
       - name: run tests
         timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
@@ -159,7 +170,8 @@ jobs:
           api-level: ${{ matrix.api-level }}
           target: ${{ matrix.target }}
           force-avd-creation: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
+          # Bluetooth does not come up on an emulator booted from a snapshot.
+          emulator-options: -no-window -gpu swiftshader_indirect ${{ env.NETSIM == 'true' && '-no-snapshot' || '-no-snapshot-save' }} -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
           disable-animations: true
           arch: x86_64
           disk-size: 3G
@@ -170,7 +182,8 @@ jobs:
           script: |
             ./script/check_emulator.sh
             ./script/record_logcat.sh logcat-${{ matrix.leg.name }}-api${{ matrix.api-level }}.txt
-            ./gradlew ${{ inputs.video && 'recordAndroid' }} -p ${{ matrix.leg.dir }} ${{ matrix.leg.test }}
+            ./script/start_netsim_devices.sh
+            ./gradlew ${{ inputs.video && 'recordAndroid' }} -p ${{ matrix.leg.dir }} ${{ matrix.leg.test }} -Pandroid.testInstrumentationRunnerArguments.netsimPeripheral=${{ env.NETSIM }} -Pandroid.testInstrumentationRunnerArguments.netsimCentral=${{ env.NETSIM }}
 
       - name: Upload logcat
         if: always() && (failure() || inputs.logcat)
@@ -187,6 +200,20 @@ jobs:
           path: |
             ${{ matrix.leg.dir }}/**/build/reports/androidTests/connected/**
             ${{ matrix.leg.dir }}/**/build/outputs/androidTest-results/connected/**
+
+      - name: Collect the netsimd logs on failure
+        if: failure() && env.NETSIM == 'true'
+        run: cp -r "${TMPDIR:-/tmp}/android-$USER/netsimd" netsimd || true
+
+      - name: Upload the simulated device results on failure
+        if: failure() && env.NETSIM == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: "Simulated device results for ${{ matrix.leg.name }}"
+          path: |
+            netsim_peripheral.log
+            netsim_central.log
+            netsimd/
 
       - name: rename video
         if: always() && inputs.video
