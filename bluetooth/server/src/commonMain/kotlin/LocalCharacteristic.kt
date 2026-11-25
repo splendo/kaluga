@@ -582,15 +582,25 @@ sealed class LocalCharacteristic(val wrapper: LocalCharacteristicWrapper, overri
 
         /**
          * Subscribes a [com.splendo.kaluga.bluetooth.server.ConnectedDevice] to this characteristic, as a connected central would.
+         * A device is subscribed once: subscribing it again, as a central that enables notifications twice or
+         * notifications and then indications does, does not call `onSubscribe` again.
          * @param device the [com.splendo.kaluga.bluetooth.server.ConnectedDevice] that subscribed
          */
         fun subscribe(device: ConnectedDevice) {
-            _subscribedDevices.update { it + device }
-            onSubscribe(device)
+            var added = false
+            _subscribedDevices.update { devices ->
+                added = device !in devices
+                if (added) devices + device else devices
+            }
+            if (added) onSubscribe(device)
         }
         internal fun unsubscribe(device: ConnectedDevice) {
-            _subscribedDevices.update { it - device }
-            onUnsubscribe(device)
+            var removed = false
+            _subscribedDevices.update { devices ->
+                removed = device in devices
+                if (removed) devices - device else devices
+            }
+            if (removed) onUnsubscribe(device)
         }
 
         internal fun unsubscribeAll() {

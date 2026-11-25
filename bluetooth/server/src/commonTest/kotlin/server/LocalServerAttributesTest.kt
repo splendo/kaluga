@@ -276,6 +276,31 @@ class LocalServerAttributesTest : BaseTest() {
     }
 
     @Test
+    fun testRepeatedSubscribeOfADeviceSubscribesItOnce() {
+        val fixture = Fixture()
+        var subscribed = 0
+        var unsubscribed = 0
+        val service = fixture.primary().apply {
+            characteristic(randomUUID()) {
+                notifiable(onSubscribe = { subscribed++ }, onUnsubscribe = { unsubscribed++ })
+            }
+        }.build()
+        val characteristic = assertIs<LocalCharacteristic.Notifiable>(service.characteristics.single())
+        val device = MockConnectedDevice()
+
+        // As a central that enables notifications twice, or notifications and then indications.
+        characteristic.subscribe(device)
+        characteristic.subscribe(device)
+        assertEquals(listOf(device), characteristic.subscribedDevices.value)
+        assertEquals(1, subscribed)
+
+        characteristic.unsubscribe(device)
+        assertTrue(characteristic.subscribedDevices.value.isEmpty())
+        characteristic.unsubscribe(device)
+        assertEquals(1, unsubscribed)
+    }
+
+    @Test
     fun testNotifyingUnsubscribedDeviceFails() {
         val fixture = Fixture()
         val charUuid = randomUUID()
