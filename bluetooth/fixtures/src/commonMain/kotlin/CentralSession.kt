@@ -40,7 +40,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
-/** The dispatcher the servers of the scenarios run on. */
+/** The dispatcher the servers of the scenarios and of [KalugaTestPeripheral] run on. */
 internal val serverDispatcher by lazy { singleThreadDispatcher("BluetoothServer") }
 
 /**
