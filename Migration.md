@@ -214,6 +214,8 @@ the removed `BluetoothBuilder` facade.
   needs a branch for it.
 - On Apple, `requestMtu` answers the MTU derived from the longest write without response, so a link at
   the default ATT MTU answers 23 instead of 515.
+- On Android, the server refuses a notification longer than the 512 bytes an attribute holds, as it
+  refuses one longer than the MTU, instead of throwing.
 
 ### Permissions
 
