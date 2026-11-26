@@ -195,6 +195,10 @@ internal actual class DefaultDeviceConnectionManager(
             }
         }
 
+        override fun onServiceChanged(gatt: BluetoothGatt) {
+            logger.stateLogger.stateChangeLogger.debug { "Service Changed received; the services discovered before stay in use" }
+        }
+
         override fun onConnectionStateChange(gatt: BluetoothGatt?, status: Int, newState: Int) {
             logger.stateLogger.stateChangeLogger.info { "onConnectionStateChange status ${status.gattStatusAsString} newState ${newState.connectionStateAsString}" }
             lastKnownState = newState
@@ -283,6 +287,9 @@ internal actual class DefaultDeviceConnectionManager(
 
             // BluetoothGatt throws on a value longer than an attribute can hold instead of failing the request.
             is DeviceAction.Write -> if (action.newValue.size > MAX_ATTRIBUTE_LENGTH) {
+                logger.stateLogger.actionLogger.debug {
+                    "$action of ${action.newValue.size} bytes not sent: longer than the $MAX_ATTRIBUTE_LENGTH bytes an attribute holds"
+                }
                 action.handleActionCompleted(GattResponse.InvalidAttributeValueLength)
             } else if (!readyGatt.write(action)) {
                 action.handleActionCompleted(GattResponse.DeviceUnavailable())
@@ -454,8 +461,6 @@ internal actual class DefaultDeviceConnectionManager(
         held.released.complete(Unit)
     }
 }
-
-private const val MAX_ATTRIBUTE_LENGTH = 512
 
 /**
  * Asks the platform for the GATT connection state of the device of a [BluetoothGatt], as a [BluetoothProfile] state, or

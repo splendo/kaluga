@@ -440,26 +440,36 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
         when (response) {
             is GattResponse.Success -> logger.stateLogger.actionLogger.info { "Completed $this successfully" }
 
-            is GattResponse.Error -> logger.stateLogger.actionLogger.error { "Failed to complete $this" }
+            is GattResponse.Error -> {
+                logger.stateLogger.actionLogger.error { "Failed to complete $this" }
+                logUnknownStatus(response, response)
+            }
 
             is GattResponse.DeviceUnavailable -> {
                 val cause = response.cause
-                if (cause == null) logger.stateLogger.actionLogger.error { "Failed to start $this" } else logLinkDown(cause)
+                if (cause == null) logger.stateLogger.actionLogger.error { "Failed to start $this" } else logLinkDown(cause, response)
             }
 
             is GattResponse.Superseded -> logger.stateLogger.actionLogger.error { "Failed to start $this" }
 
             is GattResponse.MTUDeviceUnavailable -> {
                 val cause = response.cause
-                if (cause == null) logger.stateLogger.actionLogger.error { "Failed to start $this" } else logLinkDown(cause)
+                if (cause == null) logger.stateLogger.actionLogger.error { "Failed to start $this" } else logLinkDown(cause, response)
             }
 
             is GattResponse.MTUError -> logger.stateLogger.actionLogger.error { "Failed to complete $this: $response" }
         }
     }
 
-    private fun DeviceAction<*>.logLinkDown(cause: GattResponse.Error) {
+    private fun DeviceAction<*>.logLinkDown(cause: GattResponse.Error, response: GattResponse) {
         logger.stateLogger.actionLogger.error { "Failed to complete $this: the link went down as the platform failed it with $cause" }
+        logUnknownStatus(cause, response)
+    }
+
+    private fun DeviceAction<*>.logUnknownStatus(error: GattResponse.Error, response: GattResponse) {
+        if (error is GattResponse.UnknownError) {
+            logger.stateLogger.actionLogger.debug { "$this failed with status 0x${error.statusCode.toString(16)}, which no other error describes; answered $response" }
+        }
     }
 
     protected open fun <R : GattResponse> handleActionCompleted(response: R, deviceAction: DeviceAction<R>) {}
@@ -468,7 +478,15 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
         if (!this.response.isCompleted) {
             val uuid = characteristic.uuid.uuidString
             when (this) {
-                is DeviceAction.Notification.Enable -> notifyingCharacteristics[uuid] = characteristic
+                is DeviceAction.Notification.Enable -> {
+                    val previous = notifyingCharacteristics.put(uuid, characteristic)
+                    if (previous != null && previous !== characteristic) {
+                        logger.stateLogger.actionLogger.debug {
+                            "Enabled notifications of characteristic $uuid while another characteristic with that UUID notifies; notifications of both now reach this one"
+                        }
+                    }
+                }
+
                 is DeviceAction.Notification.Disable -> notifyingCharacteristics.remove(uuid)
             }
         }
@@ -504,6 +522,11 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
     protected fun handleCharacteristicRead(uuid: UUID, response: GattResponse.ReadResponse) {
         val action = currentAction
         if (action is DeviceAction.Read.Characteristic && action.characteristic.uuid.uuidString == uuid.uuidString) {
+            if (response is GattResponse.ReadSuccess && response.value.size >= MAX_ATTRIBUTE_LENGTH) {
+                logger.stateLogger.actionLogger.debug {
+                    "$action read ${response.value.size} bytes, at or past the $MAX_ATTRIBUTE_LENGTH bytes an attribute holds; the stack reads no further"
+                }
+            }
             action.handleActionCompleted(response)
         }
     }
