@@ -439,10 +439,27 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
     private fun <R : GattResponse> DeviceAction<R>.logCompletion(response: R) {
         when (response) {
             is GattResponse.Success -> logger.stateLogger.actionLogger.info { "Completed $this successfully" }
+
             is GattResponse.Error -> logger.stateLogger.actionLogger.error { "Failed to complete $this" }
-            is GattResponse.DeviceUnavailable, is GattResponse.Superseded -> logger.stateLogger.actionLogger.error { "Failed to start $this" }
-            is GattResponse.MTUError -> logger.stateLogger.actionLogger.error { "Failed to update MTU. Set to $this" }
+
+            is GattResponse.DeviceUnavailable -> {
+                val cause = response.cause
+                if (cause == null) logger.stateLogger.actionLogger.error { "Failed to start $this" } else logLinkDown(cause)
+            }
+
+            is GattResponse.Superseded -> logger.stateLogger.actionLogger.error { "Failed to start $this" }
+
+            is GattResponse.MTUDeviceUnavailable -> {
+                val cause = response.cause
+                if (cause == null) logger.stateLogger.actionLogger.error { "Failed to start $this" } else logLinkDown(cause)
+            }
+
+            is GattResponse.MTUError -> logger.stateLogger.actionLogger.error { "Failed to complete $this: $response" }
         }
+    }
+
+    private fun DeviceAction<*>.logLinkDown(cause: GattResponse.Error) {
+        logger.stateLogger.actionLogger.error { "Failed to complete $this: the link went down as the platform failed it with $cause" }
     }
 
     protected open fun <R : GattResponse> handleActionCompleted(response: R, deviceAction: DeviceAction<R>) {}
