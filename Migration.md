@@ -212,6 +212,8 @@ the removed `BluetoothBuilder` facade.
 - `GattResponse.UnknownError` is new: `GattResponse.Error.from` returns it for a code without an error
   type of its own, where it threw outside the application error range. A `when` over `GattResponse.Error`
   needs a branch for it.
+- On Apple, `requestMtu` answers the MTU derived from the longest write without response, so a link at
+  the default ATT MTU answers 23 instead of 515.
 
 ### Permissions
 
