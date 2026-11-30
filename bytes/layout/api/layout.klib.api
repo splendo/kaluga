@@ -200,9 +200,53 @@ sealed interface com.splendo.kaluga.bytes.layout/TypeLayout { // com.splendo.kal
         final fun toString(): kotlin/String // com.splendo.kaluga.bytes.layout/TypeLayout.Open.toString|toString(){}[0]
     }
 
+    final class OpenEnumeration { // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration|null[0]
+        constructor <init>(kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.layout/ByteArrayHolder>, kotlin/String, com.splendo.kaluga.bytes.layout/NumericSettings.Natural, com.splendo.kaluga.bytes/ByteOrder) // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.<init>|<init>(kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.layout.ByteArrayHolder>;kotlin.String;com.splendo.kaluga.bytes.layout.NumericSettings.Natural;com.splendo.kaluga.bytes.ByteOrder){}[0]
+
+        final val byteOrder // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.byteOrder|{}byteOrder[0]
+            final fun <get-byteOrder>(): com.splendo.kaluga.bytes/ByteOrder // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.byteOrder.<get-byteOrder>|<get-byteOrder>(){}[0]
+        final val discriminator // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.discriminator|{}discriminator[0]
+            final fun <get-discriminator>(): com.splendo.kaluga.bytes.layout/NumericSettings.Natural // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.discriminator.<get-discriminator>|<get-discriminator>(){}[0]
+        final val fallback // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.fallback|{}fallback[0]
+            final fun <get-fallback>(): kotlin/String // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.fallback.<get-fallback>|<get-fallback>(){}[0]
+        final val values // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.values|{}values[0]
+            final fun <get-values>(): kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.layout/ByteArrayHolder> // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.values.<get-values>|<get-values>(){}[0]
+
+        final fun component1(): kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.layout/ByteArrayHolder> // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.component1|component1(){}[0]
+        final fun component2(): kotlin/String // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.component2|component2(){}[0]
+        final fun component3(): com.splendo.kaluga.bytes.layout/NumericSettings.Natural // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.component3|component3(){}[0]
+        final fun component4(): com.splendo.kaluga.bytes/ByteOrder // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.component4|component4(){}[0]
+        final fun copy(kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.layout/ByteArrayHolder> = ..., kotlin/String = ..., com.splendo.kaluga.bytes.layout/NumericSettings.Natural = ..., com.splendo.kaluga.bytes/ByteOrder = ...): com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.copy|copy(kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.layout.ByteArrayHolder>;kotlin.String;com.splendo.kaluga.bytes.layout.NumericSettings.Natural;com.splendo.kaluga.bytes.ByteOrder){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.toString|toString(){}[0]
+    }
+
+    final class OtherFlags : com.splendo.kaluga.bytes.layout/TypeLayout { // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags|null[0]
+        constructor <init>(com.splendo.kaluga.bytes.annotations/Length, kotlin/ULong) // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.<init>|<init>(com.splendo.kaluga.bytes.annotations.Length;kotlin.ULong){}[0]
+
+        final val bits // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.bits|{}bits[0]
+            final fun <get-bits>(): kotlin/Int // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.bits.<get-bits>|<get-bits>(){}[0]
+        final val children // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.children|{}children[0]
+            final fun <get-children>(): kotlin.collections/List<com.splendo.kaluga.bytes.layout/FieldLayout> // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.children.<get-children>|<get-children>(){}[0]
+        final val claimed // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.claimed|{}claimed[0]
+            final fun <get-claimed>(): kotlin/ULong // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.claimed.<get-claimed>|<get-claimed>(){}[0]
+        final val length // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.length|{}length[0]
+            final fun <get-length>(): com.splendo.kaluga.bytes.annotations/Length // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.length.<get-length>|<get-length>(){}[0]
+
+        final fun component1(): com.splendo.kaluga.bytes.annotations/Length // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.component1|component1(){}[0]
+        final fun component2(): kotlin/ULong // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.component2|component2(){}[0]
+        final fun copy(com.splendo.kaluga.bytes.annotations/Length = ..., kotlin/ULong = ...): com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.copy|copy(com.splendo.kaluga.bytes.annotations.Length;kotlin.ULong){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.layout/TypeLayout.OtherFlags.toString|toString(){}[0]
+    }
+
     final class Sealed : com.splendo.kaluga.bytes.layout/TypeLayout { // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed|null[0]
         constructor <init>(kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.layout/ByteArrayHolder>, kotlin.collections/Map<kotlin/Int, kotlin/String>, kotlin/String?, kotlin.collections/List<com.splendo.kaluga.bytes.layout/FieldLayout>, com.splendo.kaluga.bytes.strings/StringEncodingSettings.LengthPrefix? = ..., kotlin/String? = ...) // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.<init>|<init>(kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.layout.ByteArrayHolder>;kotlin.collections.Map<kotlin.Int,kotlin.String>;kotlin.String?;kotlin.collections.List<com.splendo.kaluga.bytes.layout.FieldLayout>;com.splendo.kaluga.bytes.strings.StringEncodingSettings.LengthPrefix?;kotlin.String?){}[0]
 
+        final val asOpenEnumeration // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.asOpenEnumeration|{}asOpenEnumeration[0]
+            final fun <get-asOpenEnumeration>(): com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration? // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.asOpenEnumeration.<get-asOpenEnumeration>|<get-asOpenEnumeration>(){}[0]
         final val children // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.children|{}children[0]
             final fun <get-children>(): kotlin.collections/List<com.splendo.kaluga.bytes.layout/FieldLayout> // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.children.<get-children>|<get-children>(){}[0]
         final val discriminators // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.discriminators|{}discriminators[0]
@@ -307,8 +351,19 @@ final class com.splendo.kaluga.bytes.layout/ChecksumSpec { // com.splendo.kaluga
     final fun toString(): kotlin/String // com.splendo.kaluga.bytes.layout/ChecksumSpec.toString|toString(){}[0]
 }
 
+final class com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet : kotlinx.serialization/SerializationException { // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet|null[0]
+    constructor <init>(kotlin/String, kotlin/ULong) // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.<init>|<init>(kotlin.String;kotlin.ULong){}[0]
+
+    final val bits // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.bits|{}bits[0]
+        final fun <get-bits>(): kotlin/ULong // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.bits.<get-bits>|<get-bits>(){}[0]
+    final val message // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.message|{}message[0]
+        final fun <get-message>(): kotlin/String // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.message.<get-message>|<get-message>(){}[0]
+    final val name // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.splendo.kaluga.bytes.layout/ClaimedFlagBitsSet.name.<get-name>|<get-name>(){}[0]
+}
+
 final class com.splendo.kaluga.bytes.layout/CollectionSettings { // com.splendo.kaluga.bytes.layout/CollectionSettings|null[0]
-    constructor <init>(com.splendo.kaluga.bytes.layout/CollectionSettings.LengthMarking, kotlin/Boolean, com.splendo.kaluga.bytes.stuffing/ByteStuffingScheme? = ..., com.splendo.kaluga.bytes.layout/CollectionSettings.DeltaCoding? = ...) // com.splendo.kaluga.bytes.layout/CollectionSettings.<init>|<init>(com.splendo.kaluga.bytes.layout.CollectionSettings.LengthMarking;kotlin.Boolean;com.splendo.kaluga.bytes.stuffing.ByteStuffingScheme?;com.splendo.kaluga.bytes.layout.CollectionSettings.DeltaCoding?){}[0]
+    constructor <init>(com.splendo.kaluga.bytes.layout/CollectionSettings.LengthMarking, kotlin/Boolean, com.splendo.kaluga.bytes.stuffing/ByteStuffingScheme? = ..., com.splendo.kaluga.bytes.layout/CollectionSettings.DeltaCoding? = ..., kotlin/Int? = ...) // com.splendo.kaluga.bytes.layout/CollectionSettings.<init>|<init>(com.splendo.kaluga.bytes.layout.CollectionSettings.LengthMarking;kotlin.Boolean;com.splendo.kaluga.bytes.stuffing.ByteStuffingScheme?;com.splendo.kaluga.bytes.layout.CollectionSettings.DeltaCoding?;kotlin.Int?){}[0]
 
     final val byteStuffing // com.splendo.kaluga.bytes.layout/CollectionSettings.byteStuffing|{}byteStuffing[0]
         final fun <get-byteStuffing>(): com.splendo.kaluga.bytes.stuffing/ByteStuffingScheme? // com.splendo.kaluga.bytes.layout/CollectionSettings.byteStuffing.<get-byteStuffing>|<get-byteStuffing>(){}[0]
@@ -316,6 +371,8 @@ final class com.splendo.kaluga.bytes.layout/CollectionSettings { // com.splendo.
         final fun <get-deltaCoding>(): com.splendo.kaluga.bytes.layout/CollectionSettings.DeltaCoding? // com.splendo.kaluga.bytes.layout/CollectionSettings.deltaCoding.<get-deltaCoding>|<get-deltaCoding>(){}[0]
     final val lengthMarking // com.splendo.kaluga.bytes.layout/CollectionSettings.lengthMarking|{}lengthMarking[0]
         final fun <get-lengthMarking>(): com.splendo.kaluga.bytes.layout/CollectionSettings.LengthMarking // com.splendo.kaluga.bytes.layout/CollectionSettings.lengthMarking.<get-lengthMarking>|<get-lengthMarking>(){}[0]
+    final val maxLength // com.splendo.kaluga.bytes.layout/CollectionSettings.maxLength|{}maxLength[0]
+        final fun <get-maxLength>(): kotlin/Int? // com.splendo.kaluga.bytes.layout/CollectionSettings.maxLength.<get-maxLength>|<get-maxLength>(){}[0]
     final val nullIfEmpty // com.splendo.kaluga.bytes.layout/CollectionSettings.nullIfEmpty|{}nullIfEmpty[0]
         final fun <get-nullIfEmpty>(): kotlin/Boolean // com.splendo.kaluga.bytes.layout/CollectionSettings.nullIfEmpty.<get-nullIfEmpty>|<get-nullIfEmpty>(){}[0]
 
@@ -323,7 +380,8 @@ final class com.splendo.kaluga.bytes.layout/CollectionSettings { // com.splendo.
     final fun component2(): kotlin/Boolean // com.splendo.kaluga.bytes.layout/CollectionSettings.component2|component2(){}[0]
     final fun component3(): com.splendo.kaluga.bytes.stuffing/ByteStuffingScheme? // com.splendo.kaluga.bytes.layout/CollectionSettings.component3|component3(){}[0]
     final fun component4(): com.splendo.kaluga.bytes.layout/CollectionSettings.DeltaCoding? // com.splendo.kaluga.bytes.layout/CollectionSettings.component4|component4(){}[0]
-    final fun copy(com.splendo.kaluga.bytes.layout/CollectionSettings.LengthMarking = ..., kotlin/Boolean = ..., com.splendo.kaluga.bytes.stuffing/ByteStuffingScheme? = ..., com.splendo.kaluga.bytes.layout/CollectionSettings.DeltaCoding? = ...): com.splendo.kaluga.bytes.layout/CollectionSettings // com.splendo.kaluga.bytes.layout/CollectionSettings.copy|copy(com.splendo.kaluga.bytes.layout.CollectionSettings.LengthMarking;kotlin.Boolean;com.splendo.kaluga.bytes.stuffing.ByteStuffingScheme?;com.splendo.kaluga.bytes.layout.CollectionSettings.DeltaCoding?){}[0]
+    final fun component5(): kotlin/Int? // com.splendo.kaluga.bytes.layout/CollectionSettings.component5|component5(){}[0]
+    final fun copy(com.splendo.kaluga.bytes.layout/CollectionSettings.LengthMarking = ..., kotlin/Boolean = ..., com.splendo.kaluga.bytes.stuffing/ByteStuffingScheme? = ..., com.splendo.kaluga.bytes.layout/CollectionSettings.DeltaCoding? = ..., kotlin/Int? = ...): com.splendo.kaluga.bytes.layout/CollectionSettings // com.splendo.kaluga.bytes.layout/CollectionSettings.copy|copy(com.splendo.kaluga.bytes.layout.CollectionSettings.LengthMarking;kotlin.Boolean;com.splendo.kaluga.bytes.stuffing.ByteStuffingScheme?;com.splendo.kaluga.bytes.layout.CollectionSettings.DeltaCoding?;kotlin.Int?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.layout/CollectionSettings.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.layout/CollectionSettings.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.splendo.kaluga.bytes.layout/CollectionSettings.toString|toString(){}[0]
@@ -541,8 +599,16 @@ final class com.splendo.kaluga.bytes.layout/InvalidEnumLayout : kotlinx.serializ
     constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.layout/InvalidEnumLayout.<init>|<init>(kotlin.String){}[0]
 }
 
+final class com.splendo.kaluga.bytes.layout/InvalidMaxLengthLayout : kotlinx.serialization/SerializationException { // com.splendo.kaluga.bytes.layout/InvalidMaxLengthLayout|null[0]
+    constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.layout/InvalidMaxLengthLayout.<init>|<init>(kotlin.String){}[0]
+}
+
 final class com.splendo.kaluga.bytes.layout/InvalidNumericSettings : kotlinx.serialization/SerializationException { // com.splendo.kaluga.bytes.layout/InvalidNumericSettings|null[0]
     constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.layout/InvalidNumericSettings.<init>|<init>(kotlin.String){}[0]
+}
+
+final class com.splendo.kaluga.bytes.layout/InvalidOtherFlagsLayout : kotlinx.serialization/SerializationException { // com.splendo.kaluga.bytes.layout/InvalidOtherFlagsLayout|null[0]
+    constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.layout/InvalidOtherFlagsLayout.<init>|<init>(kotlin.String){}[0]
 }
 
 final class com.splendo.kaluga.bytes.layout/InvalidPostfix : kotlinx.serialization/SerializationException { // com.splendo.kaluga.bytes.layout/InvalidPostfix|null[0]
@@ -571,17 +637,33 @@ final class com.splendo.kaluga.bytes.layout/InvalidTrailingLayout : kotlinx.seri
     constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.layout/InvalidTrailingLayout.<init>|<init>(kotlin.String){}[0]
 }
 
+final class com.splendo.kaluga.bytes.layout/MaxLengthExceeded : kotlinx.serialization/SerializationException { // com.splendo.kaluga.bytes.layout/MaxLengthExceeded|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, kotlin/Int) // com.splendo.kaluga.bytes.layout/MaxLengthExceeded.<init>|<init>(kotlin.String;kotlin.Int;kotlin.Int){}[0]
+
+    final val maxLength // com.splendo.kaluga.bytes.layout/MaxLengthExceeded.maxLength|{}maxLength[0]
+        final fun <get-maxLength>(): kotlin/Int // com.splendo.kaluga.bytes.layout/MaxLengthExceeded.maxLength.<get-maxLength>|<get-maxLength>(){}[0]
+    final val message // com.splendo.kaluga.bytes.layout/MaxLengthExceeded.message|{}message[0]
+        final fun <get-message>(): kotlin/String // com.splendo.kaluga.bytes.layout/MaxLengthExceeded.message.<get-message>|<get-message>(){}[0]
+    final val name // com.splendo.kaluga.bytes.layout/MaxLengthExceeded.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.splendo.kaluga.bytes.layout/MaxLengthExceeded.name.<get-name>|<get-name>(){}[0]
+    final val size // com.splendo.kaluga.bytes.layout/MaxLengthExceeded.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.splendo.kaluga.bytes.layout/MaxLengthExceeded.size.<get-size>|<get-size>(){}[0]
+}
+
 final class com.splendo.kaluga.bytes.layout/StringSettings { // com.splendo.kaluga.bytes.layout/StringSettings|null[0]
-    constructor <init>(com.splendo.kaluga.bytes.strings/Encoding, com.splendo.kaluga.bytes.strings/StringEncodingSettings.EndMarking) // com.splendo.kaluga.bytes.layout/StringSettings.<init>|<init>(com.splendo.kaluga.bytes.strings.Encoding;com.splendo.kaluga.bytes.strings.StringEncodingSettings.EndMarking){}[0]
+    constructor <init>(com.splendo.kaluga.bytes.strings/Encoding, com.splendo.kaluga.bytes.strings/StringEncodingSettings.EndMarking, kotlin/Int? = ...) // com.splendo.kaluga.bytes.layout/StringSettings.<init>|<init>(com.splendo.kaluga.bytes.strings.Encoding;com.splendo.kaluga.bytes.strings.StringEncodingSettings.EndMarking;kotlin.Int?){}[0]
 
     final val encoding // com.splendo.kaluga.bytes.layout/StringSettings.encoding|{}encoding[0]
         final fun <get-encoding>(): com.splendo.kaluga.bytes.strings/Encoding // com.splendo.kaluga.bytes.layout/StringSettings.encoding.<get-encoding>|<get-encoding>(){}[0]
     final val endMarking // com.splendo.kaluga.bytes.layout/StringSettings.endMarking|{}endMarking[0]
         final fun <get-endMarking>(): com.splendo.kaluga.bytes.strings/StringEncodingSettings.EndMarking // com.splendo.kaluga.bytes.layout/StringSettings.endMarking.<get-endMarking>|<get-endMarking>(){}[0]
+    final val maxLength // com.splendo.kaluga.bytes.layout/StringSettings.maxLength|{}maxLength[0]
+        final fun <get-maxLength>(): kotlin/Int? // com.splendo.kaluga.bytes.layout/StringSettings.maxLength.<get-maxLength>|<get-maxLength>(){}[0]
 
     final fun component1(): com.splendo.kaluga.bytes.strings/Encoding // com.splendo.kaluga.bytes.layout/StringSettings.component1|component1(){}[0]
     final fun component2(): com.splendo.kaluga.bytes.strings/StringEncodingSettings.EndMarking // com.splendo.kaluga.bytes.layout/StringSettings.component2|component2(){}[0]
-    final fun copy(com.splendo.kaluga.bytes.strings/Encoding = ..., com.splendo.kaluga.bytes.strings/StringEncodingSettings.EndMarking = ...): com.splendo.kaluga.bytes.layout/StringSettings // com.splendo.kaluga.bytes.layout/StringSettings.copy|copy(com.splendo.kaluga.bytes.strings.Encoding;com.splendo.kaluga.bytes.strings.StringEncodingSettings.EndMarking){}[0]
+    final fun component3(): kotlin/Int? // com.splendo.kaluga.bytes.layout/StringSettings.component3|component3(){}[0]
+    final fun copy(com.splendo.kaluga.bytes.strings/Encoding = ..., com.splendo.kaluga.bytes.strings/StringEncodingSettings.EndMarking = ..., kotlin/Int? = ...): com.splendo.kaluga.bytes.layout/StringSettings // com.splendo.kaluga.bytes.layout/StringSettings.copy|copy(com.splendo.kaluga.bytes.strings.Encoding;com.splendo.kaluga.bytes.strings.StringEncodingSettings.EndMarking;kotlin.Int?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.layout/StringSettings.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.layout/StringSettings.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.splendo.kaluga.bytes.layout/StringSettings.toString|toString(){}[0]

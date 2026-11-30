@@ -18,6 +18,7 @@
 package com.splendo.kaluga.bytes.serialization
 
 import com.splendo.kaluga.bytes.layout.DeltaCodec
+import com.splendo.kaluga.bytes.layout.MaxLengthExceeded
 import com.splendo.kaluga.bytes.layout.NumericCodec
 import com.splendo.kaluga.bytes.layout.NumericSettings
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -86,6 +87,12 @@ internal class DeltaCodedDecoder(list: BinaryDescriptor, private val decoder: Bi
 
     // Reading no bytes moves past a byte the Booleans before the list filled partly, which holds none of it.
     private val size = decoder.nextBytes(0).let { DeltaCodec.count(decoder.remainingPayloadBytes(), items.width, items.step) }
+
+    init {
+        list.collectionSettings?.maxLength?.let { maxLength ->
+            if (size > maxLength) throw MaxLengthExceeded(list.fieldName, maxLength, size)
+        }
+    }
     private var index = 0
     private var value = 0L
 

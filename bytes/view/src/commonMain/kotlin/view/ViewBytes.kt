@@ -34,6 +34,7 @@ import com.splendo.kaluga.bytes.medfloat.decodeMedFloat16
 import com.splendo.kaluga.bytes.medfloat.decodeMedFloat32
 import com.splendo.kaluga.bytes.strings.decodeUTF16Char
 import com.splendo.kaluga.bytes.layout.ByteArrayEndedBeforeSerializationCompleted
+import com.splendo.kaluga.bytes.layout.ClaimedFlagBitsSet
 import com.splendo.kaluga.bytes.layout.DataAfterUnconstrainedData
 import com.splendo.kaluga.bytes.layout.NumericCodec
 import com.splendo.kaluga.bytes.strings.toAscii
@@ -252,6 +253,23 @@ object ViewBytes {
             "Value $value does not fit in a ${if (signed) "signed" else "unsigned"} $bits-bit flag field"
         }
         setBits(b, s, bitPos, bits, value, lim)
+    }
+
+    /**
+     * The [width] flag header bits at [bitPos] with those set in [claimed] cleared, as `BytesFormat` decodes an
+     * `@OtherFlags` property.
+     */
+    fun otherBits(b: ByteArray, s: Int, bitPos: Int, width: Int, claimed: Long, lim: Int): Long = bits(b, s, bitPos, width, lim) and claimed.inv()
+
+    /**
+     * Writes [value] into the [width] flag header bits at [bitPos], keeping those set in [claimed], which other
+     * properties own.
+     * @throws ClaimedFlagBitsSet, as `BytesFormat` does, when [value] sets a claimed bit of the `@OtherFlags` property [name].
+     */
+    fun setOtherBits(b: ByteArray, s: Int, bitPos: Int, width: Int, claimed: Long, value: Long, name: String, lim: Int) {
+        val clash = value and claimed
+        if (clash != 0L) throw ClaimedFlagBitsSet(name, clash.toULong())
+        setBits(b, s, bitPos, width, (bits(b, s, bitPos, width, lim) and claimed) or value, lim)
     }
 
     /** Whether the bytes at [pos] equal [pattern]; `false` when they would extend past [lim]. */

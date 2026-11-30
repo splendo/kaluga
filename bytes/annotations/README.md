@@ -78,6 +78,35 @@ Control how nullable fields and boolean flags are encoded in a packed flag heade
 An integer with `@FlagIndex` and `@FlagWidth` but no `@Size` is packed straight into the flag bits. Like any number it is signed unless its type is unsigned (`UByte`, `UShort`, `UInt`, `ULong`) or it carries `@Unsigned`, and a signed one is two's complement within its bits: `BytesFormat` sign-extends it when decoding, so a 2-bit `Byte` reads `2` back as `-2`, and refuses to encode a value outside `-2..1`. A field narrower than a byte is hardly ever meant that way, so a layout with a signed one is rejected, by `BytesFormat` when it first encodes or decodes the type and by the [bytes code generator](../ksp/) at compile time; declare it with the unsigned type or `@Unsigned`, which holds `0..3` in 2 bits. From 8 bits up a signed type is accepted and keeps its sign.
 - `@PresentWhenAllSet(vararg indices: Int)` — A nullable field is present only when all listed flag bit positions are set. The field reserves no flag bit itself; the listed bits belong to other properties or flags.
 - `@Trailing` — A nullable field at the end of a layout is present when the bytes of the value reach it, and `null` when they end before it, with no flag bit at all. See [Optional tails](#optional-tails).
+- `@OtherFlags` — An unsigned integer property (`UByte`, `UShort`, `UInt`, `ULong`) that holds every bit of the flag header no other property claims, so a bit nothing names is kept. See [Words of named bits](#words-of-named-bits).
+
+#### Words of named bits
+
+A protocol field of option bits grows with the other side: a later version sets a bit this version does not know. The flag header has no place for such a bit, so decoding drops it and encoding writes it back as 0, and a reader that rewrites or relays a value loses it. `@OtherFlags` gives those bits a place: it holds the header with the bits the other properties claim cleared, and encoding sets the bits it holds again. A layout of `@FlagIndex` Booleans and an `@OtherFlags` property is then a word of named bits, and nested in another layout its bytes are its flag header alone:
+
+```kotlin
+/** How a reading was taken. */
+@BytesLayout
+interface ReadingOptions {
+    /** The reading is in kelvin rather than degrees. */
+    @FlagIndex(0) val kelvin: Boolean
+    @FlagIndex(3) val calibrated: Boolean
+    /** The bits a later version sets. */
+    @OtherFlags val other: UByte
+}
+
+@BytesLayout
+interface Reading {
+    val options: ReadingOptions
+    val value: Short
+}
+```
+
+`F1 07 00` reads as `Reading(ReadingOptions(kelvin = true, calibrated = false, other = 0xF0), 7)` and is written back as it was.
+
+- **Width**: the type of the property fixes the width of the header, so a word is as wide on the wire as its type however few bits it names, and grows only when the type does. The other properties may claim no bit beyond that width.
+- **Claimed bits**: a bit is claimed when a property owns it, as a `@FlagIndex` Boolean, a presence bit, the bits selecting one of several `@Size`s, a value packed into the header or a count in it, or when a `@PresentWhenAllSet` reads it. `@OtherFlags` reads a claimed bit as clear, and encoding a value with one set throws `ClaimedFlagBitsSet`, as it would not read back as it was written. Everything else in the header works beside it.
+- **Placement**: it takes no bytes of the body, so it may be declared anywhere among the properties. A layout has at most one; it cannot be nullable, `@Reserved` or `@Trailing`, nor carry `@FlagIndex`, `@FlagWidth`, `@PresentWhenAllSet` or an annotation that changes how a number is written, such as `@Size`. Only a structure has a header for it to hold: as a value class property encoded alone, or the item of a collection, it is refused.
 
 ### Numbers
 
@@ -97,6 +126,7 @@ Control how strings are terminated and encoded.
 - `@LengthPrefix(lengthAsShort, canOverflow, sentinel)` — Prefix the string with a length byte (or short if `lengthAsShort = true`). Supports overflow detection if `canOverflow = true`. On a sealed class it makes records of the subtypes, see [Enums and polymorphism](#enums-and-polymorphism).
 - `@NullTerminated` — Terminate the string with a null byte (0x00) instead of a length prefix. The string must not contain null bytes.
 - `@Unsized` — Consume all remaining bytes (except checksum/postfix). No other field may follow, and no other item may follow an item of a collection that ends in one, unless that item is a type-length-value record.
+- `@MaxLength(length)` — At most `length` bytes of encoded characters, whatever marks the end of the string; see [Collections](#collections). Not on a string of one `@Size`, whose length is fixed.
 - `@ByteStuffed` / `@ByteStuffedXor` / `@ByteStuffedSlip` / `@ByteStuffedCobs` — Byte-stuff the string so a delimiter never appears literally in the content. The delimiter schemes (`Xor`, `Slip`, `Cobs`) terminate with their own delimiter; `@ByteStuffed` has none and needs a `@Terminal`.
 - `@Terminal(terminator)` — Terminate with a custom byte instead of 0x00. With `@ByteStuffed` it must be one of the bytes the scheme escapes (`0xF0..0xF2` by default); a delimiter scheme rejects it, so choose its terminator through the scheme (`@ByteStuffedXor(delimiter = ...)`, `@ByteStuffedSlip(end = ...)`). Without stuffing the content must not contain it.
 
@@ -110,6 +140,7 @@ Control how lists and maps are prefixed, terminated and their items/keys/values 
 - `@NullIfEmpty` — Encode an empty list as null instead of encoding a zero count. Without it a nullable empty list is present, with a zero count.
 - `@NullTerminated` — Terminate with 0x00 instead of a length prefix.
 - `@Count(count)` — Always exactly `count` items (entries for a map), with no length prefix or terminator, so the collection can sit anywhere in a structure; with fixed-size items its size is fixed too. Encoding another number of items throws `UnexpectedItemCount`. Cannot be combined with another end marking, `@Size` or `@NullIfEmpty`.
+- `@MaxLength(length)` — At most `length` items (entries for a map), whatever marks the end of the collection. Nothing changes on the wire: the bound is part of the layout, for a reader with fixed buffers or a codec generated from the layout in another language, and is kept on both sides: encoding more items throws `MaxLengthExceeded`, and decoding more refuses them the same way. Not with `@Count`, which already fixes the number of items.
 - `@DeltaCoded(step)` — Store a list of integers as its first item, then a signed `step`-sized difference from each item to the next, added modulo 2 to the power of an item's size, so a step wraps around as an item does. The first item has the size and signedness of an item (its type, `@ItemSize`, `@ItemUnsigned`), in the items' byte order. Like `@Unsized` it runs to the end of what holds it, a type-length-value record or the whole value, so nothing can follow it; no bytes is an empty list, and bytes that are not a first item and whole steps do not decode. Encoding throws when an item or a step does not fit, see [Delta-coded lists](#delta-coded-lists).
 - `@ByteStuffed` / `@ByteStuffedXor` / `@ByteStuffedSlip` / `@ByteStuffedCobs` — Byte-stuff the collection content.
 - `@Terminal(terminator)` — Terminate with a custom byte, under the same rules as for strings.
@@ -238,6 +269,53 @@ interface Chunk {
 ```
 
 `Temperature(step = 1000, celsius = -5)` is `20 05 01 E8 03 FB FF`: its type, its length, then a flag header picking a 16-bit step, the step and the temperature. `77 06 01 2C 01 AA BB CC` reads as `Unknown(step = 300, type = 0x77, value = AA BB CC)` and is written back as it was.
+
+#### Hand-written options
+
+A sealed `@BytesLayout` tells its subtypes apart by a discriminator. A subtype with fields is a sub-layout, a `@BytesLayout` interface. A subtype that is a value and nothing more needs no interface: it is a **hand-written option**, an object with the `@SerializedByteValue` it is written as. The `@Fallback` may be hand-written too, as a class holding nothing but its `@Discriminator`. Hand-written options need no `@Serializable`, and sit beside sub-layouts in one sealed type:
+
+```kotlin
+@BytesLayout
+sealed interface Mode {
+    @SerializedByteValue(0x01) data object Idle : Mode
+    @SerializedByteValue(0x02) data object Running : Mode
+    @BytesLayout @SerializedByteValue(0x03) interface Level : Mode { val value: Short }
+    @Fallback data class Unknown(@Discriminator val raw: UByte) : Mode
+}
+```
+
+`02` reads as `Mode.Running`, `03 07 00` as a `Mode.Level` of 7, and `7F` as `Mode.Unknown(0x7F)`, written back as it was. A `when` over the type is exhaustive, with the unknown case carrying the value.
+
+- **Values**: DATA and the views hand out the options themselves, never anything generated in their place, so `Mode.Idle` is the value read wherever a `Mode` is. A root value is encoded and decoded with `ModeData.InterfaceSerializer`, as a property of a layout is; see [ksp](../ksp/#open-enumerations).
+- **Fallback**: either kind, a hand-written class or a sub-layout. The `@Discriminator` property's type gives the width and signedness, `UByte` for one byte, `Short` for two read in the property's byte order, and must match the size of the `@SerializedByteValue`s.
+- **Serial names**: an option is written under its `@SerialName`, else its qualified name, as kotlinx names it.
+- **Sub-layouts without properties** read as the objects DATA generates for them.
+- **`@SizePolymorphic`**: such a sealed layout tells its subtypes apart by their size, so all of them must be sub-layouts.
+
+#### Open enumerations
+
+A protocol field that holds one of a set of named values grows with the other side: a later version sends a value this version does not know. An enum class cannot hold such a value, so an open enumeration keeps it as it is and writes it back unchanged. Bits a later version adds to a field of option bits are kept by a [word of named bits](#words-of-named-bits).
+
+A sealed layout of hand-written options alone is an **open enumeration**: objects for the values it names and a `@Fallback` class for any other. On the wire it is the discriminator and nothing else, a number of one size, so it is read and written as one wherever a number can be:
+
+```kotlin
+@BytesLayout
+sealed interface Profile {
+    /** The profile every device supports. */
+    @SerializedByteValue(0x01) data object Legacy : Profile
+    @SerializedByteValue(0x02) data object Native : Profile
+    @Fallback data class Unknown(@Discriminator val raw: UByte) : Profile
+}
+
+@BytesLayout
+interface Connection {
+    val profile: Profile
+}
+```
+
+`Connection(Profile.Native)` is `02`; `7F` reads as `Connection(Profile.Unknown(0x7F))` and is written back as it was.
+
+- **Hand-rolled**: a `@Serializable` sealed interface that is no `@BytesLayout`, with `@Serializable` options of the same kinds and nothing else, is held as the type it is: kotlinx serializes it and nothing is generated for it, so it serves a type declared where the code generator does not run. On the wire, and in a view, it is the same open enumeration.
 
 ### Byte stuffing
 

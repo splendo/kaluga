@@ -25,15 +25,18 @@ import com.splendo.kaluga.bytes.strings.Encoding
 import com.splendo.kaluga.bytes.strings.StringEncodingSettings
 import com.splendo.kaluga.bytes.buildByteArray
 import com.splendo.kaluga.bytes.strings.byteArraySize
+import com.splendo.kaluga.bytes.strings.byteSizeOf
 import com.splendo.kaluga.bytes.isBitSet
 import com.splendo.kaluga.bytes.medfloat.MedFloat16
 import com.splendo.kaluga.bytes.medfloat.MedFloat32
 import com.splendo.kaluga.bytes.annotations.Length
+import com.splendo.kaluga.bytes.layout.ClaimedFlagBitsSet
 import com.splendo.kaluga.bytes.layout.CollectionSettings
 import com.splendo.kaluga.bytes.layout.FrameSettings
 import com.splendo.kaluga.bytes.layout.NumericCodec
 import com.splendo.kaluga.bytes.layout.NumericSettings
 import com.splendo.kaluga.bytes.layout.TrailingAfterAbsent
+import com.splendo.kaluga.bytes.layout.MaxLengthExceeded
 import com.splendo.kaluga.bytes.layout.UnexpectedItemCount
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationStrategy
@@ -111,6 +114,9 @@ internal class BinaryEncoder(
         val collectionSettings =
             binaryDescriptor.collectionSettings
                 ?: CollectionSettings(CollectionSettings.NumericLength(setOf(Length.`8_BIT`)), false)
+        collectionSettings.maxLength?.let { maxLength ->
+            if (collectionSize > maxLength) throw MaxLengthExceeded(binaryDescriptor.fieldName, maxLength, collectionSize)
+        }
         if (binaryDescriptor.isDeltaCoded) return DeltaCodedEncoder(binaryDescriptor, builder, serializersModule)
 
         if (binaryDescriptor.isNullable) {
@@ -620,6 +626,15 @@ internal fun BinaryBuilder.encodeBooleanElement(value: Boolean, binaryDescriptor
 }
 
 internal fun BinaryBuilder.encodeNumericElement(value: Number, binaryDescriptor: BinaryDescriptor, settings: NumericSettings) {
+    binaryDescriptor.otherFlags?.let { otherFlags ->
+        val raw = value.toLong()
+        val claimed = raw.toULong() and otherFlags.claimed
+        if (claimed != 0uL) throw ClaimedFlagBitsSet(binaryDescriptor.fieldName, claimed)
+        for (bit in 0 until otherFlags.bits) {
+            if ((otherFlags.claimed shr bit) and 1uL == 0uL) addFlag(bit, (raw shr bit) and 1L == 1L)
+        }
+        return
+    }
     when (settings) {
         is NumericSettings.Natural -> settings.inFlagsBits?.let { bits ->
             // Sub-byte value packed straight into the flag region, least-significant bit first (like an enum ordinal).
@@ -748,6 +763,10 @@ internal fun BinaryBuilder.encodeDoubleElement(value: Double, binaryDescriptor: 
 internal fun BinaryBuilder.encodeStringElement(value: String, binaryDescriptor: BinaryDescriptor) {
     val encoding = binaryDescriptor.stringSettings?.encoding ?: Encoding.UTF_8
     val endMarking = binaryDescriptor.stringSettings?.endMarking ?: StringEncodingSettings.LengthPrefix.ByteLength
+    binaryDescriptor.stringSettings?.maxLength?.let { maxLength ->
+        val size = encoding.byteSizeOf(value)
+        if (size > maxLength) throw MaxLengthExceeded(binaryDescriptor.fieldName, maxLength, size)
+    }
     val settings = StringEncodingSettings(endMarking, encoding)
     // byteOrder, not childByteOrder: a String's layout follows the accumulation direction, which is the direction
     // the decoder reads its bytes back in.

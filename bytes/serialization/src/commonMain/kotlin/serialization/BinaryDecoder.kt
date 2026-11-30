@@ -29,6 +29,7 @@ import com.splendo.kaluga.bytes.decodeDouble
 import com.splendo.kaluga.bytes.decodeFloat
 import com.splendo.kaluga.bytes.medfloat.decodeMedFloat16
 import com.splendo.kaluga.bytes.medfloat.decodeMedFloat32
+import com.splendo.kaluga.bytes.strings.byteSizeOf
 import com.splendo.kaluga.bytes.strings.decodeString
 import com.splendo.kaluga.bytes.decodeUShort
 import com.splendo.kaluga.bytes.strings.decodeUTF16Char
@@ -36,6 +37,7 @@ import com.splendo.kaluga.bytes.annotations.Length
 import com.splendo.kaluga.bytes.layout.ByteArrayEndedBeforeSerializationCompleted
 import com.splendo.kaluga.bytes.layout.CollectionSettings
 import com.splendo.kaluga.bytes.layout.FrameSettings
+import com.splendo.kaluga.bytes.layout.MaxLengthExceeded
 import com.splendo.kaluga.bytes.layout.NumericCodec
 import com.splendo.kaluga.bytes.layout.NumericSettings
 import kotlinx.serialization.DeserializationStrategy
@@ -371,13 +373,23 @@ private sealed class BinaryCompositeDecoder(protected val binaryDescriptor: Bina
             0
         }
 
+        init {
+            collectionSettings.maxLength?.let { maxLength ->
+                if (expectedSize > maxLength) throw MaxLengthExceeded(binaryDescriptor.fieldName, maxLength, expectedSize)
+            }
+        }
+
         protected fun hasElementAtIndex(index: Int): Boolean {
             val lengthMarking = collectionSettings.lengthMarking
-            return when {
+            val hasElement = when {
                 expectedSize >= 0 -> index < expectedSize
                 lengthMarking is CollectionSettings.TerminalMarked -> !decoder.peekNextIs(byteArrayOf(lengthMarking.terminator), true)
                 else -> !decoder.isEmpty()
             }
+            // A count before the items was checked at once; items up to a terminator or the end are counted as they come.
+            val maxLength = collectionSettings.maxLength
+            if (hasElement && maxLength != null && index >= maxLength) throw MaxLengthExceeded(binaryDescriptor.fieldName, maxLength, index + 1)
+            return hasElement
         }
 
         override fun decoderAtIndex(index: Int): BinaryDescriptorDecoder = decoders.getOrPut(index) {
@@ -513,6 +525,11 @@ internal fun BinaryDescriptor.decodeBoolean(decoder: BinaryDescriptorDecoder): B
 }
 
 internal fun BinaryDescriptor.decodeNaturalNumericElement(decoder: BinaryDescriptorDecoder, settings: NumericSettings.Natural): Long {
+    otherFlags?.let { otherFlags ->
+        return (0 until otherFlags.bits).fold(0L) { acc, bit ->
+            if ((otherFlags.claimed shr bit) and 1uL == 0uL && decoder.flags[bit]) acc or (1L shl bit) else acc
+        }
+    }
     settings.inFlagsBits?.let { bits ->
         // Value packed into the flag region, least-significant bit first (mirrors the encoder).
         val raw = (0 until bits).fold(0L) { acc, bit -> if (decoder.flags[bitIndex + bit]) acc or (1L shl bit) else acc }
@@ -701,11 +718,16 @@ internal fun BinaryDescriptor.decodeStringElement(decoder: BinaryDescriptorDecod
     }
     // Decode String. Since the sequence would simply terminate if decoder is empty, any unexpected data will be thrown by ByteArray.decodeString
     // Treat these exceptions as a ByteArrayEndedBeforeSerializationCompleted
-    return try {
+    val decoded = try {
         stringSequence.decodeString(settings)
     } catch (e: IllegalArgumentException) {
         throw ByteArrayEndedBeforeSerializationCompleted(e.message.orEmpty())
     } catch (e: NoSuchElementException) {
         throw ByteArrayEndedBeforeSerializationCompleted(e.message.orEmpty())
     }
+    stringSettings?.maxLength?.let { maxLength ->
+        val size = settings.encoding.byteSizeOf(decoded)
+        if (size > maxLength) throw MaxLengthExceeded(fieldName, maxLength, size)
+    }
+    return decoded
 }

@@ -71,6 +71,7 @@ When decoding, if `validateChecksum` is `true` the checksum will be automaticall
 - Use `@FlagIndex` to change the position of the header flag(s) to be used for storing headers.
 If applied to a Boolean, the boolean will be stored as a flag instead of within the body itself.
 - Use `@FlagWidth` to change the width of the flags to be used by this element. If the desired width is bigger than this width, flag will be ignored.
+- Use `@OtherFlags` on an unsigned integer property to hold every flag header bit no other property claims, so a bit a later version sets is kept and written back as it was read. Its type fixes the width of the header, and encoding a value with a claimed bit set throws `ClaimedFlagBitsSet`. See [Words of named bits](../annotations/#words-of-named-bits).
 - Use `@ByteOrder` to change the byte order in which this element is encoded. Nested structures must have the same byte order, though primary types can change.
 - Use `@LengthPrefix` to change the length prefix used in Strings or Collections.
 - Use `@Encoded` to change the encoding used in Strings.
@@ -102,6 +103,7 @@ In addition to `@SerializedByteValue` above:
 - `@LengthPrefix` on a sealed class — Write each subtype as a type-length-value record: its discriminator, then the number of bytes that follow (a byte, or 16 bits with `lengthAsShort`), then the subtype. Decoding bounds the subtype by that length, skipping bytes it does not read, so a list of records `@Unsized` runs back to back to the end of what holds it.
 - `@Fallback` — Mark the subtype decoded for any discriminator no other subtype has, laid out after the discriminator like any other subtype, so an unknown record is kept and encoded back unchanged.
 - `@Discriminator` — Mark the one property of a `@Fallback` that holds the discriminator it was read for, which is read from and written to the discriminator rather than laid out in the subtype.
+- An open enumeration is a sealed interface of objects with a `@SerializedByteValue` each and a `@Fallback` data class holding nothing but its `@Discriminator`: the discriminator alone on the wire, and a value no object has is kept in the fallback and written back as it was.
 
 ```kotlin
 @Serializable

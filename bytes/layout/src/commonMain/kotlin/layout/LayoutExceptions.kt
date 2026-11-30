@@ -63,6 +63,20 @@ class InvalidDeltaCoding(message: String) : SerializationException(message)
 class InvalidEnumLayout(message: String) : SerializationException(message)
 
 /**
+ * Thrown when `@OtherFlags` cannot apply: a property that is not an unsigned integer, is nullable or placed by another
+ * annotation, a second one in a structure, or a type narrower than the flag header bits the other properties claim.
+ */
+class InvalidOtherFlagsLayout(message: String) : SerializationException(message)
+
+/**
+ * Exception thrown when the `@OtherFlags` property [name] is encoded with [bits] set, flag header bits that other
+ * properties of its structure claim, so they would not read back as it holds them.
+ */
+class ClaimedFlagBitsSet(val name: String, val bits: ULong) : SerializationException() {
+    override val message: String = "@OtherFlags '$name' sets the flag header bits 0x${bits.toString(16)}, which other properties of its structure claim"
+}
+
+/**
  * Thrown when the numeric annotations on a property describe an encoding that cannot be represented,
  * such as a [NumericSettings.Decimal] with a 16-bit size.
  */
@@ -78,6 +92,21 @@ class UnsupportedCharEncoding(message: String) : SerializationException(message)
  * also marks its end another way.
  */
 class InvalidCountLayout(message: String) : SerializationException(message)
+
+/**
+ * Thrown when a `@MaxLength` cannot apply: a negative length, a property that is not a String or a collection, or one
+ * whose length is already fixed by `@Count` or a single `@Size`.
+ */
+class InvalidMaxLengthLayout(message: String) : SerializationException(message)
+
+/**
+ * Exception thrown when the String or collection [name], bounded by `@MaxLength` at [maxLength] bytes or items, is
+ * encoded with, or decoded from, [size] of them; while decoding a collection with no count before its items, [size] is
+ * how many had been read when the bound was passed.
+ */
+class MaxLengthExceeded(val name: String, val maxLength: Int, val size: Int) : SerializationException() {
+    override val message: String = "'$name' holds $size, more than its @MaxLength of $maxLength"
+}
 
 /**
  * Thrown when `@Trailing` cannot apply: a property after a trailing one that is not trailing itself, a trailing

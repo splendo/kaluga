@@ -86,6 +86,27 @@ internal sealed class ValueType {
         override val isInline: Boolean get() = false
     }
 
+    /**
+     * A sealed type read as an open enumeration, see [com.splendo.kaluga.bytes.layout.TypeLayout.Sealed.asOpenEnumeration]:
+     * one of the [options], objects, or [fallback] constructed over the number no option has, which it holds in
+     * [fallbackProperty] as a [raw]. A value is matched by the [fallbackType] and the [Option.type] it implements, the
+     * sub-interface for a sealed layout, whose objects and fallback are its DATA classes.
+     */
+    data class OpenEnum(
+        override val typeName: ClassName,
+        val options: List<Option>,
+        val fallback: ClassName,
+        val fallbackType: ClassName,
+        val fallbackProperty: String,
+        val raw: ValueType,
+    ) : ValueType() {
+        /** The object [name] of an option, a [type] whose `@SerializedByteValue` is that of [serialName] in the layout. */
+        data class Option(val name: ClassName, val type: ClassName, val serialName: String)
+
+        override val leafKind: TypeKind get() = raw.leafKind
+        override val isInline: Boolean get() = false
+    }
+
     data class Nested(override val typeName: ClassName, val layout: Layout) : ValueType() {
         override val leafKind: TypeKind get() = TypeKind.STRUCTURE
         override val isInline: Boolean get() = false
@@ -108,6 +129,13 @@ internal sealed class ValueType {
         override val leafKind: TypeKind get() = if (kind == Kind.MAP) TypeKind.MAP else TypeKind.LIST
         override val isInline: Boolean get() = false
     }
+}
+
+/** The value an inline class holds in the end, the type the wire encodes it as. */
+internal fun ValueType.leaf(): ValueType = when (this) {
+    is ValueType.Unsigned -> signed
+    is ValueType.Wrapped -> inner.leaf()
+    else -> this
 }
 
 /**
@@ -185,13 +213,19 @@ internal sealed class Access {
     /** An enum ordinal packed into [bits] flag header bits. */
     data class PackedEnum(val bitPos: Int, val bits: Int) : Access()
 
+    /** The [bits] flag header bits from [bitPos] but those set in [claimed], which other properties own. */
+    data class OtherFlags(val bitPos: Int, val bits: Int, val claimed: ULong) : Access()
+
     /** A number of [width], decoded in [readOrder] and encoded in [writeOrder]. */
     data class Number(val width: Width, val settings: NumericSettings, val readOrder: ByteOrder, val writeOrder: ByteOrder) : Access()
 
     data class Character(val encoding: Encoding, val readOrder: ByteOrder, val writeOrder: ByteOrder) : Access()
 
-    /** A string; it is decoded least significant first whatever its byte order, as `BytesFormat` does. */
-    data class Text(val encoding: Encoding, val endMarking: StringEncodingSettings.EndMarking, val writeOrder: ByteOrder) : Access() {
+    /**
+     * A string; it is decoded least significant first whatever its byte order, as `BytesFormat` does.
+     * @property maxLength the most bytes of characters it may hold, under `@MaxLength`.
+     */
+    data class Text(val encoding: Encoding, val endMarking: StringEncodingSettings.EndMarking, val writeOrder: ByteOrder, val maxLength: Int? = null) : Access() {
         val fixedBytes: Int? get() = (endMarking as? StringEncodingSettings.FixedLength)?.length?.times(encoding.byteSize)
     }
 
@@ -204,6 +238,12 @@ internal sealed class Access {
         val fixedBytes: Int? get() = table.map { it.size }.distinct().singleOrNull()?.let { (prefix?.size ?: 0) + it + (postfix?.size ?: 0) }
     }
 
+    /**
+     * An open enumeration: the [number] its discriminator is read as, which is one of [values], the number of each
+     * option of the [ValueType.OpenEnum] in its order, or any other.
+     */
+    data class OpenEnum(val number: Access.Number, val values: List<Long>) : Access()
+
     data class Nested(val context: ViewContext) : Access()
 
     /** A sealed layout, framed by the [context] of its sealed interface. */
@@ -211,9 +251,10 @@ internal sealed class Access {
 
     /**
      * A collection: its [count] marking, the item frames every item (for a map, every key and every value) is
-     * encoded in, and, under `@NullIfEmpty`, the flag bit that is clear when it is empty.
+     * encoded in, under `@NullIfEmpty` the flag bit that is clear when it is empty, and under `@MaxLength` the most
+     * items it may hold.
      */
-    data class Collection(val count: Count, val items: List<ItemFrame>, val emptyBit: Int?) : Access()
+    data class Collection(val count: Count, val items: List<ItemFrame>, val emptyBit: Int?, val maxLength: Int? = null) : Access()
 
     /** A value class with a prefix and/or postfix of its own around [inner]. */
     data class Framed(val prefix: ByteArray?, val inner: Access, val checksum: ChecksumSpec?, val checksumOrder: ByteOrder, val postfix: ByteArray?) : Access()

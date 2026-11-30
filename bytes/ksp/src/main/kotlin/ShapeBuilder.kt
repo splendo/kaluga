@@ -72,24 +72,11 @@ internal class ShapeBuilder(private val layouts: LayoutIndex, private val materi
     fun layoutShape(layout: Layout): StaticTypeShape = layoutShapes.getOrPut(layout.qualifiedName) {
         val annotations = materializer.serialInfo(layout.declaration.annotations)
         when {
-            layout.isSealed -> StaticTypeShape(
-                layout.qualifiedName,
-                TypeKind.SEALED,
-                annotations = annotations,
-                elementsProvider = lazy {
-                    val value = StaticTypeShape(
-                        "kotlinx.serialization.Sealed<${layout.dataClassName.simpleName}>",
-                        TypeKind.CONTEXTUAL,
-                        elementsProvider = lazy {
-                            layout.sealedLeaves.map { leaf -> StaticTypeShape.Element(leaf.qualifiedName, emptyList()) { layoutShape(leaf) } }
-                        },
-                    )
-                    listOf(
-                        StaticTypeShape.Element("type", emptyList()) { primitive("kotlin.String", TypeKind.STRING) },
-                        StaticTypeShape.Element("value", emptyList()) { value },
-                    )
-                },
-            )
+            layout.option != null -> optionShape(layout.option)
+
+            layout.isSealed -> sealedShape(layout.qualifiedName, layout.dataClassName.simpleName, annotations) {
+                layout.sealedLeaves.map { leaf -> StaticTypeShape.Element(leaf.serialName, emptyList()) { layoutShape(leaf) } }
+            }
 
             else -> StaticTypeShape(
                 layout.qualifiedName,
@@ -144,6 +131,8 @@ internal class ShapeBuilder(private val layouts: LayoutIndex, private val materi
         return when {
             declaration.classKind == ClassKind.ENUM_CLASS -> enumShape(declaration.requireSerializable(origin))
 
+            HandRolledSealed.isSealed(declaration) -> handRolledShape(HandRolledSealed.of(declaration.requireSerializable(origin), layouts.types, origin))
+
             Modifier.VALUE in declaration.modifiers || Modifier.INLINE in declaration.modifiers -> valueClassShape(declaration.requireSerializable(origin), type, origin)
 
             declaration.classKind == ClassKind.INTERFACE -> throw LayoutDeclarationException(
@@ -166,6 +155,46 @@ internal class ShapeBuilder(private val layouts: LayoutIndex, private val materi
         }.toList()
         return StaticTypeShape(serialName, TypeKind.ENUM, annotations = materializer.serialInfo(declaration.annotations), elementsProvider = lazyOf(entries))
     }
+
+    /** The shape of a hand-rolled sealed type, as kotlinx's sealed serializer describes it: its options and nothing else. */
+    private fun handRolledShape(sealed: HandRolledSealed): StaticTypeShape {
+        val declaration = sealed.declaration
+        return sealedShape(declaration.serialName(), declaration.simpleName.asString(), materializer.serialInfo(declaration.annotations)) {
+            sealed.options.map { option -> StaticTypeShape.Element(option.serialName, emptyList()) { optionShape(option) } }
+        }
+    }
+
+    /**
+     * The shape of a hand-written option, as kotlinx describes the option or its twin alike: an object a structure of no
+     * elements, the fallback one of its `@Discriminator` property.
+     */
+    private fun optionShape(option: HandWrittenOption): StaticTypeShape = StaticTypeShape(
+        option.serialName,
+        TypeKind.STRUCTURE,
+        annotations = materializer.serialInfo(option.declaration.annotations),
+        elementsProvider = lazy {
+            listOfNotNull(option.discriminator).map { property ->
+                StaticTypeShape.Element(property.serialName, materializer.serialInfo(property.annotations).distinct()) { typeShape(property.type, property.declaration) }
+            }
+        },
+    )
+
+    /**
+     * A sealed type as kotlinx's sealed serializer describes it: the `type` and `value` elements, the latter named after
+     * [simpleName] and listing the [subtypes].
+     */
+    private fun sealedShape(serialName: String, simpleName: String, annotations: List<Annotation>, subtypes: () -> List<StaticTypeShape.Element>) = StaticTypeShape(
+        serialName,
+        TypeKind.SEALED,
+        annotations = annotations,
+        elementsProvider = lazy {
+            val value = StaticTypeShape("kotlinx.serialization.Sealed<$simpleName>", TypeKind.CONTEXTUAL, elementsProvider = lazy(subtypes))
+            listOf(
+                StaticTypeShape.Element("type", emptyList()) { primitive("kotlin.String", TypeKind.STRING) },
+                StaticTypeShape.Element("value", emptyList()) { value },
+            )
+        },
+    )
 
     private fun valueClassShape(declaration: KSClassDeclaration, type: KSType, origin: KSNode): StaticTypeShape {
         val parameter = declaration.primaryConstructor?.parameters?.singleOrNull()

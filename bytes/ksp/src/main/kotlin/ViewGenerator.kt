@@ -1071,7 +1071,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             if (access is Access.Collection) {
                 walkCollection(walk, field, access, value)
             } else if (field.nullable) {
-                val hasBody = field.access !is Access.HeaderBit && field.access !is Access.PackedEnum && field.access !is Access.PackedNumber
+                val hasBody = field.access !is Access.HeaderBit && field.access !is Access.PackedEnum && field.access !is Access.PackedNumber && field.access !is Access.OtherFlags
                 if (hasBody || !walk.dry) {
                     if (hasBody) walk.goRuntime()
                     walk.begin("if (%L != null)", value)
@@ -1250,7 +1250,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         when (val access = field.access) {
             is Access.Collection -> error("Walked by walkCollection")
 
-            is Access.HeaderBit, is Access.PackedNumber, is Access.PackedEnum -> if (!walk.dry) {
+            is Access.HeaderBit, is Access.PackedNumber, is Access.PackedEnum, is Access.OtherFlags -> if (!walk.dry) {
                 write(field, access, Location(CodeBlock.of("s"), null), leaf).forEach { walk.code(it) }
             }
 
@@ -1300,6 +1300,12 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                 } else {
                     walk.advanceBytes(CodeBlock.of("%T.sizeOf(%L, %N)", VIEW_STRINGS, leaf, "${field.name}String"))
                 }
+            }
+
+            is Access.OpenEnum -> {
+                walk.align()
+                if (!walk.dry) write(field, access, walk.location, leaf).forEach { walk.code(it) }
+                walk.advance(fixedContentBytes(access) * Byte.SIZE_BITS)
             }
 
             is Access.EnumTable -> {
@@ -1554,11 +1560,30 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
                     is Access.Collection -> {
                         val delta = access.count as? Count.Delta
+                        val maxLength = access.maxLength
                         if (delta != null) {
                             addStatement("%T.end(pos, lim, %L, %L)", VIEW_DELTAS, length(delta.width), length(delta.step))
+                            if (maxLength != null) {
+                                addStatement(
+                                    "%T.checkMaxLength(%T.count(pos, lim, %L, %L), %L, %S)",
+                                    VIEW_COLLECTIONS,
+                                    VIEW_DELTAS,
+                                    length(delta.width),
+                                    length(delta.step),
+                                    maxLength,
+                                    field.name,
+                                )
+                            }
                         } else {
+                            // The items are counted as they come, as a terminated or unmarked collection has no count before them.
+                            if (maxLength != null) addStatement("var items = 0")
                             forEachItem(field, access, plan.mirrored) { item, bytes, limit ->
-                                CodeBlock.of("%T.validate($bytes, item, $limit, checkChecksum)", item.objectName)
+                                val validate = CodeBlock.of("%T.validate($bytes, item, $limit, checkChecksum)", item.objectName)
+                                if (maxLength == null) {
+                                    validate
+                                } else {
+                                    CodeBlock.of("if (frame == 0) %T.checkMaxLength(++items, %L, %S)\n%L", VIEW_COLLECTIONS, maxLength, field.name, validate)
+                                }
                             }
                         }
                     }
@@ -1596,7 +1621,16 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                     }
 
                     // Checked without decoding it into a String.
-                    is Access.Text -> if (plan.mirrored) addStatement("%L", get) else addStatement("%T.check(b, pos, lim, %N)", VIEW_STRINGS, "${field.name}String")
+                    is Access.Text -> {
+                        if (plan.mirrored) addStatement("%L", get) else addStatement("%T.check(b, pos, lim, %N)", VIEW_STRINGS, "${field.name}String")
+                        access.maxLength?.let { maxLength ->
+                            if (plan.mirrored) {
+                                addStatement("%T.checkMaxLength(%L, %T.%N, %L, %S)", VIEW_STRINGS, get, ENCODING, access.encoding.name, maxLength, field.name)
+                            } else {
+                                addStatement("%T.checkMaxLength(b, pos, lim, %N, %L, %S)", VIEW_STRINGS, "${field.name}String", maxLength, field.name)
+                            }
+                        }
+                    }
 
                     else -> addStatement("%L", get)
                 }
@@ -1719,7 +1753,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         }
         if (layout.isInternal) builder.addModifiers(KModifier.INTERNAL)
         if (Generate.DATA in layout.generate) {
-            builder.addFunction(FunSpec.builder("toData").returns(layout.dataClassName).addStatement("return %T.toData(value)", root.layoutName).build())
+            builder.addFunction(FunSpec.builder("toData").returns(sealedDataType(layout)).addStatement("return %T.toData(value)", root.layoutName).build())
         }
         builder.addFunction(
             FunSpec.builder("contentEquals").addParameter("other", frame).returns(BOOLEAN)
@@ -1916,9 +1950,16 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             .map { index -> NumericCodec.readNatural(plan.leaves[index].discriminator!!, 0, length, settings.signed, access.readOrder) to index }
             .distinctBy { it.first }
             .forEach { (number, index) ->
-                function.addStatement("%L -> %T(b, s, %L)", if (number == Long.MIN_VALUE) "Long.MIN_VALUE" else "${number}L", plan.leaves[index].context.sliceName, limit(index))
+                val subtype = plan.leaves[index].layout
+                val value = when {
+                    subtype.option != null -> CodeBlock.of("%T", subtype.interfaceClassName)
+                    else -> CodeBlock.of("%T(b, s, %L)", plan.leaves[index].context.sliceName, limit(index))
+                }
+                function.addStatement("%L -> %L", if (number == Long.MIN_VALUE) "Long.MIN_VALUE" else "${number}L", value)
             }
-        if (plan.fallback != null) {
+        if (plan.fallback != null && plan.leaves[plan.fallback].layout.option != null) {
+            function.addStatement("else -> %T($DISCRIMINATOR)", plan.leaves[plan.fallback].layout.interfaceClassName)
+        } else if (plan.fallback != null) {
             function.addStatement("else -> %T(b, s, %L, null, $DISCRIMINATOR)", plan.leaves[plan.fallback].context.sliceName, limit(plan.fallback))
         } else {
             function.addStatement("else -> throw %T(%P)", NO_SUCH_ELEMENT_EXCEPTION, CodeBlock.of("No subtype of ${plan.serialName} has the discriminator \$$DISCRIMINATOR"))
@@ -2065,20 +2106,32 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             bufferFunction("getValue").returns(layout.interfaceClassName)
                 .addParameter(ParameterSpec.builder(PARENT, VIEW_PARENT.copy(nullable = true)).defaultValue("null").build())
                 .dispatch { index ->
+                    val subtype = plan.leaves[index].layout
                     val leaf = CodeBlock.of("%T(b, %L, %L, $PARENT", plan.leaves[index].context.sliceName, leafStart(index), leafLimit(index, leafStart(index)))
-                    if (fallbackDiscriminator != null && index == plan.fallback) {
-                        CodeBlock.of("%L, %L)", leaf, read(fallbackDiscriminator, fallbackDiscriminator.access, Location(CodeBlock.of("pos"), null)))
-                    } else {
-                        CodeBlock.of("%L)", leaf)
+                    fun discriminator() = read(fallbackDiscriminator!!, fallbackDiscriminator.access, Location(CodeBlock.of("pos"), null))
+                    when {
+                        subtype.option?.isFallback == false -> CodeBlock.of("%T", subtype.interfaceClassName)
+
+                        subtype.option?.isFallback == true -> CodeBlock.of("%T(%L)", subtype.interfaceClassName, discriminator())
+
+                        // A subtype without properties has nothing to read or write in place, so its DATA object serves for every slice of it.
+                        subtype.properties.isEmpty() && Generate.DATA in subtype.generate -> CodeBlock.of("%T", subtype.dataClassName)
+
+                        fallbackDiscriminator != null && index == plan.fallback -> CodeBlock.of("%L, %L)", leaf, discriminator())
+
+                        else -> CodeBlock.of("%L)", leaf)
                     }
                 }
                 .build(),
         )
         // A record ends where its length says, whatever its leaf reads of it.
-        fun leafEnd(index: Int): CodeBlock = if (record != null) {
-            CodeBlock.of("end")
-        } else {
-            CodeBlock.of("%T.end(b, %L, %L)", plan.leaves[index].context.layoutName, leafStart(index), leafLimit(index, leafStart(index)))
+        fun leafEnd(index: Int): CodeBlock = when {
+            record != null -> CodeBlock.of("end")
+
+            // A hand-written option is the discriminator alone.
+            plan.leaves[index].layout.option != null -> leafStart(index)
+
+            else -> CodeBlock.of("%T.end(b, %L, %L)", plan.leaves[index].context.layoutName, leafStart(index), leafLimit(index, leafStart(index)))
         }
         builder.addFunction(
             bufferFunction("validate").addParameter("checkChecksum", BOOLEAN)
@@ -2097,6 +2150,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         builder.addFunction(
             bufferFunction("subtypeEnd").addModifiers(KModifier.PRIVATE).addParameter("checkChecksum", BOOLEAN).returns(INT)
                 .dispatch { index ->
+                    if (plan.leaves[index].layout.option != null) return@dispatch leafEnd(index)
                     CodeBlock.of(
                         "%T.validate(b, %L, %L, checkChecksum).let { %L }",
                         plan.leaves[index].context.layoutName,
@@ -2141,7 +2195,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                         addStatement(if (plan.footer == 0) "return recordEnd(b, %L, lim)" else "return recordEnd(b, %L, lim) + ${plan.footer}", start)
                     } else {
                         dispatch { index ->
-                            val leafEnd = CodeBlock.of("%T.end(b, %L, %L)", plan.leaves[index].context.layoutName, leafStart(index), leafLimit(index, leafStart(index)))
+                            val leafEnd = leafEnd(index)
                             if (plan.footer == 0) leafEnd else CodeBlock.of("%L + %L", leafEnd, plan.footer)
                         }
                     }
@@ -2155,7 +2209,11 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         sizeOf.beginControlFlow("return %L + when (value)", prefix + plan.footer)
         plan.leaves.forEach { leaf ->
             val discriminator = if (byDiscriminator) (leaf.discriminator?.size ?: plan.discriminatorBytes) + plan.lengthBytes else 0
-            sizeOf.addStatement("is %T -> %L + %T.sizeOf(value${contents(leaf)})", leaf.layout.interfaceClassName, discriminator, leaf.context.layoutName)
+            if (leaf.layout.option != null) {
+                sizeOf.addStatement("is %T -> %L", leaf.layout.interfaceClassName, discriminator)
+            } else {
+                sizeOf.addStatement("is %T -> %L + %T.sizeOf(value${contents(leaf)})", leaf.layout.interfaceClassName, discriminator, leaf.context.layoutName)
+            }
         }
         sizeOf.endControlFlow()
         builder.addFunction(sizeOf.build())
@@ -2174,8 +2232,13 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             val entry = discriminated.indexOf(index)
             if (entry >= 0) write.addStatement("%T.write(b, pos, discriminators[%L], lim)", VIEW_BYTES, entry)
             val fallback = byDiscriminator && index == plan.fallback
+            fun writeLeaf(): CodeBlock = if (leaf.layout.option != null) {
+                leafStart(index)
+            } else {
+                CodeBlock.of("%T.write(b, %L, lim, value${contents(leaf)})", leaf.context.layoutName, leafStart(index))
+            }
             if (record == null && !fallback) {
-                write.addStatement("%T.write(b, %L, lim, value${contents(leaf)})", leaf.context.layoutName, leafStart(index))
+                write.addStatement("%L", writeLeaf())
             } else {
                 if (fallback) {
                     val discriminator = fallbackDiscriminator!!
@@ -2187,7 +2250,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                         "@Fallback ${leaf.layout.qualifiedName} has the discriminator of another subtype, so it would decode as that",
                     )
                 }
-                write.addStatement("val end = %T.write(b, %L, lim, value${contents(leaf)})", leaf.context.layoutName, leafStart(index))
+                write.addStatement("val end = %L", writeLeaf())
                 if (record != null) {
                     write.addStatement(
                         "%T.writeLengthPrefix(b, pos + %L, lim, end - pos - %L, %L, %L)",
@@ -2217,10 +2280,22 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         }
 
         if (Generate.DATA in layout.generate) {
-            val toData = FunSpec.builder("toData").addParameter("value", layout.interfaceClassName).returns(layout.dataClassName)
+            val toData = FunSpec.builder("toData").addParameter("value", layout.interfaceClassName).returns(sealedDataType(layout))
             toData.beginControlFlow("return when (value)")
-            plan.leaves.forEach { leaf -> toData.addStatement("is %T -> value.toData()", leaf.context.sliceName) }
-            toData.addStatement("else -> %T.from(value)", layout.dataClassName)
+            if (layout.hasHandWrittenLeaves) {
+                // A hand-written option is DATA as it is, and is never handed out as its twin.
+                plan.leaves.forEach { leaf ->
+                    if (leaf.layout.option != null) {
+                        toData.addStatement("is %T -> value", leaf.layout.interfaceClassName)
+                    } else {
+                        toData.addStatement("is %T -> value.toData()", leaf.context.sliceName)
+                        toData.addStatement("is %T -> %T.from(value)", leaf.layout.interfaceClassName, leaf.layout.dataClassName)
+                    }
+                }
+            } else {
+                plan.leaves.forEach { leaf -> toData.addStatement("is %T -> value.toData()", leaf.context.sliceName) }
+                toData.addStatement("else -> %T.from(value)", layout.dataClassName)
+            }
             toData.endControlFlow()
             builder.addFunction(toData.build())
         }
@@ -2480,6 +2555,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         // Without @NullIfEmpty a present collection is marked present even when it is empty.
         if (access.emptyBit == null) (field.presence as? Presence.Owned)?.let { walk.statement("%T.setBit(b, s, %L, true, lim)", VIEW_BYTES, it.bitPos) }
         val size = CodeBlock.of("%L.size", value)
+        access.maxLength?.let { walk.code(CodeBlock.of("%T.checkMaxLength(%L, %L, %S)", VIEW_COLLECTIONS, size, it, field.name)) }
         when (val count = access.count) {
             is Count.Prefix -> {
                 walk.align()
@@ -2655,11 +2731,10 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         if (access.count is Count.Delta) return if (value.kind == ValueType.Collection.Kind.LIST) CodeBlock.of("%L.toList()", get) else get
         fun convert(frame: ItemFrame, item: String): CodeBlock {
             (frame.field.access as? Access.Sealed)?.let { sealed ->
-                val type = sealed.context.layout.interfaceClassName
                 return if (frame.field.nullable) {
-                    CodeBlock.of("$item?.let { %T.toData(it) as %T }", sealed.context.layoutName, type)
+                    CodeBlock.of("$item?.let { %L }", sealedToData(sealed, CodeBlock.of("it")))
                 } else {
-                    CodeBlock.of("%T.toData($item) as %T", sealed.context.layoutName, type)
+                    sealedToData(sealed, CodeBlock.of(item))
                 }
             }
             val nested = frame.field.access as? Access.Nested ?: return CodeBlock.of(item)
@@ -2740,16 +2815,31 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
     private fun byteArrayConstant(name: String, bytes: ByteArray) = PropertySpec.builder(name, BYTE_ARRAY, KModifier.PRIVATE).initializer("%L", bytes.literal()).build()
 
+    /**
+     * The DATA of a sealed [value] as the layout interface a DATA class holds. A sealed DATA interface does not extend
+     * it, though every one of its implementations does, but for the twins of hand-written options, which the sealed
+     * layout's `toData` never returns.
+     */
+    private fun sealedToData(sealed: Access.Sealed, value: CodeBlock): CodeBlock {
+        val layout = sealed.context.layout
+        return if (layout.hasHandWrittenLeaves) {
+            CodeBlock.of("%T.toData(%L)", sealed.context.layoutName, value)
+        } else {
+            CodeBlock.of("%T.toData(%L) as %T", sealed.context.layoutName, value, layout.interfaceClassName)
+        }
+    }
+
+    /** What the `toData` of a sealed layout returns: its DATA interface, or, with hand-written options, the layout itself. */
+    private fun sealedDataType(layout: Layout): ClassName = if (layout.hasHandWrittenLeaves) layout.interfaceClassName else layout.dataClassName
+
     private fun dataValue(field: FieldPlan): CodeBlock {
         val get = CodeBlock.of("get${field.name.capitalized()}(b, s, lim)")
         (field.access as? Access.Collection)?.let { return collectionData(field, it, get) }
         (field.access as? Access.Sealed)?.let { sealed ->
-            // A sealed DATA interface does not extend its layout interface; every one of its implementations does.
-            val type = sealed.context.layout.interfaceClassName
             return if (field.nullable) {
-                CodeBlock.of("%L?.let { %T.toData(it) as %T }", get, sealed.context.layoutName, type)
+                CodeBlock.of("%L?.let { %L }", get, sealedToData(sealed, CodeBlock.of("it")))
             } else {
-                CodeBlock.of("%T.toData(%L) as %T", sealed.context.layoutName, get, type)
+                sealedToData(sealed, get)
             }
         }
         val access = field.access as? Access.Nested ?: return get
@@ -2784,10 +2874,12 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
         is Access.EnumTable -> access.fixedBytes ?: error("$access has no fixed body size")
 
+        is Access.OpenEnum -> fixedContentBytes(access.number)
+
         is Access.BodyBit -> 1
 
         // Flag bits a value class wraps live in its parent's flag header, not inside its frame.
-        is Access.HeaderBit, is Access.PackedNumber, is Access.PackedEnum -> 0
+        is Access.HeaderBit, is Access.PackedNumber, is Access.PackedEnum, is Access.OtherFlags -> 0
 
         is Access.Framed -> (access.prefix?.size ?: 0) + fixedContentBytes(access.inner) + (access.checksum?.crc?.byteWidth ?: 0) + (access.postfix?.size ?: 0)
 
@@ -2861,6 +2953,8 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
             is Access.Text -> CodeBlock.of("%T.readDown(b, %L, lim, %N)", VIEW_STRINGS, location.pos, "${field.name}String")
 
+            is Access.OpenEnum -> readOpenEnum(field, access, location.start(fixedContentBytes(access)), "b.size")
+
             else -> error("$access is not planned in a mirrored frame")
         }
     }
@@ -2895,8 +2989,13 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             }
 
             is Access.Text -> listOfNotNull(
+                access.maxLength?.let { CodeBlock.of("%T.checkMaxLength(%L, %T.%N, %L, %S)", VIEW_STRINGS, value, ENCODING, access.encoding.name, it, name) },
                 access.fixedBytes?.let { CodeBlock.of("%T.clear(b, %L, %L)", VIEW_BYTES, location.start(it), location.pos) },
                 CodeBlock.of("%T.writeDown(b, %L, %L, %N, %L)", VIEW_STRINGS, location.pos, value, "${name}String", order(access.writeOrder)),
+            )
+
+            is Access.OpenEnum -> listOf(
+                writeNumber(field, access.number, TypeKind.LONG, location.start(fixedContentBytes(access)), openEnumNumber(field, access, value), "b.size"),
             )
 
             else -> error("$access is not planned in a mirrored frame")
@@ -2914,6 +3013,8 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             is Access.BodyBit -> CodeBlock.of("%T.bit(b, %L, %L, lim)", VIEW_BYTES, pos, location.bit!!)
 
             is Access.PackedNumber -> CodeBlock.of("%T.packedNatural(b, s, %L, %L, %L, lim)%L", VIEW_BYTES, access.bitPos, access.bits, access.signed, fromLong(kind))
+
+            is Access.OtherFlags -> CodeBlock.of("%T.otherBits(b, s, %L, %L, %L, lim)%L", VIEW_BYTES, access.bitPos, access.bits, longLiteral(access.claimed), fromLong(kind))
 
             is Access.PackedEnum -> CodeBlock.of(
                 "%T.entry(%T.entries, %T.bits(b, s, %L, %L, lim).toInt(), %S)",
@@ -2939,8 +3040,37 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
             is Access.Number -> readNumber(field, access, kind, pos)
 
+            is Access.OpenEnum -> readOpenEnum(field, access, pos)
+
             is Access.Nested, is Access.Framed, is Access.Collection, is Access.Sealed -> error("Read through read()")
         }
+    }
+
+    /** Reads an open enumeration: the option whose number its discriminator holds, or the fallback over that number. */
+    private fun readOpenEnum(field: FieldPlan, access: Access.OpenEnum, pos: CodeBlock, bound: String = "lim"): CodeBlock {
+        val enumeration = field.value.leaf() as ValueType.OpenEnum
+        val cases = enumeration.options.zip(access.values).map { (option, number) -> CodeBlock.of("%LL -> %T", number, option.name) }
+        val raw = wrap(enumeration.raw, CodeBlock.of("raw%L", fromLong(enumeration.raw.leafKind)))
+        return CodeBlock.of(
+            "%L.let { raw -> when (raw) { %L; else -> %T(%L) } }",
+            readNumber(field, access.number, TypeKind.LONG, pos, bound),
+            cases.joinToCode("; "),
+            enumeration.fallback,
+            raw,
+        )
+    }
+
+    /** The number an open enumeration [value] is written as: its option's, or the one the fallback holds. */
+    private fun openEnumNumber(field: FieldPlan, access: Access.OpenEnum, value: CodeBlock): CodeBlock {
+        val enumeration = field.value.leaf() as ValueType.OpenEnum
+        val cases = enumeration.options.zip(access.values).map { (option, number) -> CodeBlock.of("is %T -> %LL", option.type, number) }
+        val raw =
+            toLong(
+                enumeration.raw.leafKind,
+                unwrap(enumeration.raw, CodeBlock.of("option.%N", enumeration.fallbackProperty)),
+                !(access.number.settings as NumericSettings.Natural).signed,
+            )
+        return CodeBlock.of("%L.let { option -> when (option) { %L; is %T -> %L } }", value, cases.joinToCode("; "), enumeration.fallbackType, raw)
     }
 
     private fun readNumber(field: FieldPlan, access: Access.Number, kind: TypeKind, pos: CodeBlock, bound: String = "lim"): CodeBlock {
@@ -3030,6 +3160,18 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
             is Access.PackedEnum -> listOf(CodeBlock.of("%T.setBits(b, s, %L, %L, %L.ordinal.toLong(), lim)", VIEW_BYTES, access.bitPos, access.bits, value))
 
+            is Access.OtherFlags -> listOf(
+                CodeBlock.of(
+                    "%T.setOtherBits(b, s, %L, %L, %L, %L, %S, lim)",
+                    VIEW_BYTES,
+                    access.bitPos,
+                    access.bits,
+                    longLiteral(access.claimed),
+                    toLong(kind, value, true),
+                    name,
+                ),
+            )
+
             is Access.EnumTable -> listOfNotNull(
                 access.prefix?.let { CodeBlock.of("%T.write(b, %L, %N, lim)", VIEW_BYTES, pos, "${name}Prefix") },
                 CodeBlock.of("%T.write(b, %L, %N[%L.ordinal], lim)", VIEW_BYTES, location.plus(access.prefix?.size ?: 0).pos, "${name}Table", value),
@@ -3044,8 +3186,11 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
             is Access.Number -> listOf(writeNumber(field, access, kind, pos, value))
 
+            is Access.OpenEnum -> listOf(writeNumber(field, access.number, TypeKind.LONG, pos, openEnumNumber(field, access, value)))
+
             // A shorter fixed length string leaves the rest of its bytes as they were, so clear them first.
             is Access.Text -> listOfNotNull(
+                access.maxLength?.let { CodeBlock.of("%T.checkMaxLength(%L, %T.%N, %L, %S)", VIEW_STRINGS, value, ENCODING, access.encoding.name, it, name) },
                 access.fixedBytes?.let { CodeBlock.of("%T.clear(b, %L, %L + %L)", VIEW_BYTES, pos, pos, it) },
                 CodeBlock.of("%T.write(b, %L, lim, %L, %N, %L)", VIEW_STRINGS, pos, value, "${name}String", order(access.writeOrder)),
             )
@@ -3175,6 +3320,9 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         else -> CodeBlock.of("%L.toLong()", value)
     }
 
+    // A mask with its top bit set is no Long literal, so it is spelled as the unsigned number it is.
+    private fun longLiteral(bits: ULong): String = if (bits shr (ULong.SIZE_BITS - 1) == 0uL) "0x${bits.toString(16)}L" else "0x${bits.toString(16)}uL.toLong()"
+
     private fun fromLong(kind: TypeKind): String = when (kind) {
         TypeKind.BYTE -> ".toByte()"
         TypeKind.SHORT -> ".toShort()"
@@ -3203,12 +3351,6 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         is ValueType.Unsigned -> CodeBlock.of("%L.to%L()", expression, (value.signed.typeName as ClassName).simpleName)
         is ValueType.Wrapped -> unwrap(value.inner, CodeBlock.of("%L.%N", expression, value.propertyName))
         else -> expression
-    }
-
-    private fun ValueType.leaf(): ValueType = when (this) {
-        is ValueType.Unsigned -> signed
-        is ValueType.Wrapped -> inner.leaf()
-        else -> this
     }
 
     private fun Access.unframed(): Access = if (this is Access.Framed) inner.unframed() else this

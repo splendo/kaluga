@@ -94,6 +94,27 @@ annotation class Reserved(val before: Int = 0, val after: Int = 0)
 annotation class FlagIndex(val index: Int)
 
 /**
+ * Marks an unsigned integer property (a [UByte], [UShort], [UInt] or [ULong]) as the holder of every bit of its
+ * structure's flag header that no other property claims: no [FlagIndex], presence bit, size selector, packed value,
+ * count or [PresentWhenAllSet] index. Its type fixes the width of the header, so the header is as wide as the property
+ * however few bits the other properties claim, and it must be at least as wide as those bits.
+ *
+ * Decoding sets it to the header with the claimed bits cleared, and encoding sets the header bits it holds, so a bit a
+ * later version of the other side sets is kept and written back as it was read. Encoding a value with a claimed bit
+ * set throws [com.splendo.kaluga.bytes.layout.ClaimedFlagBitsSet]. It takes no bytes of the body.
+ *
+ * A structure with only [FlagIndex] Booleans and an [OtherFlags] property is a word of named bits: held by another
+ * structure, its bytes are its flag header alone.
+ *
+ * A structure has at most one, and it cannot be nullable, [Reserved] or [Trailing], nor carry [FlagIndex], [FlagWidth],
+ * [PresentWhenAllSet] or an annotation that changes how a number is written, such as [Size].
+ */
+@OptIn(ExperimentalSerializationApi::class)
+@SerialInfo
+@Target(AnnotationTarget.PROPERTY)
+annotation class OtherFlags
+
+/**
  * Marks a nullable property whose presence is *derived* from the flag bits at [indices] rather than from a dedicated
  * flag bit of its own: it is present on the wire exactly when all of those bits are set, and reserves no flag bit
  * itself. The listed bits are owned (and reserved) by the properties or flags they belong to. Use for a field gated by
@@ -315,6 +336,23 @@ annotation class NullIfEmpty
 @SerialInfo
 @Target(AnnotationTarget.PROPERTY)
 annotation class Count(val count: Int)
+
+/**
+ * Bounds a String or a Collection (a List, Set, Map, array or primitive array such as a [ByteArray]): a String holds at
+ * most [length] bytes of encoded characters, a Collection at most [length] items (entries for a Map). It changes nothing
+ * in how the value is written, so the bound is part of the layout wherever the layout is read, such as by a codec
+ * generated from it in another language, and it is checked on both sides: encoding a longer value throws
+ * [MaxLengthExceeded], and decoding one refuses it the same way.
+ *
+ * It cannot be combined with [Count], which already fixes the number of items, nor applies to a String of one [Size],
+ * whose length is fixed; [length] must not be negative.
+ *
+ * @property length the most bytes a String, or items a Collection, may hold.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+@SerialInfo
+@Target(AnnotationTarget.PROPERTY)
+annotation class MaxLength(val length: Int)
 
 /**
  * Encodes a List or primitive array of integers as its first item, then a signed step of [step] per further item: the

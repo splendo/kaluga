@@ -74,14 +74,16 @@ data class FieldLayout(
 ) {
 
     /**
-     * Number of bits in the flag header of this property's body: the highest bit any child owns or derives its presence from.
+     * Number of bits in the flag header of this property's body: the highest bit any child owns or derives its presence
+     * from, or the width of a [TypeLayout.OtherFlags] child, which holds the bits the others leave.
      */
-    val headerBits: Int get() = type.children.maxOfOrNull {
-        maxOf(
-            if (it.bitIndex >= 0) it.bitIndex + it.bitWidth else 0,
-            it.presenceFlagIndices.maxOrNull()?.plus(1) ?: 0,
-        )
-    } ?: 0
+    val headerBits: Int get() = type.children.maxOfOrNull { maxOf(it.claimedHeaderBits, (it.type as? TypeLayout.OtherFlags)?.bits ?: 0) } ?: 0
+
+    /** The flag header bits of its parent this property claims: those it owns and those its presence is derived from. */
+    internal val claimedHeaderBits: Int get() = maxOf(
+        if (bitIndex >= 0) bitIndex + bitWidth else 0,
+        presenceFlagIndices.maxOrNull()?.plus(1) ?: 0,
+    )
 
     /** Bytes written after the body: the checksum followed by the postfix. */
     val footerBytes: Int get() = (frame.checksum?.crc?.byteWidth ?: 0) + (frame.postfix?.array?.size ?: 0)
@@ -147,6 +149,17 @@ sealed interface TypeLayout {
         override val children: List<FieldLayout> get() = emptyList()
     }
 
+    /**
+     * An `@OtherFlags` property: the flag header of its structure as an integer of [length], with the bits other
+     * properties claim, set in [claimed], cleared. It takes no bytes of the body, and fixes the header at its width.
+     */
+    data class OtherFlags(val length: Length, val claimed: ULong) : TypeLayout {
+        override val children: List<FieldLayout> get() = emptyList()
+
+        /** The number of header bits it covers. */
+        val bits: Int get() = length.bytes * Byte.SIZE_BITS
+    }
+
     data class Text(val settings: StringSettings) : TypeLayout {
         override val children: List<FieldLayout> get() = emptyList()
     }
@@ -195,7 +208,40 @@ sealed interface TypeLayout {
         val fallback: String? = null,
     ) : TypeLayout {
         override val children: List<FieldLayout> get() = elements
+
+        /**
+         * This sealed type read as an open enumeration, when it is one: its subtypes are objects with a discriminator
+         * each, but for its fallback, which holds nothing but the discriminator it was read for. On the wire it is then
+         * the discriminator alone, a number that is one of the named values or any other, kept as it is; `null` for any
+         * other sealed type.
+         */
+        val asOpenEnumeration: OpenEnumeration? get() {
+            val fallbackName = fallback ?: return null
+            if (lengthPrefix != null || sizeDispatch.isNotEmpty() || sizeFallback != null) return null
+            val options = elements.getOrNull(1)?.type?.children ?: return null
+            var discriminator: FieldLayout? = null
+            options.forEach { option ->
+                val fields = (option.type as? TypeLayout.Structure)?.fields ?: return null
+                if (option.bitIndex >= 0 || option.frame.prefix != null || option.frame.postfix != null || option.frame.checksum != null) return null
+                if (option.name == fallbackName) {
+                    discriminator = fields.singleOrNull()?.takeIf { it.type is Discriminator } ?: return null
+                } else if (fields.isNotEmpty()) {
+                    return null
+                }
+            }
+            val field = discriminator ?: return null
+            return OpenEnumeration(discriminators, fallbackName, (field.type as Discriminator).settings, field.valueByteOrder)
+        }
     }
+
+    /**
+     * A [Sealed] type that is an open enumeration, see [Sealed.asOpenEnumeration].
+     * @property values the bytes of each named value, by the serial name of its object.
+     * @property fallback the serial name of the subtype holding any other value.
+     * @property discriminator the number the fallback's `@Discriminator` property reads the bytes as.
+     * @property byteOrder the byte order that property reads them in.
+     */
+    data class OpenEnumeration(val values: Map<String, ByteArrayHolder>, val fallback: String, val discriminator: NumericSettings.Natural, val byteOrder: ByteOrder)
 
     /**
      * An open polymorphic type.
@@ -293,8 +339,10 @@ sealed class NumericSettings {
  * The encoding settings to apply when encoding a String or Char
  * @property encoding the [Encoding] with which to encode each char
  * @property endMarking the [StringEncodingSettings.EndMarking] to use when encoding the string. Ignored when only encoding a [Char].
+ * @property maxLength when non-null, the most bytes of encoded characters the string may hold; a longer one is neither
+ * encoded nor decoded.
  */
-data class StringSettings(val encoding: Encoding, val endMarking: StringEncodingSettings.EndMarking)
+data class StringSettings(val encoding: Encoding, val endMarking: StringEncodingSettings.EndMarking, val maxLength: Int? = null)
 
 /**
  * The encoding settings to apply when encoding a Collection (List or Map)
@@ -302,8 +350,16 @@ data class StringSettings(val encoding: Encoding, val endMarking: StringEncoding
  * @property nullIfEmpty if the collection should be encoded as null if it is empty. When `true` an additional null flag will be added to the flags header.
  * @property byteStuffing when non-null (only with [TerminalMarked]), the collection body is byte-stuffed so its terminator stays unambiguous.
  * @property deltaCoding when non-null (only with [Unmarked]), the items are the first one, then the step to each next one.
+ * @property maxLength when non-null, the most items (entries for a map) the collection may hold; a longer one is
+ * neither encoded nor decoded.
  */
-data class CollectionSettings(val lengthMarking: LengthMarking, val nullIfEmpty: Boolean, val byteStuffing: ByteStuffingScheme? = null, val deltaCoding: DeltaCoding? = null) {
+data class CollectionSettings(
+    val lengthMarking: LengthMarking,
+    val nullIfEmpty: Boolean,
+    val byteStuffing: ByteStuffingScheme? = null,
+    val deltaCoding: DeltaCoding? = null,
+    val maxLength: Int? = null,
+) {
 
     /**
      * The list holds its first item, then the signed difference to every next item in [step], added modulo 2 to the

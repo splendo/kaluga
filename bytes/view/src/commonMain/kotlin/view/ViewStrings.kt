@@ -22,10 +22,12 @@ import com.splendo.kaluga.bytes.ByteOrder
 import com.splendo.kaluga.bytes.strings.Encoding
 import com.splendo.kaluga.bytes.strings.StringEncodingSettings
 import com.splendo.kaluga.bytes.strings.byteArraySize
+import com.splendo.kaluga.bytes.strings.byteSizeOf
 import com.splendo.kaluga.bytes.strings.copyIntoArray
 import com.splendo.kaluga.bytes.strings.decodeCharacters
 import com.splendo.kaluga.bytes.strings.decodeString
 import com.splendo.kaluga.bytes.layout.ByteArrayEndedBeforeSerializationCompleted
+import com.splendo.kaluga.bytes.layout.MaxLengthExceeded
 
 /**
  * The strings of generated views, encoded and decoded exactly as `BytesFormat` does.
@@ -92,6 +94,28 @@ object ViewStrings {
                 }
             }
         }
+    }
+
+    /**
+     * Throws [MaxLengthExceeded] as `BytesFormat` does when the string at [pos], named [name], holds more than
+     * [maxLength] bytes of characters: its bytes less its length prefix or terminator, or the unstuffed content of a
+     * byte-stuffed one.
+     */
+    fun checkMaxLength(b: ByteArray, pos: Int, lim: Int, settings: StringEncodingSettings, maxLength: Int, name: String) {
+        val endMarking = settings.endMarking
+        val content = when (endMarking) {
+            is StringEncodingSettings.ByteStuffed -> ViewStuffing.unstuff(b, pos, lim, endMarking.scheme, endMarking.terminator).size
+            is StringEncodingSettings.LengthPrefix -> size(b, pos, lim, settings) - lengthPrefixSize(b, pos, endMarking)
+            is StringEncodingSettings.WithTerminal -> size(b, pos, lim, settings) - 1
+            else -> size(b, pos, lim, settings)
+        }
+        if (content > maxLength) throw MaxLengthExceeded(name, maxLength, content)
+    }
+
+    /** Throws [MaxLengthExceeded] as `BytesFormat` does when [value], the string [name], encodes to more than [maxLength] bytes of characters. */
+    fun checkMaxLength(value: String, encoding: Encoding, maxLength: Int, name: String) {
+        val size = encoding.byteSizeOf(value)
+        if (size > maxLength) throw MaxLengthExceeded(name, maxLength, size)
     }
 
     // The bytes of a length prefix the decoder has read at [pos].

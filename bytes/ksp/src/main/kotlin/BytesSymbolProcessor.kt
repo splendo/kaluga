@@ -127,13 +127,13 @@ class BytesSymbolProcessor(private val environment: SymbolProcessorEnvironment) 
         val generator = DataGenerator(index)
         val generated = dataLayouts.filter { it.sealedParent == null }.mapNotNull { root ->
             val tree = generateSequence(listOf(root)) { level -> level.flatMap { it.sealedChildren }.takeIf { it.isNotEmpty() } }.flatten().toList()
-            if (!tree.all { it in dumps }) return@mapNotNull null
+            if (!tree.all { it in dumps || it.option != null }) return@mapNotNull null
             var written = false
             reportingErrors(root.declaration) {
                 generator.generate(root, dumps).writeTo(environment.codeGenerator, Dependencies(false, *tree.mapNotNull { it.declaration.containingFile }.toTypedArray()))
                 written = true
             }
-            tree.takeIf { written }
+            tree.filter { it.option == null }.takeIf { written }
         }.flatten()
 
         generated.groupBy { it.declaration.packageName.asString() }.forEach { (packageName, packageLayouts) ->
