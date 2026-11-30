@@ -200,9 +200,33 @@ sealed interface com.splendo.kaluga.bytes.layout/TypeLayout { // com.splendo.kal
         final fun toString(): kotlin/String // com.splendo.kaluga.bytes.layout/TypeLayout.Open.toString|toString(){}[0]
     }
 
+    final class OpenEnumeration { // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration|null[0]
+        constructor <init>(kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.layout/ByteArrayHolder>, kotlin/String, com.splendo.kaluga.bytes.layout/NumericSettings.Natural, com.splendo.kaluga.bytes/ByteOrder) // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.<init>|<init>(kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.layout.ByteArrayHolder>;kotlin.String;com.splendo.kaluga.bytes.layout.NumericSettings.Natural;com.splendo.kaluga.bytes.ByteOrder){}[0]
+
+        final val byteOrder // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.byteOrder|{}byteOrder[0]
+            final fun <get-byteOrder>(): com.splendo.kaluga.bytes/ByteOrder // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.byteOrder.<get-byteOrder>|<get-byteOrder>(){}[0]
+        final val discriminator // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.discriminator|{}discriminator[0]
+            final fun <get-discriminator>(): com.splendo.kaluga.bytes.layout/NumericSettings.Natural // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.discriminator.<get-discriminator>|<get-discriminator>(){}[0]
+        final val fallback // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.fallback|{}fallback[0]
+            final fun <get-fallback>(): kotlin/String // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.fallback.<get-fallback>|<get-fallback>(){}[0]
+        final val values // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.values|{}values[0]
+            final fun <get-values>(): kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.layout/ByteArrayHolder> // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.values.<get-values>|<get-values>(){}[0]
+
+        final fun component1(): kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.layout/ByteArrayHolder> // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.component1|component1(){}[0]
+        final fun component2(): kotlin/String // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.component2|component2(){}[0]
+        final fun component3(): com.splendo.kaluga.bytes.layout/NumericSettings.Natural // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.component3|component3(){}[0]
+        final fun component4(): com.splendo.kaluga.bytes/ByteOrder // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.component4|component4(){}[0]
+        final fun copy(kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.layout/ByteArrayHolder> = ..., kotlin/String = ..., com.splendo.kaluga.bytes.layout/NumericSettings.Natural = ..., com.splendo.kaluga.bytes/ByteOrder = ...): com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.copy|copy(kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.layout.ByteArrayHolder>;kotlin.String;com.splendo.kaluga.bytes.layout.NumericSettings.Natural;com.splendo.kaluga.bytes.ByteOrder){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration.toString|toString(){}[0]
+    }
+
     final class Sealed : com.splendo.kaluga.bytes.layout/TypeLayout { // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed|null[0]
         constructor <init>(kotlin.collections/Map<kotlin/String, com.splendo.kaluga.bytes.layout/ByteArrayHolder>, kotlin.collections/Map<kotlin/Int, kotlin/String>, kotlin/String?, kotlin.collections/List<com.splendo.kaluga.bytes.layout/FieldLayout>, com.splendo.kaluga.bytes.strings/StringEncodingSettings.LengthPrefix? = ..., kotlin/String? = ...) // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.<init>|<init>(kotlin.collections.Map<kotlin.String,com.splendo.kaluga.bytes.layout.ByteArrayHolder>;kotlin.collections.Map<kotlin.Int,kotlin.String>;kotlin.String?;kotlin.collections.List<com.splendo.kaluga.bytes.layout.FieldLayout>;com.splendo.kaluga.bytes.strings.StringEncodingSettings.LengthPrefix?;kotlin.String?){}[0]
 
+        final val asOpenEnumeration // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.asOpenEnumeration|{}asOpenEnumeration[0]
+            final fun <get-asOpenEnumeration>(): com.splendo.kaluga.bytes.layout/TypeLayout.OpenEnumeration? // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.asOpenEnumeration.<get-asOpenEnumeration>|<get-asOpenEnumeration>(){}[0]
         final val children // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.children|{}children[0]
             final fun <get-children>(): kotlin.collections/List<com.splendo.kaluga.bytes.layout/FieldLayout> // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.children.<get-children>|<get-children>(){}[0]
         final val discriminators // com.splendo.kaluga.bytes.layout/TypeLayout.Sealed.discriminators|{}discriminators[0]

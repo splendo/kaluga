@@ -563,6 +563,23 @@ public final class com/splendo/kaluga/bytes/layout/TypeLayout$Open : com/splendo
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/splendo/kaluga/bytes/layout/TypeLayout$OpenEnumeration {
+	public fun <init> (Ljava/util/Map;Ljava/lang/String;Lcom/splendo/kaluga/bytes/layout/NumericSettings$Natural;Lcom/splendo/kaluga/bytes/ByteOrder;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/splendo/kaluga/bytes/layout/NumericSettings$Natural;
+	public final fun component4 ()Lcom/splendo/kaluga/bytes/ByteOrder;
+	public final fun copy (Ljava/util/Map;Ljava/lang/String;Lcom/splendo/kaluga/bytes/layout/NumericSettings$Natural;Lcom/splendo/kaluga/bytes/ByteOrder;)Lcom/splendo/kaluga/bytes/layout/TypeLayout$OpenEnumeration;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/layout/TypeLayout$OpenEnumeration;Ljava/util/Map;Ljava/lang/String;Lcom/splendo/kaluga/bytes/layout/NumericSettings$Natural;Lcom/splendo/kaluga/bytes/ByteOrder;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/layout/TypeLayout$OpenEnumeration;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getByteOrder ()Lcom/splendo/kaluga/bytes/ByteOrder;
+	public final fun getDiscriminator ()Lcom/splendo/kaluga/bytes/layout/NumericSettings$Natural;
+	public final fun getFallback ()Ljava/lang/String;
+	public final fun getValues ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/splendo/kaluga/bytes/layout/TypeLayout$Sealed : com/splendo/kaluga/bytes/layout/TypeLayout {
 	public fun <init> (Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/util/List;Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;Ljava/lang/String;)V
 	public synthetic fun <init> (Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/util/List;Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -575,6 +592,7 @@ public final class com/splendo/kaluga/bytes/layout/TypeLayout$Sealed : com/splen
 	public final fun copy (Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/util/List;Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;Ljava/lang/String;)Lcom/splendo/kaluga/bytes/layout/TypeLayout$Sealed;
 	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/layout/TypeLayout$Sealed;Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/util/List;Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/layout/TypeLayout$Sealed;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAsOpenEnumeration ()Lcom/splendo/kaluga/bytes/layout/TypeLayout$OpenEnumeration;
 	public fun getChildren ()Ljava/util/List;
 	public final fun getDiscriminators ()Ljava/util/Map;
 	public final fun getElements ()Ljava/util/List;
