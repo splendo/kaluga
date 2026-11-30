@@ -729,6 +729,13 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
                 declaration.annotations.serialNameOverride() ?: qualifiedName,
             )
 
+            HandRolledSealed.isSealed(declaration) -> {
+                val members = HandRolledSealed.of(declaration, layouts.types, origin).options.map { option ->
+                    option.declaration.toClassName().let { OpenEnumMember(it, it, option.serialName, option.discriminator) }
+                }
+                openEnum(declaration.toClassName(), members, origin)
+            }
+
             Modifier.VALUE in declaration.modifiers || Modifier.INLINE in declaration.modifiers -> {
                 val parameter = declaration.primaryConstructor?.parameters?.singleOrNull()
                     ?: throw LayoutDeclarationException("Value class $qualifiedName must have a single constructor property", origin)

@@ -19,7 +19,9 @@ package com.splendo.kaluga.bytes.ksp
 
 import com.google.devtools.ksp.symbol.ClassKind
 import com.google.devtools.ksp.symbol.KSClassDeclaration
+import com.google.devtools.ksp.symbol.KSNode
 import com.google.devtools.ksp.symbol.KSPropertyDeclaration
+import com.google.devtools.ksp.symbol.Modifier
 import com.splendo.kaluga.bytes.ByteOrder
 import com.splendo.kaluga.bytes.annotations.Discriminator
 import com.splendo.kaluga.bytes.annotations.Fallback
@@ -28,7 +30,8 @@ import com.splendo.kaluga.bytes.annotations.SerializedByteValue
 /**
  * An option of a sealed type written by hand: an object written as its `@SerializedByteValue`, or the `@Fallback`
  * class holding nothing but the [discriminator] it was read for. A sealed `@BytesLayout` holds such options beside its
- * sub-layouts and serializes them through twins in its DATA.
+ * sub-layouts and serializes them through twins in its DATA; a [HandRolledSealed] type consists of them alone and is
+ * serialized by kotlinx as it is.
  * @property serialName the option's `@SerialName`, else its qualified name.
  */
 internal class HandWrittenOption private constructor(val declaration: KSClassDeclaration, val serialName: String, val discriminator: LayoutProperty?) {
@@ -65,6 +68,48 @@ internal class HandWrittenOption private constructor(val declaration: KSClassDec
                 else -> HandWrittenOption(declaration, serialName, null)
             }
         }
+    }
+}
+
+/**
+ * A hand-rolled sealed type a layout holds: `@Serializable` and no `@BytesLayout`, consisting of [HandWrittenOption]s
+ * alone, one of them the fallback. kotlinx serializes it as the type it is, so nothing is generated for it, and
+ * [com.splendo.kaluga.bytes.layout.TypeLayout.Sealed.asOpenEnumeration] recognizes its compiled form.
+ *
+ * The [options] are in the order kotlinx lists sealed subtypes, by their qualified name.
+ */
+internal class HandRolledSealed(val declaration: KSClassDeclaration, val options: List<HandWrittenOption>) {
+
+    companion object {
+
+        /**
+         * Reads [declaration], a sealed class or interface that is no layout, as a hand-rolled sealed type, or says on
+         * [origin] why it is none: a sealed type a layout holds is either a `@BytesLayout` or such a type.
+         */
+        fun of(declaration: KSClassDeclaration, types: TypeExpander, origin: KSNode): HandRolledSealed {
+            val name = declaration.qualifiedName?.asString()
+            fun refuse(reason: String): Nothing = throw LayoutDeclarationException(
+                "$name is sealed but not a @BytesLayout, nor an open enumeration: $reason. A layout holds a sealed type as a @BytesLayout, or as an open " +
+                    "enumeration of @Serializable objects with a @SerializedByteValue each and one @Fallback class holding nothing but its @Discriminator",
+                origin,
+            )
+            val options = declaration.getSealedSubclasses().sortedBy { it.qualifiedName!!.asString() }.toList().map { subtype ->
+                if (subtype.annotations.none { it.qualifiedName() == ShapeBuilder.SERIALIZABLE }) refuse("${subtype.qualifiedName?.asString()} is not @Serializable")
+                try {
+                    HandWrittenOption.read(subtype, types)
+                } catch (e: HandWrittenOption.Refused) {
+                    refuse(e.reason)
+                }
+            }
+            val fallbacks = options.count { it.isFallback }
+            if (fallbacks != 1) refuse(if (fallbacks == 0) "it has no @Fallback" else "it has more than one @Fallback")
+            if (options.none { !it.isFallback }) refuse("it has no objects")
+            return HandRolledSealed(declaration, options)
+        }
+
+        /** Whether [declaration] is a sealed class or interface. */
+        fun isSealed(declaration: KSClassDeclaration): Boolean = Modifier.SEALED in declaration.modifiers &&
+            (declaration.classKind == ClassKind.INTERFACE || declaration.classKind == ClassKind.CLASS)
     }
 }
 

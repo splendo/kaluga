@@ -131,6 +131,8 @@ internal class ShapeBuilder(private val layouts: LayoutIndex, private val materi
         return when {
             declaration.classKind == ClassKind.ENUM_CLASS -> enumShape(declaration.requireSerializable(origin))
 
+            HandRolledSealed.isSealed(declaration) -> handRolledShape(HandRolledSealed.of(declaration.requireSerializable(origin), layouts.types, origin))
+
             Modifier.VALUE in declaration.modifiers || Modifier.INLINE in declaration.modifiers -> valueClassShape(declaration.requireSerializable(origin), type, origin)
 
             declaration.classKind == ClassKind.INTERFACE -> throw LayoutDeclarationException(
@@ -152,6 +154,14 @@ internal class ShapeBuilder(private val layouts: LayoutIndex, private val materi
             StaticTypeShape.Element(entryName, materializer.serialInfo(entry.annotations)) { StaticTypeShape("$serialName.$entryName", TypeKind.STRUCTURE) }
         }.toList()
         return StaticTypeShape(serialName, TypeKind.ENUM, annotations = materializer.serialInfo(declaration.annotations), elementsProvider = lazyOf(entries))
+    }
+
+    /** The shape of a hand-rolled sealed type, as kotlinx's sealed serializer describes it: its options and nothing else. */
+    private fun handRolledShape(sealed: HandRolledSealed): StaticTypeShape {
+        val declaration = sealed.declaration
+        return sealedShape(declaration.serialName(), declaration.simpleName.asString(), materializer.serialInfo(declaration.annotations)) {
+            sealed.options.map { option -> StaticTypeShape.Element(option.serialName, emptyList()) { optionShape(option) } }
+        }
     }
 
     /**
