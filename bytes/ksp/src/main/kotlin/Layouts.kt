@@ -25,11 +25,13 @@ import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSNode
 import com.google.devtools.ksp.symbol.KSPropertyDeclaration
 import com.google.devtools.ksp.symbol.KSType
+import com.google.devtools.ksp.symbol.KSValueParameter
 import com.google.devtools.ksp.symbol.Modifier
 import com.google.devtools.ksp.symbol.Visibility
 import com.splendo.kaluga.bytes.annotations.BytesLayout
 import com.splendo.kaluga.bytes.annotations.Generate
 import com.splendo.kaluga.bytes.annotations.ReadOnlySetters
+import com.splendo.kaluga.bytes.annotations.SizePolymorphic
 import com.squareup.kotlinpoet.ClassName
 
 /** A declaration the processor cannot turn into a layout, reported as a KSP error on [node]. */
@@ -46,14 +48,28 @@ internal class LayoutDeclarationException(message: String, val node: KSNode?) : 
  * A foreign layout ([isForeign]) is compiled into another module: this one only reads it to lay out and view the
  * layouts that hold it, and [generate] says what that module generated for it.
  */
-internal class Layout(val declaration: KSClassDeclaration, val generate: Set<Generate>, private val types: TypeExpander, val isForeign: Boolean = false) {
+internal class Layout(
+    val declaration: KSClassDeclaration,
+    val generate: Set<Generate>,
+    private val types: TypeExpander,
+    val isForeign: Boolean = false,
+    val option: HandWrittenOption? = null,
+) {
 
     val qualifiedName: String = declaration.qualifiedName!!.asString()
 
+    /** The serial name DATA writes it under: a layout's qualified name, or a hand-written [option]'s own. */
+    val serialName: String get() = option?.serialName ?: qualifiedName
+
     val interfaceClassName: ClassName = ClassName(declaration.packageName.asString(), declaration.nestedSimpleNames())
 
-    /** Nested interfaces flatten into one top-level name, since generated declarations cannot be added to the user's scopes. */
-    val dataClassName: ClassName = ClassName(declaration.packageName.asString(), declaration.nestedSimpleNames().joinToString("") + "Data")
+    /**
+     * Nested interfaces flatten into one top-level name, since generated declarations cannot be added to the user's scopes.
+     * A hand-written [option] is serialized as its internal twin of that name, which implements only the sealed DATA
+     * interface, so DATA keeps one closed set of serializable classes.
+     */
+    val dataClassName: ClassName =
+        ClassName(declaration.packageName.asString(), declaration.nestedSimpleNames().joinToString("") + if (option == null) "Data" else "Twin")
 
     /** The zero-copy frame value class of a sealed layout, flattened like [dataClassName]. */
     val frameClassName: ClassName = ClassName(declaration.packageName.asString(), declaration.nestedSimpleNames().joinToString("") + "Frame")
@@ -77,6 +93,9 @@ internal class Layout(val declaration: KSClassDeclaration, val generate: Set<Gen
 
     val isInternal: Boolean get() = declaration.getVisibility() == Visibility.INTERNAL || declaration.parentDeclarations().any { it.getVisibility() == Visibility.INTERNAL }
 
+    /** Whether a hand-written [option] is among the [sealedLeaves], whose values DATA and the views map to and from its twin. */
+    val hasHandWrittenLeaves: Boolean get() = sealedLeaves.any { it.option != null }
+
     /** The sealed layout this layout is a direct subtype of, resolved by [LayoutIndex]. */
     var sealedParent: Layout? = null
         internal set
@@ -93,6 +112,7 @@ internal class Layout(val declaration: KSClassDeclaration, val generate: Set<Gen
     val properties: List<LayoutProperty> by lazy { collectProperties() }
 
     private fun collectProperties(): List<LayoutProperty> {
+        option?.let { return listOfNotNull(it.discriminator) }
         if (declaration.typeParameters.isNotEmpty()) {
             throw LayoutDeclarationException("@BytesLayout interface $qualifiedName cannot be generic; declare a concrete sub-interface instead", declaration)
         }
@@ -123,11 +143,14 @@ internal class Layout(val declaration: KSClassDeclaration, val generate: Set<Gen
     override fun toString(): String = qualifiedName
 }
 
-/** A property of a layout, with the type aliases in its [type] expanded. */
-internal class LayoutProperty(val declaration: KSPropertyDeclaration, val type: KSType) {
+/**
+ * A property of a layout, with the type aliases in its [type] expanded. Of a constructor property, the annotations
+ * KSP reports on its [parameter] count as its own.
+ */
+internal class LayoutProperty(val declaration: KSPropertyDeclaration, val type: KSType, private val parameter: KSValueParameter? = null) {
     val name: String = declaration.simpleName.asString()
     val isMutable: Boolean = declaration.isMutable
-    val annotations: Sequence<KSAnnotation> get() = declaration.annotations
+    val annotations: Sequence<KSAnnotation> get() = declaration.annotations + parameter?.annotations.orEmpty()
 
     /** The element name kotlinx uses: an explicit `@SerialName`, else the property name. */
     val serialName: String get() = declaration.annotations.serialNameOverride() ?: name
@@ -165,12 +188,30 @@ internal class LayoutIndex(layouts: List<Layout>, val types: TypeExpander) {
         }
         layouts.filter { it.isSealed }.forEach { layout ->
             layout.sealedChildren = layout.declaration.getSealedSubclasses().map { subclass ->
-                this[subclass]?.takeIf { subclass.classKind == ClassKind.INTERFACE } ?: throw LayoutDeclarationException(
-                    "${subclass.qualifiedName?.asString()} is a subtype of sealed @BytesLayout ${layout.qualifiedName}, so it must be a @BytesLayout interface",
-                    subclass,
-                )
+                this[subclass]?.takeIf { subclass.classKind == ClassKind.INTERFACE } ?: handWritten(layout, subclass)
             }.sortedBy { it.dataClassName.canonicalName }.toList()
         }
+    }
+
+    /** The hand-written option [subclass] of [parent], see [HandWrittenOption]. */
+    private fun handWritten(parent: Layout, subclass: KSClassDeclaration): Layout {
+        val name = subclass.qualifiedName?.asString()
+        val option = try {
+            HandWrittenOption.read(subclass, types)
+        } catch (e: HandWrittenOption.Refused) {
+            throw LayoutDeclarationException(
+                "$name is a subtype of sealed @BytesLayout ${parent.qualifiedName}, so it must be a @BytesLayout interface, an object with a " +
+                    "@SerializedByteValue, or a @Fallback class holding nothing but its @Discriminator: ${e.reason}",
+                subclass,
+            )
+        }
+        if (parent.declaration.annotations.any { it.qualifiedName() == SizePolymorphic::class.qualifiedName }) {
+            throw LayoutDeclarationException(
+                "@SizePolymorphic ${parent.qualifiedName} tells its subtypes apart by their size, so its subtype $name must be a @BytesLayout interface",
+                subclass,
+            )
+        }
+        return Layout(subclass, parent.generate, types, parent.isForeign, option).also { it.sealedParent = parent }
     }
 }
 
