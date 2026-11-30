@@ -1194,6 +1194,9 @@ internal fun FieldLayout.staticChildBodyBytes(): Int? {
             }
         }
 
+        // An open enumeration is its discriminator alone, whichever subtype it reads as.
+        type is TypeLayout.Sealed && type.asOpenEnumeration != null -> type.asOpenEnumeration!!.discriminator.supportedLengths.single().bytes
+
         // Nested polymorphic type — size depends on runtime value.
         type.discriminators.isNotEmpty() || (type is TypeLayout.Sealed && type.sizeDispatch.isNotEmpty()) -> null
 

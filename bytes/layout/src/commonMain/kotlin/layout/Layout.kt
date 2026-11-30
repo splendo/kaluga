@@ -195,7 +195,40 @@ sealed interface TypeLayout {
         val fallback: String? = null,
     ) : TypeLayout {
         override val children: List<FieldLayout> get() = elements
+
+        /**
+         * This sealed type read as an open enumeration, when it is one: its subtypes are objects with a discriminator
+         * each, but for its fallback, which holds nothing but the discriminator it was read for. On the wire it is then
+         * the discriminator alone, a number that is one of the named values or any other, kept as it is; `null` for any
+         * other sealed type.
+         */
+        val asOpenEnumeration: OpenEnumeration? get() {
+            val fallbackName = fallback ?: return null
+            if (lengthPrefix != null || sizeDispatch.isNotEmpty() || sizeFallback != null) return null
+            val options = elements.getOrNull(1)?.type?.children ?: return null
+            var discriminator: FieldLayout? = null
+            options.forEach { option ->
+                val fields = (option.type as? TypeLayout.Structure)?.fields ?: return null
+                if (option.bitIndex >= 0 || option.frame.prefix != null || option.frame.postfix != null || option.frame.checksum != null) return null
+                if (option.name == fallbackName) {
+                    discriminator = fields.singleOrNull()?.takeIf { it.type is Discriminator } ?: return null
+                } else if (fields.isNotEmpty()) {
+                    return null
+                }
+            }
+            val field = discriminator ?: return null
+            return OpenEnumeration(discriminators, fallbackName, (field.type as Discriminator).settings, field.valueByteOrder)
+        }
     }
+
+    /**
+     * A [Sealed] type that is an open enumeration, see [Sealed.asOpenEnumeration].
+     * @property values the bytes of each named value, by the serial name of its object.
+     * @property fallback the serial name of the subtype holding any other value.
+     * @property discriminator the number the fallback's `@Discriminator` property reads the bytes as.
+     * @property byteOrder the byte order that property reads them in.
+     */
+    data class OpenEnumeration(val values: Map<String, ByteArrayHolder>, val fallback: String, val discriminator: NumericSettings.Natural, val byteOrder: ByteOrder)
 
     /**
      * An open polymorphic type.
