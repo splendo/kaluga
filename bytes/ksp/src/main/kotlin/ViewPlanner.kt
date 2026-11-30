@@ -324,7 +324,11 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
      * position in one.
      */
     fun discriminatorField(name: String, node: KSNode, field: FieldLayout, value: ValueType, settings: NumericSettings.Natural, order: ByteOrder): FieldPlan =
-        FieldPlan(name, node, field, value, false, Access.Number(Width.Fixed(settings.supportedLengths.single()), settings, order, order), null, Cursor(null, 0), null, false)
+        FieldPlan(name, node, field, value, false, discriminatorNumber(settings, order), null, Cursor(null, 0), null, false)
+
+    /** A discriminator, of one size, read and written as a number in [order]. */
+    private fun discriminatorNumber(settings: NumericSettings.Natural, order: ByteOrder): Access.Number =
+        Access.Number(Width.Fixed(settings.supportedLengths.single()), settings, order, order)
 
     /**
      * A property declared `var` needs a setter on every view: one that writes in place on the writing view and the
@@ -356,6 +360,7 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
             is Access.Number -> access.width is Width.Fixed
             is Access.Character, is Access.Text -> true
             is Access.EnumTable -> access.fixedBytes != null
+            is Access.OpenEnum -> true
             is Access.Collection -> access.emptyBit == null && access.count !is Count.Flag && (access.count as? Count.Number)?.width !is Width.Selected
             else -> false
         }
@@ -370,13 +375,14 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
         name: String,
         node: KSNode,
         child: FieldLayout,
-        value: ValueType,
+        declared: ValueType,
         typeNullable: Boolean,
         headerStart: Int,
         gates: Set<Int>,
         from: Cursor,
         itemPrefix: ClassName,
     ): Pair<FieldPlan, Cursor> {
+        val value = layoutOpenEnum(declared, child, node) ?: declared
         var cursor = from
         val isCollection = value is ValueType.Collection
         // A @NullIfEmpty collection compiles as nullable whatever its type; its flag bit then only says whether it is empty.
@@ -428,6 +434,42 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
         val owned = if (child.bitIndex >= 0) (child.bitIndex until child.bitIndex + child.bitWidth).toSet() else emptySet()
         val settable = !nullable && end == null && owned.none { it in gates }
         return FieldPlan(name, node, child, value, nullable, access, presence, start, end, settable) to cursor
+    }
+
+    /**
+     * The open enumeration a sealed layout of [declared] type is, when [child] compiled to one: viewed like a hand-written
+     * one, reading a known value as its object, so it allocates nothing. That is the hand-written object, or the one DATA
+     * generates for a sub-layout without properties; without DATA there is no such object, and a sealed layout with one
+     * is viewed like any sealed layout.
+     */
+    private fun layoutOpenEnum(declared: ValueType, child: FieldLayout, node: KSNode): ValueType.OpenEnum? {
+        val layout = (declared as? ValueType.Nested)?.layout?.takeIf { it.isSealed } ?: return null
+        val enumeration = (child.type as? TypeLayout.Sealed)?.asOpenEnumeration ?: return null
+        if (Generate.DATA !in layout.generate && layout.sealedLeaves.any { it.option == null }) return null
+        val members = layout.sealedLeaves.map { leaf ->
+            // A hand-written option is its own value; a sub-layout's is its DATA class.
+            val value = if (leaf.option != null) leaf.interfaceClassName else leaf.dataClassName
+            OpenEnumMember(value, leaf.interfaceClassName, leaf.serialName, leaf.properties.singleOrNull()?.takeIf { leaf.serialName == enumeration.fallback })
+        }
+        return openEnum(layout.interfaceClassName, members, node)
+    }
+
+    /** A value of an open enumeration: the class of [value], matched as a [type], and for the fallback its [discriminator]. */
+    private class OpenEnumMember(val value: ClassName, val type: ClassName, val serialName: String, val discriminator: LayoutProperty?)
+
+    /** The open enumeration of [members]: one of them, or the one with a discriminator constructed over any other number. */
+    private fun openEnum(typeName: ClassName, members: List<OpenEnumMember>, node: KSNode): ValueType.OpenEnum {
+        val (fallbacks, options) = members.partition { it.discriminator != null }
+        val fallback = fallbacks.single()
+        val raw = fallback.discriminator!!
+        return ValueType.OpenEnum(
+            typeName,
+            options.map { ValueType.OpenEnum.Option(it.value, it.type, it.serialName) },
+            fallback.value,
+            fallback.type,
+            raw.name,
+            valueType(raw.type, node),
+        )
     }
 
     private fun collectionAccess(
@@ -538,6 +580,8 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
 
         is Access.EnumTable -> access.fixedBytes?.times(Byte.SIZE_BITS)
 
+        is Access.OpenEnum -> contentBits(access.number)
+
         is Access.Nested -> access.context.plan!!.getOrThrow().staticSize?.times(Byte.SIZE_BITS)
 
         is Access.Collection -> fixedCountBits(access)
@@ -582,21 +626,7 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
         return when (val type = child.type) {
             is TypeLayout.Bool -> if (ownsBits) Access.HeaderBit(bitPos) else Access.BodyBit
 
-            is TypeLayout.Numeric -> {
-                val settings = type.settings
-                val packedBits = (settings as? NumericSettings.Natural)?.inFlagsBits
-                if (packedBits != null) {
-                    Access.PackedNumber(headerStart + child.bitIndex, packedBits, settings.signed)
-                } else {
-                    val lengths = settings.supportedLengths.toList()
-                    val width = when {
-                        lengths.size == 1 -> Width.Fixed(lengths.single())
-                        settings is NumericSettings.Decimal || settings is NumericSettings.MedFloat -> Width.Selected(bitPos, 1, lengths, Width.Selected.Kind.LARGER)
-                        else -> Width.Selected(bitPos, child.bitWidth - offset, lengths, Width.Selected.Kind.INDEX)
-                    }
-                    Access.Number(width, settings, child.valueByteOrder, child.valueByteOrder)
-                }
-            }
+            is TypeLayout.Numeric -> numberAccess(child, type.settings, bitPos, offset, headerStart)
 
             is TypeLayout.Character -> Access.Character(type.encoding, child.byteOrder, child.valueByteOrder)
 
@@ -619,7 +649,19 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
 
             is TypeLayout.ListLayout, is TypeLayout.MapLayout -> unsupported("collections", node)
 
-            is TypeLayout.Sealed, is TypeLayout.Open -> unsupported("polymorphic properties", node)
+            is TypeLayout.Sealed -> {
+                val enumeration = type.asOpenEnumeration
+                val options = (value.leaf() as? ValueType.OpenEnum)?.options
+                if (enumeration == null || options == null) unsupported("polymorphic properties", node)
+                Access.OpenEnum(
+                    discriminatorNumber(enumeration.discriminator, enumeration.byteOrder),
+                    options.map { option ->
+                        enumeration.values.getValue(option.serialName).array.discriminatorValue(enumeration.byteOrder, enumeration.discriminator.signed)
+                    },
+                )
+            }
+
+            is TypeLayout.Open -> unsupported("polymorphic properties", node)
 
             is TypeLayout.Structure, is TypeLayout.Contextual -> unsupported("value classes wrapping a layout", node)
         }.also { access ->
@@ -635,6 +677,18 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
                 unsupported("a ${value.typeName} property encoded as a number", node)
             }
         }
+    }
+
+    private fun numberAccess(child: FieldLayout, settings: NumericSettings, bitPos: Int, offset: Int, headerStart: Int): Access {
+        val packedBits = (settings as? NumericSettings.Natural)?.inFlagsBits
+        if (packedBits != null) return Access.PackedNumber(headerStart + child.bitIndex, packedBits, settings.signed)
+        val lengths = settings.supportedLengths.toList()
+        val width = when {
+            lengths.size == 1 -> Width.Fixed(lengths.single())
+            settings is NumericSettings.Decimal || settings is NumericSettings.MedFloat -> Width.Selected(bitPos, 1, lengths, Width.Selected.Kind.LARGER)
+            else -> Width.Selected(bitPos, child.bitWidth - offset, lengths, Width.Selected.Kind.INDEX)
+        }
+        return Access.Number(width, settings, child.valueByteOrder, child.valueByteOrder)
     }
 
     /** The [ValueType] of a property of [type], resolved like [ShapeBuilder] shapes it. */

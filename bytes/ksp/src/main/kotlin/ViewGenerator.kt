@@ -1302,6 +1302,12 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                 }
             }
 
+            is Access.OpenEnum -> {
+                walk.align()
+                if (!walk.dry) write(field, access, walk.location, leaf).forEach { walk.code(it) }
+                walk.advance(fixedContentBytes(access) * Byte.SIZE_BITS)
+            }
+
             is Access.EnumTable -> {
                 walk.align()
                 if (!walk.dry) write(field, access, walk.location, leaf).forEach { walk.code(it) }
@@ -2105,8 +2111,14 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                     fun discriminator() = read(fallbackDiscriminator!!, fallbackDiscriminator.access, Location(CodeBlock.of("pos"), null))
                     when {
                         subtype.option?.isFallback == false -> CodeBlock.of("%T", subtype.interfaceClassName)
+
                         subtype.option?.isFallback == true -> CodeBlock.of("%T(%L)", subtype.interfaceClassName, discriminator())
+
+                        // A subtype without properties has nothing to read or write in place, so its DATA object serves for every slice of it.
+                        subtype.properties.isEmpty() && Generate.DATA in subtype.generate -> CodeBlock.of("%T", subtype.dataClassName)
+
                         fallbackDiscriminator != null && index == plan.fallback -> CodeBlock.of("%L, %L)", leaf, discriminator())
+
                         else -> CodeBlock.of("%L)", leaf)
                     }
                 }
@@ -2862,6 +2874,8 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
         is Access.EnumTable -> access.fixedBytes ?: error("$access has no fixed body size")
 
+        is Access.OpenEnum -> fixedContentBytes(access.number)
+
         is Access.BodyBit -> 1
 
         // Flag bits a value class wraps live in its parent's flag header, not inside its frame.
@@ -2939,6 +2953,8 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
             is Access.Text -> CodeBlock.of("%T.readDown(b, %L, lim, %N)", VIEW_STRINGS, location.pos, "${field.name}String")
 
+            is Access.OpenEnum -> readOpenEnum(field, access, location.start(fixedContentBytes(access)), "b.size")
+
             else -> error("$access is not planned in a mirrored frame")
         }
     }
@@ -2976,6 +2992,10 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                 access.maxLength?.let { CodeBlock.of("%T.checkMaxLength(%L, %T.%N, %L, %S)", VIEW_STRINGS, value, ENCODING, access.encoding.name, it, name) },
                 access.fixedBytes?.let { CodeBlock.of("%T.clear(b, %L, %L)", VIEW_BYTES, location.start(it), location.pos) },
                 CodeBlock.of("%T.writeDown(b, %L, %L, %N, %L)", VIEW_STRINGS, location.pos, value, "${name}String", order(access.writeOrder)),
+            )
+
+            is Access.OpenEnum -> listOf(
+                writeNumber(field, access.number, TypeKind.LONG, location.start(fixedContentBytes(access)), openEnumNumber(field, access, value), "b.size"),
             )
 
             else -> error("$access is not planned in a mirrored frame")
@@ -3018,8 +3038,37 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
             is Access.Number -> readNumber(field, access, kind, pos)
 
+            is Access.OpenEnum -> readOpenEnum(field, access, pos)
+
             is Access.Nested, is Access.Framed, is Access.Collection, is Access.Sealed -> error("Read through read()")
         }
+    }
+
+    /** Reads an open enumeration: the option whose number its discriminator holds, or the fallback over that number. */
+    private fun readOpenEnum(field: FieldPlan, access: Access.OpenEnum, pos: CodeBlock, bound: String = "lim"): CodeBlock {
+        val enumeration = field.value.leaf() as ValueType.OpenEnum
+        val cases = enumeration.options.zip(access.values).map { (option, number) -> CodeBlock.of("%LL -> %T", number, option.name) }
+        val raw = wrap(enumeration.raw, CodeBlock.of("raw%L", fromLong(enumeration.raw.leafKind)))
+        return CodeBlock.of(
+            "%L.let { raw -> when (raw) { %L; else -> %T(%L) } }",
+            readNumber(field, access.number, TypeKind.LONG, pos, bound),
+            cases.joinToCode("; "),
+            enumeration.fallback,
+            raw,
+        )
+    }
+
+    /** The number an open enumeration [value] is written as: its option's, or the one the fallback holds. */
+    private fun openEnumNumber(field: FieldPlan, access: Access.OpenEnum, value: CodeBlock): CodeBlock {
+        val enumeration = field.value.leaf() as ValueType.OpenEnum
+        val cases = enumeration.options.zip(access.values).map { (option, number) -> CodeBlock.of("is %T -> %LL", option.type, number) }
+        val raw =
+            toLong(
+                enumeration.raw.leafKind,
+                unwrap(enumeration.raw, CodeBlock.of("option.%N", enumeration.fallbackProperty)),
+                !(access.number.settings as NumericSettings.Natural).signed,
+            )
+        return CodeBlock.of("%L.let { option -> when (option) { %L; is %T -> %L } }", value, cases.joinToCode("; "), enumeration.fallbackType, raw)
     }
 
     private fun readNumber(field: FieldPlan, access: Access.Number, kind: TypeKind, pos: CodeBlock, bound: String = "lim"): CodeBlock {
@@ -3122,6 +3171,8 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             )
 
             is Access.Number -> listOf(writeNumber(field, access, kind, pos, value))
+
+            is Access.OpenEnum -> listOf(writeNumber(field, access.number, TypeKind.LONG, pos, openEnumNumber(field, access, value)))
 
             // A shorter fixed length string leaves the rest of its bytes as they were, so clear them first.
             is Access.Text -> listOfNotNull(
@@ -3283,12 +3334,6 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         is ValueType.Unsigned -> CodeBlock.of("%L.to%L()", expression, (value.signed.typeName as ClassName).simpleName)
         is ValueType.Wrapped -> unwrap(value.inner, CodeBlock.of("%L.%N", expression, value.propertyName))
         else -> expression
-    }
-
-    private fun ValueType.leaf(): ValueType = when (this) {
-        is ValueType.Unsigned -> signed
-        is ValueType.Wrapped -> inner.leaf()
-        else -> this
     }
 
     private fun Access.unframed(): Access = if (this is Access.Framed) inner.unframed() else this

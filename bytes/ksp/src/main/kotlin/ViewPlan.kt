@@ -86,6 +86,27 @@ internal sealed class ValueType {
         override val isInline: Boolean get() = false
     }
 
+    /**
+     * A sealed type read as an open enumeration, see [com.splendo.kaluga.bytes.layout.TypeLayout.Sealed.asOpenEnumeration]:
+     * one of the [options], objects, or [fallback] constructed over the number no option has, which it holds in
+     * [fallbackProperty] as a [raw]. A value is matched by the [fallbackType] and the [Option.type] it implements, the
+     * sub-interface for a sealed layout, whose objects and fallback are its DATA classes.
+     */
+    data class OpenEnum(
+        override val typeName: ClassName,
+        val options: List<Option>,
+        val fallback: ClassName,
+        val fallbackType: ClassName,
+        val fallbackProperty: String,
+        val raw: ValueType,
+    ) : ValueType() {
+        /** The object [name] of an option, a [type] whose `@SerializedByteValue` is that of [serialName] in the layout. */
+        data class Option(val name: ClassName, val type: ClassName, val serialName: String)
+
+        override val leafKind: TypeKind get() = raw.leafKind
+        override val isInline: Boolean get() = false
+    }
+
     data class Nested(override val typeName: ClassName, val layout: Layout) : ValueType() {
         override val leafKind: TypeKind get() = TypeKind.STRUCTURE
         override val isInline: Boolean get() = false
@@ -108,6 +129,13 @@ internal sealed class ValueType {
         override val leafKind: TypeKind get() = if (kind == Kind.MAP) TypeKind.MAP else TypeKind.LIST
         override val isInline: Boolean get() = false
     }
+}
+
+/** The value an inline class holds in the end, the type the wire encodes it as. */
+internal fun ValueType.leaf(): ValueType = when (this) {
+    is ValueType.Unsigned -> signed
+    is ValueType.Wrapped -> inner.leaf()
+    else -> this
 }
 
 /**
@@ -206,6 +234,12 @@ internal sealed class Access {
         /** The bytes it takes when every entry has the same size. */
         val fixedBytes: Int? get() = table.map { it.size }.distinct().singleOrNull()?.let { (prefix?.size ?: 0) + it + (postfix?.size ?: 0) }
     }
+
+    /**
+     * An open enumeration: the [number] its discriminator is read as, which is one of [values], the number of each
+     * option of the [ValueType.OpenEnum] in its order, or any other.
+     */
+    data class OpenEnum(val number: Access.Number, val values: List<Long>) : Access()
 
     data class Nested(val context: ViewContext) : Access()
 

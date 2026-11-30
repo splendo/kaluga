@@ -20,6 +20,7 @@ package com.splendo.kaluga.bytes.ksp
 import com.google.devtools.ksp.symbol.ClassKind
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSPropertyDeclaration
+import com.splendo.kaluga.bytes.ByteOrder
 import com.splendo.kaluga.bytes.annotations.Discriminator
 import com.splendo.kaluga.bytes.annotations.Fallback
 import com.splendo.kaluga.bytes.annotations.SerializedByteValue
@@ -65,4 +66,13 @@ internal class HandWrittenOption private constructor(val declaration: KSClassDec
             }
         }
     }
+}
+
+/** The integer [this] discriminator spells read in [order], sign-extended when [signed]. */
+internal fun ByteArray.discriminatorValue(order: ByteOrder, signed: Boolean): Long {
+    val bytes = if (order == ByteOrder.LEAST_SIGNIFICANT_FIRST) reversedArray() else this
+    val value = bytes.fold(0L) { acc, byte -> (acc shl 8) or (byte.toLong() and 0xFF) }
+    if (!signed || size >= Long.SIZE_BYTES) return value
+    val shift = Long.SIZE_BITS - size * Byte.SIZE_BITS
+    return (value shl shift) shr shift
 }

@@ -73,6 +73,77 @@ class HandWrittenOptionTest {
     )
 
     @Test
+    fun `reads and writes what BytesFormat does with the hand-written values`() {
+        val check = SourceFile.kotlin(
+            "Check.kt",
+            """
+            package test
+
+            import com.splendo.kaluga.bytes.serialization.BytesFormat
+
+            fun describe(mode: Gear): String = when (mode) {
+                Gear.Idle -> "idle"
+                Gear.Running -> "running"
+                is Gear.Level -> "level " + mode.value
+                is Gear.Unknown -> "unknown " + mode.raw
+            }
+
+            fun check(): List<String> = buildList {
+                fun compare(name: String, value: RigData, expected: ByteArray) {
+                    val format = BytesFormat.encodeToByteArray(RigData.serializer(), value)
+                    if (!format.contentEquals(expected)) add("format " + name + ": " + format.toList())
+                    val decoded = BytesFormat.decodeFromByteArray(RigData.serializer(), expected)
+                    if (decoded != value) add("format decode " + name + ": " + decoded)
+                    val encoded = RigView.encode(value).bytes
+                    if (!encoded.contentEquals(expected)) add("encode " + name + ": " + encoded.toList())
+                    val data = RigView.wrap(expected).toData()
+                    if (data != value) add("view data " + name + ": " + data)
+                }
+                compare(
+                    "objects",
+                    RigData(Gear.Idle, Gear.Running, Tier.Native, listOf(Signal.Ping, SignalLevelData(5))),
+                    byteArrayOf(1, 1, 2, 2, 1, 0, 2, 2, 5, 0),
+                )
+                compare(
+                    "fallbacks",
+                    RigData(Gear.Unknown(0x7Fu), null, Tier.Unknown(9u), emptyList()),
+                    byteArrayOf(0, 0x7F, 9),
+                )
+                val other = RigView.wrap(byteArrayOf(0, 0x7F, 9, 0x30, 1, 7)).toData().packets.single()
+                if (other !is Signal.Other || other.type.toInt() != 0x30 || !other.rest.contentEquals(byteArrayOf(7))) add("layout fallback " + other)
+                compare("level", RigData(GearLevelData(0x0102), null, Tier.Legacy, emptyList()), byteArrayOf(0, 3, 2, 1, 1))
+
+                val decoded = BytesFormat.decodeFromByteArray(RigData.serializer(), byteArrayOf(1, 1, 2, 2, 1, 0))
+                if (decoded.mode !== Gear.Idle || decoded.next !== Gear.Running || decoded.packets.single() !== Signal.Ping) add("format identity " + decoded)
+                val view = RigView.wrap(byteArrayOf(1, 1, 2, 2, 1, 0))
+                if (view.mode !== Gear.Idle || view.next !== Gear.Running || view.profile !== Tier.Native || view.packets.single() !== Signal.Ping) {
+                    add("view identity " + view)
+                }
+                if (describe(RigView.wrap(byteArrayOf(0, 0x55, 1)).mode) != "unknown 85") add("view fallback")
+                val mutable = MutableRigView(Gear.Idle, null, Tier.Legacy, emptyList())
+                mutable.profile = Tier.Unknown(3u)
+                if (mutable.profile != Tier.Unknown(3u) || !mutable.bytes.contentEquals(byteArrayOf(0, 1, 3))) add("profile setter " + mutable.bytes.toList())
+
+                val root = BytesFormat.encodeToByteArray(GearData.InterfaceSerializer, Gear.Running)
+                if (!root.contentEquals(byteArrayOf(2))) add("root " + root.toList())
+                if (BytesFormat.decodeFromByteArray(GearData.InterfaceSerializer, byteArrayOf(2)) !== Gear.Running) add("root decode")
+                if (BytesFormat.decodeFromByteArray(GearData.InterfaceSerializer, byteArrayOf(9)) != Gear.Unknown(9u)) add("root fallback")
+                if (GearFrame.wrap(byteArrayOf(1)).value !== Gear.Idle) add("frame")
+                if (GearFrame.wrap(byteArrayOf(1)).toData() !== Gear.Idle) add("frame data")
+                if (!GearFrame.encode(Gear.Unknown(4u)).bytes.contentEquals(byteArrayOf(4))) add("frame encode")
+                if (SignalFrame.wrapValue(1u, byteArrayOf()) !== Signal.Ping) add("wrap value")
+            }
+            """.trimIndent(),
+        )
+        val compilation = BytesCompilation(layouts, check, generate = "DATA,VIEW")
+
+        assertEquals(KotlinCompilation.ExitCode.OK, compilation.result.exitCode, compilation.result.messages)
+        assertEquals(emptyList(), compilation.generatedWarnings)
+        val problems = compilation.result.classLoader.loadClass("test.CheckKt").getMethod("check").invoke(null) as List<*>
+        assertEquals(emptyList<Any?>(), problems)
+    }
+
+    @Test
     fun `compiles to the layout BytesFormat compiles`() {
         val parity = SourceFile.kotlin(
             "Parity.kt",
@@ -150,6 +221,42 @@ class HandWrittenOptionTest {
 
         assertEquals(KotlinCompilation.ExitCode.OK, compilation.result.exitCode, compilation.result.messages)
         assertEquals(emptyList(), compilation.generatedWarnings)
+        val problems = compilation.result.classLoader.loadClass("test.CheckKt").getMethod("check").invoke(null) as List<*>
+        assertEquals(emptyList<Any?>(), problems)
+    }
+
+    @Test
+    fun `reads an enumeration of hand-written options without DATA`() {
+        val compilation = BytesCompilation(
+            layoutSource(
+                """
+                @BytesLayout(generate = [Generate.VIEW])
+                sealed interface Profile {
+                    @SerializedByteValue(0x01) data object Legacy : Profile
+                    @Fallback data class Unknown(@Discriminator val raw: UByte) : Profile
+                }
+
+                @BytesLayout(generate = [Generate.VIEW])
+                interface Holder {
+                    val profile: Profile
+                }
+                """,
+            ),
+            SourceFile.kotlin(
+                "Check.kt",
+                """
+                package test
+
+                fun check(): List<String> = buildList {
+                    if (HolderView.wrap(byteArrayOf(1)).profile !== Profile.Legacy) add("legacy")
+                    if (HolderView.wrap(byteArrayOf(2)).profile != Profile.Unknown(2u)) add("unknown")
+                }
+                """.trimIndent(),
+            ),
+            generate = "DATA,VIEW",
+        )
+
+        assertEquals(KotlinCompilation.ExitCode.OK, compilation.result.exitCode, compilation.result.messages)
         val problems = compilation.result.classLoader.loadClass("test.CheckKt").getMethod("check").invoke(null) as List<*>
         assertEquals(emptyList<Any?>(), problems)
     }
