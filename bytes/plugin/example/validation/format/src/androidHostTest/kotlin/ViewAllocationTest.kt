@@ -120,6 +120,19 @@ class ViewAllocationTest {
         val reading = MutableEncodeEnumInFlagsFixturesReadingView(SensorContact.Detected, 5)
         assertNone("flag enum") { any = reading.contact }
         assertNone("flag enum setter") { reading.contact = SensorContact.NotDetected }
+        val connection = MutableOpenEnumFixturesConnectionView(OpenEnumFixtures.Profile.Native, OpenEnumFixtures.Command.Start, 1u, null)
+        assertNone("open enum") { any = connection.profile }
+        assertNone("open enum setter") { connection.profile = OpenEnumFixtures.Profile.Legacy }
+        assertNone("open enum of two bytes") { any = connection.command }
+        val handWritten = MutableHandWrittenOptionFixturesConnectionView(HandWrittenOptionFixtures.Profile.Native, HandWrittenOptionFixtures.Command.Start, 1u, null)
+        assertNone("hand-written option") { any = handWritten.profile }
+        assertNone("hand-written option setter") { handWritten.profile = HandWrittenOptionFixtures.Profile.Legacy }
+        val machine = HandWrittenOptionFixturesMachineView.wrap(byteArrayOf(0x01, 0x01, 0x02, 0x01, 0x00))
+        assertNone("hand-written option of a sealed layout with fields") { any = machine.mode }
+        assertNone("nullable hand-written option of a sealed layout with fields") { any = machine.next }
+        val session = MutableOpenEnumFixturesSessionView(OpenEnumFixturesModeRunningData, 1u)
+        assertNone("open enum of a sealed layout") { any = session.mode }
+        assertNone("open enum of a sealed layout setter") { session.mode = OpenEnumFixturesModeIdleData }
     }
 
     @Test
