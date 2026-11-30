@@ -241,6 +241,53 @@ interface Chunk {
 
 `Temperature(step = 1000, celsius = -5)` is `20 05 01 E8 03 FB FF`: its type, its length, then a flag header picking a 16-bit step, the step and the temperature. `77 06 01 2C 01 AA BB CC` reads as `Unknown(step = 300, type = 0x77, value = AA BB CC)` and is written back as it was.
 
+#### Hand-written options
+
+A sealed `@BytesLayout` tells its subtypes apart by a discriminator. A subtype with fields is a sub-layout, a `@BytesLayout` interface. A subtype that is a value and nothing more needs no interface: it is a **hand-written option**, an object with the `@SerializedByteValue` it is written as. The `@Fallback` may be hand-written too, as a class holding nothing but its `@Discriminator`. Hand-written options need no `@Serializable`, and sit beside sub-layouts in one sealed type:
+
+```kotlin
+@BytesLayout
+sealed interface Mode {
+    @SerializedByteValue(0x01) data object Idle : Mode
+    @SerializedByteValue(0x02) data object Running : Mode
+    @BytesLayout @SerializedByteValue(0x03) interface Level : Mode { val value: Short }
+    @Fallback data class Unknown(@Discriminator val raw: UByte) : Mode
+}
+```
+
+`02` reads as `Mode.Running`, `03 07 00` as a `Mode.Level` of 7, and `7F` as `Mode.Unknown(0x7F)`, written back as it was. A `when` over the type is exhaustive, with the unknown case carrying the value.
+
+- **Values**: DATA and the views hand out the options themselves, never anything generated in their place, so `Mode.Idle` is the value read wherever a `Mode` is. A root value is encoded and decoded with `ModeData.InterfaceSerializer`, as a property of a layout is; see [ksp](../ksp/#open-enumerations).
+- **Fallback**: either kind, a hand-written class or a sub-layout. The `@Discriminator` property's type gives the width and signedness, `UByte` for one byte, `Short` for two read in the property's byte order, and must match the size of the `@SerializedByteValue`s.
+- **Serial names**: an option is written under its `@SerialName`, else its qualified name, as kotlinx names it.
+- **Sub-layouts without properties** read as the objects DATA generates for them.
+- **`@SizePolymorphic`**: such a sealed layout tells its subtypes apart by their size, so all of them must be sub-layouts.
+
+#### Open enumerations
+
+A protocol field that holds one of a set of named values grows with the other side: a later version sends a value this version does not know. An enum class cannot hold such a value, so an open enumeration keeps it as it is and writes it back unchanged.
+
+A sealed layout of hand-written options alone is an **open enumeration**: objects for the values it names and a `@Fallback` class for any other. On the wire it is the discriminator and nothing else, a number of one size, so it is read and written as one wherever a number can be:
+
+```kotlin
+@BytesLayout
+sealed interface Profile {
+    /** The profile every device supports. */
+    @SerializedByteValue(0x01) data object Legacy : Profile
+    @SerializedByteValue(0x02) data object Native : Profile
+    @Fallback data class Unknown(@Discriminator val raw: UByte) : Profile
+}
+
+@BytesLayout
+interface Connection {
+    val profile: Profile
+}
+```
+
+`Connection(Profile.Native)` is `02`; `7F` reads as `Connection(Profile.Unknown(0x7F))` and is written back as it was.
+
+- **Hand-rolled**: a `@Serializable` sealed interface that is no `@BytesLayout`, with `@Serializable` options of the same kinds and nothing else, is held as the type it is: kotlinx serializes it and nothing is generated for it, so it serves a type declared where the code generator does not run. On the wire, and in a view, it is the same open enumeration.
+
 ### Byte stuffing
 
 Escape delimiter bytes so they never appear literally in the content.

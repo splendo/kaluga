@@ -105,6 +105,16 @@ fun wrapValue(discriminator: UByte, bytes: ByteArray, from: Int = 0, to: Int = b
 
 The sealed layout itself still has no flag bits, cannot be `@SizePolymorphic`, and for VIEW its discriminators must all have the same size.
 
+### Open enumerations
+
+A sealed layout holds hand-written options, objects and a `@Fallback` class, beside its sub-layouts, and of those options alone it is an open enumeration; the [annotations](../annotations/#open-enumerations) README has the rules and examples. A layout holds a hand-rolled one, a `@Serializable` sealed interface of such options that is no layout, as the type it is, which kotlinx serializes; nothing is generated for it. A sealed interface a layout holds is either a `@BytesLayout` or hand-rolled; one that is neither is reported with what it lacks.
+
+kotlinx serializes only the subclasses of a sealed DATA interface, so DATA gives each hand-written option of a sealed layout an internal twin there, a data object or data class named after the option with `Twin` (`ProfileLegacyTwin`), written under the option's serial name with its annotations. `XData.from` maps an option to its twin, and the router of `XData.InterfaceSerializer` maps a decoded twin back, so a value read through it only ever holds the options themselves. A property, an item and a record of the layout go through that serializer; so must a root value, as `XData.serializer()` and `XData.from` are the sealed DATA interface's own and hand out twins. Decoding an object costs the router's `when`; decoding a hand-written fallback allocates its twin and then the fallback it is copied into.
+
+A view does not involve the twins. A frame reads a hand-written object as the object itself and the fallback as its class constructed over the discriminator, and writes both from the same values; a sub-layout without properties reads as its DATA object rather than a slice over no bytes. A frame of a sealed layout with hand-written options has `toData` return the layout interface rather than its DATA interface.
+
+A property whose type compiles to an open enumeration, hand-written or hand-rolled, reads as the number its discriminator holds, mapped to the object it names, allocating nothing, or to the fallback constructed over any other value. The setter of a `MutableXView` or `XSlice` writes the object's value, or the fallback's. It takes the bytes of its `@Discriminator` property, in that property's byte order, so it may be nullable, follow a property of several sizes, or sit in a frame accumulated `MOST_SIGNIFICANT_FIRST` like any number. A sealed layout of sub-layouts without properties is read the same way when it generates DATA, its values the DATA objects; without DATA it is viewed as any sealed layout.
+
 ### Delta-coded lists
 
 A `@DeltaCoded(step)` list is its first item, then a signed `step` from each item to the next, added modulo 2 to the power of an item's size; the [annotations](../annotations/#delta-coded-lists) README has the rules. Like `@Unsized` it runs to the end of what holds it, so it is the last property of a value or of a type-length-value record, whose length bounds it while further records follow; a property after it that is always written is a compile error saying so, and a view's `encode` throws `DataAfterUnconstrainedData` for one that may be absent, such as a nullable one, while it is present, as `BytesFormat` does. DATA needs nothing new: the data class carries `@DeltaCoded`, which `BytesFormat` reads.
@@ -178,7 +188,7 @@ Byte stuffing cannot read in place. For byte-stuffed layouts:
 
 ## Supported VIEW features
 
-Numbers (including multiple `@Size`s), flag and body Booleans, flag-packed and byte-valued enums, chars, strings of every end marking, lists/sets/maps/arrays with every count marking, delta-coded lists of `Short`, `Int` and `Long` items, sealed layouts and properties, type-length-value records and `@Fallback` subtypes, nullable, `@PresentWhenAllSet` and `@Trailing` properties, `@Reserved`, nested layouts and value classes, prefixes, postfixes, and checksums.
+Numbers (including multiple `@Size`s), flag and body Booleans, flag-packed and byte-valued enums, open enumerations, chars, strings of every end marking, lists/sets/maps/arrays with every count marking, delta-coded lists of `Short`, `Int` and `Long` items, sealed layouts and properties, type-length-value records and `@Fallback` subtypes, nullable, `@PresentWhenAllSet` and `@Trailing` properties, `@Reserved`, nested layouts and value classes, prefixes, postfixes, and checksums.
 
 Positions depending on earlier properties' presence or size are computed from the flag header at read time; others are constants. String getters decode on every read; only fixed-length strings have setters. A `@Count` collection of fixed-size items has a setter that rewrites its items in place and, like the constructors, refuses another number of items. Lists are read in place: `FixedStrideList` when all items are the same size, a `DeltaCodedShortList` or `DeltaCodedIntList` when `@DeltaCoded`, otherwise `ScannedList`. Sets, maps and arrays are decoded when read.
 
