@@ -179,12 +179,22 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
         if (field.headerBits > 0) unsupported("flag bits on a sealed layout", layout.declaration)
         val subtypes = type.elements[1].type.children
         val leaves = subtypes.map { subtype ->
-            val leaf = layouts.all.firstOrNull { it.qualifiedName == subtype.name } ?: throw LayoutDeclarationException("${subtype.name} is not a @BytesLayout", layout.declaration)
-            SealedLeaf(leaf, contextFor(leaf, subtype, leaf.declaration), type.discriminators[subtype.name]?.array)
+            val leaf =
+                layout.sealedLeaves.firstOrNull { it.serialName == subtype.name }
+                    ?: throw LayoutDeclarationException("${subtype.name} is not a @BytesLayout", layout.declaration)
+            SealedLeaf(
+                leaf,
+                if (leaf.option != null) {
+                    handWrittenContext(leaf, subtype)
+                } else {
+                    contextFor(leaf, subtype, leaf.declaration)
+                },
+                type.discriminators[subtype.name]?.array,
+            )
         }
         val bySize = type.sizeDispatch.isNotEmpty() || type.sizeFallback != null
-        val sizeDispatch = if (bySize) type.sizeDispatch.mapValues { (_, name) -> leaves.indexOfFirst { it.layout.qualifiedName == name } } else null
-        val fallback = (type.sizeFallback ?: type.fallback)?.let { name -> leaves.indexOfFirst { it.layout.qualifiedName == name } }
+        val sizeDispatch = if (bySize) type.sizeDispatch.mapValues { (_, name) -> leaves.indexOfFirst { it.layout.serialName == name } } else null
+        val fallback = (type.sizeFallback ?: type.fallback)?.let { name -> leaves.indexOfFirst { it.layout.serialName == name } }
         if (!bySize && leaves.withIndex().any { (index, leaf) -> index != fallback && (leaf.discriminator == null || leaf.discriminator.isEmpty()) }) {
             unsupported("sealed subtypes without a discriminator", layout.declaration)
         }
@@ -226,6 +236,16 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
         val fingerprint = field.contextFingerprint()
         val context = known.firstOrNull { it.fingerprint == fingerprint } ?: known.first().sibling(field, fingerprint, known.size).also { known += it }
         planSealed(context).exceptionOrNull()?.let { throw it }
+        return context
+    }
+
+    /**
+     * The context of a hand-written option, planned for what its sealed frame needs, such as its `@Discriminator`; no
+     * view of its own is generated, as the frame reads it as the option itself.
+     */
+    private fun handWrittenContext(layout: Layout, field: FieldLayout): ViewContext {
+        val context = ViewContext(layout, field, field.contextFingerprint(), 0)
+        plan(context).exceptionOrNull()?.let { throw it }
         return context
     }
 

@@ -1747,7 +1747,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         }
         if (layout.isInternal) builder.addModifiers(KModifier.INTERNAL)
         if (Generate.DATA in layout.generate) {
-            builder.addFunction(FunSpec.builder("toData").returns(layout.dataClassName).addStatement("return %T.toData(value)", root.layoutName).build())
+            builder.addFunction(FunSpec.builder("toData").returns(sealedDataType(layout)).addStatement("return %T.toData(value)", root.layoutName).build())
         }
         builder.addFunction(
             FunSpec.builder("contentEquals").addParameter("other", frame).returns(BOOLEAN)
@@ -1944,9 +1944,16 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             .map { index -> NumericCodec.readNatural(plan.leaves[index].discriminator!!, 0, length, settings.signed, access.readOrder) to index }
             .distinctBy { it.first }
             .forEach { (number, index) ->
-                function.addStatement("%L -> %T(b, s, %L)", if (number == Long.MIN_VALUE) "Long.MIN_VALUE" else "${number}L", plan.leaves[index].context.sliceName, limit(index))
+                val subtype = plan.leaves[index].layout
+                val value = when {
+                    subtype.option != null -> CodeBlock.of("%T", subtype.interfaceClassName)
+                    else -> CodeBlock.of("%T(b, s, %L)", plan.leaves[index].context.sliceName, limit(index))
+                }
+                function.addStatement("%L -> %L", if (number == Long.MIN_VALUE) "Long.MIN_VALUE" else "${number}L", value)
             }
-        if (plan.fallback != null) {
+        if (plan.fallback != null && plan.leaves[plan.fallback].layout.option != null) {
+            function.addStatement("else -> %T($DISCRIMINATOR)", plan.leaves[plan.fallback].layout.interfaceClassName)
+        } else if (plan.fallback != null) {
             function.addStatement("else -> %T(b, s, %L, null, $DISCRIMINATOR)", plan.leaves[plan.fallback].context.sliceName, limit(plan.fallback))
         } else {
             function.addStatement("else -> throw %T(%P)", NO_SUCH_ELEMENT_EXCEPTION, CodeBlock.of("No subtype of ${plan.serialName} has the discriminator \$$DISCRIMINATOR"))
@@ -2093,20 +2100,26 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             bufferFunction("getValue").returns(layout.interfaceClassName)
                 .addParameter(ParameterSpec.builder(PARENT, VIEW_PARENT.copy(nullable = true)).defaultValue("null").build())
                 .dispatch { index ->
+                    val subtype = plan.leaves[index].layout
                     val leaf = CodeBlock.of("%T(b, %L, %L, $PARENT", plan.leaves[index].context.sliceName, leafStart(index), leafLimit(index, leafStart(index)))
-                    if (fallbackDiscriminator != null && index == plan.fallback) {
-                        CodeBlock.of("%L, %L)", leaf, read(fallbackDiscriminator, fallbackDiscriminator.access, Location(CodeBlock.of("pos"), null)))
-                    } else {
-                        CodeBlock.of("%L)", leaf)
+                    fun discriminator() = read(fallbackDiscriminator!!, fallbackDiscriminator.access, Location(CodeBlock.of("pos"), null))
+                    when {
+                        subtype.option?.isFallback == false -> CodeBlock.of("%T", subtype.interfaceClassName)
+                        subtype.option?.isFallback == true -> CodeBlock.of("%T(%L)", subtype.interfaceClassName, discriminator())
+                        fallbackDiscriminator != null && index == plan.fallback -> CodeBlock.of("%L, %L)", leaf, discriminator())
+                        else -> CodeBlock.of("%L)", leaf)
                     }
                 }
                 .build(),
         )
         // A record ends where its length says, whatever its leaf reads of it.
-        fun leafEnd(index: Int): CodeBlock = if (record != null) {
-            CodeBlock.of("end")
-        } else {
-            CodeBlock.of("%T.end(b, %L, %L)", plan.leaves[index].context.layoutName, leafStart(index), leafLimit(index, leafStart(index)))
+        fun leafEnd(index: Int): CodeBlock = when {
+            record != null -> CodeBlock.of("end")
+
+            // A hand-written option is the discriminator alone.
+            plan.leaves[index].layout.option != null -> leafStart(index)
+
+            else -> CodeBlock.of("%T.end(b, %L, %L)", plan.leaves[index].context.layoutName, leafStart(index), leafLimit(index, leafStart(index)))
         }
         builder.addFunction(
             bufferFunction("validate").addParameter("checkChecksum", BOOLEAN)
@@ -2125,6 +2138,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         builder.addFunction(
             bufferFunction("subtypeEnd").addModifiers(KModifier.PRIVATE).addParameter("checkChecksum", BOOLEAN).returns(INT)
                 .dispatch { index ->
+                    if (plan.leaves[index].layout.option != null) return@dispatch leafEnd(index)
                     CodeBlock.of(
                         "%T.validate(b, %L, %L, checkChecksum).let { %L }",
                         plan.leaves[index].context.layoutName,
@@ -2169,7 +2183,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                         addStatement(if (plan.footer == 0) "return recordEnd(b, %L, lim)" else "return recordEnd(b, %L, lim) + ${plan.footer}", start)
                     } else {
                         dispatch { index ->
-                            val leafEnd = CodeBlock.of("%T.end(b, %L, %L)", plan.leaves[index].context.layoutName, leafStart(index), leafLimit(index, leafStart(index)))
+                            val leafEnd = leafEnd(index)
                             if (plan.footer == 0) leafEnd else CodeBlock.of("%L + %L", leafEnd, plan.footer)
                         }
                     }
@@ -2183,7 +2197,11 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         sizeOf.beginControlFlow("return %L + when (value)", prefix + plan.footer)
         plan.leaves.forEach { leaf ->
             val discriminator = if (byDiscriminator) (leaf.discriminator?.size ?: plan.discriminatorBytes) + plan.lengthBytes else 0
-            sizeOf.addStatement("is %T -> %L + %T.sizeOf(value${contents(leaf)})", leaf.layout.interfaceClassName, discriminator, leaf.context.layoutName)
+            if (leaf.layout.option != null) {
+                sizeOf.addStatement("is %T -> %L", leaf.layout.interfaceClassName, discriminator)
+            } else {
+                sizeOf.addStatement("is %T -> %L + %T.sizeOf(value${contents(leaf)})", leaf.layout.interfaceClassName, discriminator, leaf.context.layoutName)
+            }
         }
         sizeOf.endControlFlow()
         builder.addFunction(sizeOf.build())
@@ -2202,8 +2220,13 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             val entry = discriminated.indexOf(index)
             if (entry >= 0) write.addStatement("%T.write(b, pos, discriminators[%L], lim)", VIEW_BYTES, entry)
             val fallback = byDiscriminator && index == plan.fallback
+            fun writeLeaf(): CodeBlock = if (leaf.layout.option != null) {
+                leafStart(index)
+            } else {
+                CodeBlock.of("%T.write(b, %L, lim, value${contents(leaf)})", leaf.context.layoutName, leafStart(index))
+            }
             if (record == null && !fallback) {
-                write.addStatement("%T.write(b, %L, lim, value${contents(leaf)})", leaf.context.layoutName, leafStart(index))
+                write.addStatement("%L", writeLeaf())
             } else {
                 if (fallback) {
                     val discriminator = fallbackDiscriminator!!
@@ -2215,7 +2238,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                         "@Fallback ${leaf.layout.qualifiedName} has the discriminator of another subtype, so it would decode as that",
                     )
                 }
-                write.addStatement("val end = %T.write(b, %L, lim, value${contents(leaf)})", leaf.context.layoutName, leafStart(index))
+                write.addStatement("val end = %L", writeLeaf())
                 if (record != null) {
                     write.addStatement(
                         "%T.writeLengthPrefix(b, pos + %L, lim, end - pos - %L, %L, %L)",
@@ -2245,10 +2268,22 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         }
 
         if (Generate.DATA in layout.generate) {
-            val toData = FunSpec.builder("toData").addParameter("value", layout.interfaceClassName).returns(layout.dataClassName)
+            val toData = FunSpec.builder("toData").addParameter("value", layout.interfaceClassName).returns(sealedDataType(layout))
             toData.beginControlFlow("return when (value)")
-            plan.leaves.forEach { leaf -> toData.addStatement("is %T -> value.toData()", leaf.context.sliceName) }
-            toData.addStatement("else -> %T.from(value)", layout.dataClassName)
+            if (layout.hasHandWrittenLeaves) {
+                // A hand-written option is DATA as it is, and is never handed out as its twin.
+                plan.leaves.forEach { leaf ->
+                    if (leaf.layout.option != null) {
+                        toData.addStatement("is %T -> value", leaf.layout.interfaceClassName)
+                    } else {
+                        toData.addStatement("is %T -> value.toData()", leaf.context.sliceName)
+                        toData.addStatement("is %T -> %T.from(value)", leaf.layout.interfaceClassName, leaf.layout.dataClassName)
+                    }
+                }
+            } else {
+                plan.leaves.forEach { leaf -> toData.addStatement("is %T -> value.toData()", leaf.context.sliceName) }
+                toData.addStatement("else -> %T.from(value)", layout.dataClassName)
+            }
             toData.endControlFlow()
             builder.addFunction(toData.build())
         }
@@ -2684,11 +2719,10 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         if (access.count is Count.Delta) return if (value.kind == ValueType.Collection.Kind.LIST) CodeBlock.of("%L.toList()", get) else get
         fun convert(frame: ItemFrame, item: String): CodeBlock {
             (frame.field.access as? Access.Sealed)?.let { sealed ->
-                val type = sealed.context.layout.interfaceClassName
                 return if (frame.field.nullable) {
-                    CodeBlock.of("$item?.let { %T.toData(it) as %T }", sealed.context.layoutName, type)
+                    CodeBlock.of("$item?.let { %L }", sealedToData(sealed, CodeBlock.of("it")))
                 } else {
-                    CodeBlock.of("%T.toData($item) as %T", sealed.context.layoutName, type)
+                    sealedToData(sealed, CodeBlock.of(item))
                 }
             }
             val nested = frame.field.access as? Access.Nested ?: return CodeBlock.of(item)
@@ -2769,16 +2803,31 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
     private fun byteArrayConstant(name: String, bytes: ByteArray) = PropertySpec.builder(name, BYTE_ARRAY, KModifier.PRIVATE).initializer("%L", bytes.literal()).build()
 
+    /**
+     * The DATA of a sealed [value] as the layout interface a DATA class holds. A sealed DATA interface does not extend
+     * it, though every one of its implementations does, but for the twins of hand-written options, which the sealed
+     * layout's `toData` never returns.
+     */
+    private fun sealedToData(sealed: Access.Sealed, value: CodeBlock): CodeBlock {
+        val layout = sealed.context.layout
+        return if (layout.hasHandWrittenLeaves) {
+            CodeBlock.of("%T.toData(%L)", sealed.context.layoutName, value)
+        } else {
+            CodeBlock.of("%T.toData(%L) as %T", sealed.context.layoutName, value, layout.interfaceClassName)
+        }
+    }
+
+    /** What the `toData` of a sealed layout returns: its DATA interface, or, with hand-written options, the layout itself. */
+    private fun sealedDataType(layout: Layout): ClassName = if (layout.hasHandWrittenLeaves) layout.interfaceClassName else layout.dataClassName
+
     private fun dataValue(field: FieldPlan): CodeBlock {
         val get = CodeBlock.of("get${field.name.capitalized()}(b, s, lim)")
         (field.access as? Access.Collection)?.let { return collectionData(field, it, get) }
         (field.access as? Access.Sealed)?.let { sealed ->
-            // A sealed DATA interface does not extend its layout interface; every one of its implementations does.
-            val type = sealed.context.layout.interfaceClassName
             return if (field.nullable) {
-                CodeBlock.of("%L?.let { %T.toData(it) as %T }", get, sealed.context.layoutName, type)
+                CodeBlock.of("%L?.let { %L }", get, sealedToData(sealed, CodeBlock.of("it")))
             } else {
-                CodeBlock.of("%T.toData(%L) as %T", sealed.context.layoutName, get, type)
+                sealedToData(sealed, get)
             }
         }
         val access = field.access as? Access.Nested ?: return get
