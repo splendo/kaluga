@@ -45,4 +45,9 @@ class OptionsTest {
     fun `parses several comma separated generate modes`() {
         assertEquals(setOf(Generate.DATA, Generate.VIEW), Options.parseGenerate("DATA,VIEW"))
     }
+
+    @Test
+    fun `exports no schema unless asked`() {
+        assertEquals(false, Options(setOf(Generate.DATA)).exportSchema)
+    }
 }

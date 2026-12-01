@@ -58,6 +58,12 @@ open class BytesExtension(private val kspExtension: KspExtension, objects: Objec
     val skipUnsupportedViews = objects.property<Boolean>().convention(false)
 
     /**
+     * Whether every KSP pass also writes the layouts it generates as `bytes-layouts.json` among its generated
+     * resources, a schema a codec generator in another language reads. Defaults to `false`.
+     */
+    val exportSchema = objects.property<Boolean>().convention(false)
+
+    /**
      * Forwards this configuration to KSP as processor options. Invoked by [BytesPlugin].
      * @throws GradleException when [generate] is empty.
      */
@@ -66,5 +72,6 @@ open class BytesExtension(private val kspExtension: KspExtension, objects: Objec
         if (generate.isEmpty()) throw GradleException("bytes { generate } must include Generate.DATA and/or Generate.VIEW")
         kspExtension.arg("generate", generate.toKspArg())
         kspExtension.arg("skipUnsupportedViews", skipUnsupportedViews.get().toString())
+        kspExtension.arg("exportSchema", exportSchema.get().toString())
     }
 }

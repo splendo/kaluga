@@ -237,7 +237,7 @@ internal class LayoutIndex(layouts: List<Layout>, val types: TypeExpander) {
     }
 }
 
-private fun KSClassDeclaration.nestedSimpleNames(): List<String> = (parentDeclarations().toList().reversed() + this).map { it.simpleName.asString() }
+internal fun KSClassDeclaration.nestedSimpleNames(): List<String> = (parentDeclarations().toList().reversed() + this).map { it.simpleName.asString() }
 
 private fun KSClassDeclaration.parentDeclarations(): Sequence<KSClassDeclaration> = generateSequence(parentDeclaration as? KSClassDeclaration) {
     it.parentDeclaration as? KSClassDeclaration

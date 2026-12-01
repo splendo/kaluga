@@ -35,11 +35,13 @@ class BytesExtensionTest {
         project.extensions.configure<BytesExtension> {
             generate.set(setOf(Generate.VIEW, Generate.DATA))
             skipUnsupportedViews.set(true)
+            exportSchema.set(true)
         }
         (project as ProjectInternal).evaluate()
 
         val arguments = project.extensions.getByType<KspExtension>().arguments
         assertEquals(setOf("DATA", "VIEW"), arguments.getValue("generate").split(",").toSet())
         assertEquals("true", arguments["skipUnsupportedViews"])
+        assertEquals("true", arguments["exportSchema"])
     }
 }

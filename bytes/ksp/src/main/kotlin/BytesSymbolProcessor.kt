@@ -149,7 +149,23 @@ class BytesSymbolProcessor(private val environment: SymbolProcessorEnvironment) 
         }
 
         generateViews(layouts.filter { Generate.VIEW in it.generate && it in compiled }, owned, compiled, index, generated.toSet())
+        if (options.exportSchema) exportSchema(layouts.filter { it in owned && it in compiled && it.sealedParent == null }, compiled, index)
         return emptyList()
+    }
+
+    /**
+     * Writes the layouts this pass owns as a schema among its resources; a sealed subtype is written within its
+     * sealed root. A layout holding what the schema cannot describe is left out with a warning, as the schema is
+     * for another reader and the layout itself is sound.
+     */
+    private fun exportSchema(roots: List<Layout>, compiled: Map<Layout, FieldLayout>, index: LayoutIndex) {
+        if (roots.isEmpty()) return
+        val source = "The @BytesLayout interfaces of ${options.registryPrefix}, exported by the Kaluga bytes KSP processor"
+        val schema = SchemaExporter.export(index, source, roots, compiled) { layout, e ->
+            logger.warn("@BytesLayout ${layout.qualifiedName} is left out of the schema: ${e.message}", e.node ?: layout.declaration)
+        }
+        val sources = index.all.mapNotNull { it.declaration.containingFile }.distinct().toTypedArray()
+        environment.codeGenerator.createNewFile(Dependencies(true, *sources), "", Options.SCHEMA_FILE, Options.SCHEMA_EXTENSION).use { it.write(schema.toByteArray()) }
     }
 
     /**
