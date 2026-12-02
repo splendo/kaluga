@@ -1,3 +1,4 @@
+import com.splendo.kaluga.plugin.extensions.isFixtures
 import com.splendo.kaluga.plugin.helpers.kalugaVersion
 
 plugins {
@@ -57,7 +58,7 @@ dependencies {
     subprojects.filter { it.buildFile.exists() }.forEach { project ->
         kover(project)
         // Aggregate every module into a single multi-module Dokka site (dokkaGeneratePublicationHtml).
-        if (project.path !in dokkaExcludedProjects) {
+        if (project.path !in dokkaExcludedProjects && !project.isFixtures) {
             dokka(project)
         }
     }

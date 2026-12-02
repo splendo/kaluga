@@ -122,8 +122,10 @@ abstract class BaseKalugaAndroidSubprojectExtension(
 
             configure()
         }
-        extensions.findByType<KotlinAndroidProjectExtension>()?.abiValidation {
-            configureKalugaAbi(layout.projectDirectory.dir("api"))
+        if (!isFixtures) {
+            extensions.findByType<KotlinAndroidProjectExtension>()?.abiValidation {
+                configureKalugaAbi(layout.projectDirectory.dir("api"))
+            }
         }
         configureSubproject()
     }

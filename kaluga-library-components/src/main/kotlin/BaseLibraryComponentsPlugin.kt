@@ -23,6 +23,7 @@ import com.splendo.kaluga.plugin.extensions.DatabindingKalugaAndroidSubprojectEx
 import com.splendo.kaluga.plugin.extensions.KSPSubprojectExtension
 import com.splendo.kaluga.plugin.extensions.KalugaMultiplatformSubprojectExtension
 import com.splendo.kaluga.plugin.extensions.KalugaRootExtension
+import com.splendo.kaluga.plugin.extensions.isFixtures
 import kotlinx.kover.gradle.plugin.KoverGradlePlugin
 import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import org.gradle.api.InvalidUserDataException
@@ -71,11 +72,11 @@ abstract class BaseLibraryComponentsPlugin<SubExtension : BaseKalugaSubprojectEx
             extensions.getByType(VersionCatalogsExtension::class.java).named("androidxLibs")
         pluginManager.apply(KotlinterPlugin::class)
         pluginManager.apply(DependencyCheckPlugin::class)
-        pluginManager.apply(DokkaPlugin::class)
+        if (!isFixtures) pluginManager.apply(DokkaPlugin::class)
         // Identify modules by their full project path so the aggregated docs stay hierarchical and
         // unique (e.g. `bluetooth/client`, `base/test`) instead of the leaf name (`client`, `test`).
         // A group's primary module (`:alerts:alerts`) collapses back to the group name (`alerts`).
-        if (rootProject != this) {
+        if (rootProject != this && !isFixtures) {
             val segments = path.removePrefix(":").split(":")
             val documentationPath = if (segments.size == 2 && segments[0] == segments[1]) {
                 segments[0]
@@ -122,7 +123,7 @@ abstract class BaseLibraryComponentsPlugin<SubExtension : BaseKalugaSubprojectEx
             }
         }
 
-        pluginManager.apply(com.vanniktech.maven.publish.MavenPublishBasePlugin::class)
+        if (!isFixtures) pluginManager.apply(com.vanniktech.maven.publish.MavenPublishBasePlugin::class)
         kalugaExtension.beforeProjectEvaluated(this)
         // Must be applied after setup due to https://github.com/Kotlin/kotlinx-kover/issues/772
         pluginManager.apply(KoverGradlePlugin::class)

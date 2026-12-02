@@ -326,8 +326,10 @@ open class KalugaMultiplatformSubprojectExtension @Inject constructor(
             }
         }
 
-        abiValidation {
-            configureKalugaAbi(project.layout.projectDirectory.dir("api"))
+        if (!project.isFixtures) {
+            abiValidation {
+                configureKalugaAbi(project.layout.projectDirectory.dir("api"))
+            }
         }
 
         project.afterEvaluate {

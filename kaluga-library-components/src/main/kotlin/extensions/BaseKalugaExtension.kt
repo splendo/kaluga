@@ -28,11 +28,14 @@ import com.vanniktech.maven.publish.KotlinJvm
 import com.vanniktech.maven.publish.KotlinMultiplatform
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import org.gradle.api.Action
+import org.gradle.api.GradleException
 import org.gradle.api.Project
+import org.gradle.api.artifacts.ProjectDependency
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.plugins.catalog.VersionCatalogPlugin
 import org.gradle.api.provider.Property
+import org.gradle.api.publish.maven.tasks.AbstractPublishToMaven
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
@@ -50,6 +53,7 @@ sealed class BaseKalugaExtension(protected val versionCatalog: VersionCatalog, p
 
     companion object {
         const val BASE_GROUP = "com.splendo.kaluga"
+        private val MAIN_CONFIGURATION = Regex("(^|Main)([aA]pi|[iI]mplementation|[cC]ompileOnly|[rR]untimeOnly)$")
     }
 
     internal data class TestLoggingContainerAction(val action: Action<in TestLoggingContainer>)
@@ -80,7 +84,13 @@ sealed class BaseKalugaExtension(protected val versionCatalog: VersionCatalog, p
             }
         }
         project.beforeEvaluated()
-        project.setupPublishingDuringEvaluation()
+        if (project.isFixtures) {
+            project.tasks.withType(AbstractPublishToMaven::class.java).configureEach { enabled = false }
+            project.useOwnProjectsForTheirCoordinates()
+        } else {
+            if (project != project.rootProject) project.checkNoMainDependencyOnFixtures()
+            project.setupPublishingDuringEvaluation()
+        }
     }
 
     private fun Project.setupPublishingDuringEvaluation() {
@@ -102,6 +112,7 @@ sealed class BaseKalugaExtension(protected val versionCatalog: VersionCatalog, p
     }
 
     protected fun Project.setupPublishingAfterEvaluation() {
+        if (isFixtures) return
         project.extensions.configure(MavenPublishBaseExtension::class) {
             // scientific docs take an enormous amount of RAM so we skip them
             when {
@@ -175,10 +186,40 @@ sealed class BaseKalugaExtension(protected val versionCatalog: VersionCatalog, p
      * - `:bluetooth:test-client` → `com.splendo.kaluga.bluetooth` (artifactId `test-client`)
      *
      * Group container projects (e.g. `:architecture`) have no build script and are never published.
+     *
+     * Neither is a fixtures project: one named `fixtures`, or whose name ends in `-fixtures`, holding code that the
+     * tests of other projects run, such as scenarios and the peers they run against. It gets no publishing plugin, no
+     * ABI dump check and no documentation, and only the test configurations of other projects may depend on it. Where a
+     * plugin adds a project of this build by its published coordinates, as the code generators do with their processors
+     * and runtimes, a fixtures project uses the project itself: Gradle substitutes the coordinates of included builds,
+     * not those of a build's own projects.
      */
     private fun Project.mavenGroup(): String {
         val parentSegments = path.split(":").filter { it.isNotEmpty() }.dropLast(1)
         return (listOf(BASE_GROUP) + parentSegments).joinToString(".")
+    }
+
+    // Mapped from the projects by the group they publish under, so the mapping follows what is published.
+    private fun Project.useOwnProjectsForTheirCoordinates() {
+        val published = rootProject.subprojects.filter { it.buildFile.exists() && !it.isFixtures }
+        configurations.configureEach {
+            resolutionStrategy.dependencySubstitution {
+                published.forEach { published -> substitute(module("${published.mavenGroup()}:${published.name}")).using(project(published.path)) }
+            }
+        }
+    }
+
+    private fun Project.checkNoMainDependencyOnFixtures() {
+        configurations.matching { MAIN_CONFIGURATION.containsMatchIn(it.name) }.configureEach {
+            val configuration = name
+            dependencies.withType(ProjectDependency::class.java).configureEach {
+                if (rootProject.project(path).isFixtures) {
+                    throw GradleException(
+                        "${this@checkNoMainDependencyOnFixtures.path} depends on the fixtures project $path in $configuration: only tests may depend on fixtures, which are never published",
+                    )
+                }
+            }
+        }
     }
 
     /**
@@ -186,3 +227,6 @@ sealed class BaseKalugaExtension(protected val versionCatalog: VersionCatalog, p
      */
     protected abstract fun Project.afterProjectEvaluated()
 }
+
+/** Whether this is a fixtures project, which is never published: see the Maven group of a [BaseKalugaExtension]. */
+val Project.isFixtures: Boolean get() = name == "fixtures" || name.endsWith("-fixtures")
