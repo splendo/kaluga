@@ -24,6 +24,7 @@ import com.splendo.kaluga.bluetooth.server.ServerSettings
 import com.splendo.kaluga.bluetooth.CharacteristicProperty
 import com.splendo.kaluga.bluetooth.GattResponse
 import com.splendo.kaluga.base.singleThreadDispatcher
+import com.splendo.kaluga.bluetooth.device.Identifier
 import com.splendo.kaluga.bytes.serialization.BytesFormat
 import com.splendo.kaluga.logging.defaultLogger
 import kotlinx.coroutines.CoroutineScope
@@ -87,6 +88,10 @@ class CentralSession(val platform: CentralScenarioPlatform) {
         private set
     lateinit var central: ConnectedDevice
         private set
+
+    /** The server generated from [TestCentralDevice], when the scenario opened that one with [openGenerated]. */
+    var generated: BluetoothTestCentralDeviceServer? = null
+        private set
     private var nextId = 1
 
     fun log(message: String) {
@@ -110,15 +115,7 @@ class CentralSession(val platform: CentralScenarioPlatform) {
                 server.add(TestCentral.service) {
                     characteristic(TestCentral.control) { notifiable(onSubscribe = {}, onUnsubscribe = {}) }
                     characteristic(TestCentral.result) {
-                        writable { _, value, _ ->
-                            when (val report = TestCentralReportFrame.wrap(value).value) {
-                                is TestCentral.Report.Forwarded -> forwarded.trySend(Forwarded(report.target.toInt(), report.value, report.kind.toInt()))
-                                is TestCentral.Report.Result -> results.trySend(report)
-                                TestCentral.Report.Confirming -> confirming.trySend(Unit)
-                                TestCentral.Report.Ready -> ready.trySend(Unit)
-                            }
-                            GattResponse.WriteSuccess.Acknowledged
-                        }
+                        writable { _, value, _ -> receive(TestCentralReportFrame.wrap(value).value) }
                     }
                     characteristic(TestCentral.typed) {
                         writable(
@@ -157,9 +154,72 @@ class CentralSession(val platform: CentralScenarioPlatform) {
         onUnsubscribe = { subscriptions.trySend(Subscription(target, subscribed = false)) },
     )
 
-    /** Advertises until the central has connected and subscribed to the control characteristic, and says it is ready. */
-    suspend fun awaitCentral() {
-        assertEquals(true, within(10.seconds, "advertise") { server.advertise { serviceUUIDs(TestCentral.service) } })
+    /** Opens the server generated from [TestCentralDevice], which notifies the messages and takes the reports. */
+    suspend fun openGenerated() {
+        val generated = within(10.seconds, "open the generated server") {
+            TestCentralDeviceServer.bluetooth(
+                platform.serverBuilder(),
+                GeneratedServerDelegate(),
+                { ServerSettings(it, autoRequestPermission = false, autoEnableBluetooth = false, logger = defaultLogger) },
+                coroutineContext = serverDispatcher + job,
+            )
+        }
+        this.generated = generated
+        server = generated.server
+        control = generated.test.control.characteristic
+        notify = generated.test.notify.characteristic
+        // The generated server advertises as it opens. Advertising again would move it to a new address on Android, while
+        // a central may already be connecting to the one it found.
+        awaitCentral(advertise = false)
+    }
+
+    private fun receive(report: TestCentral.Report): GattResponse.WriteResponse {
+        when (report) {
+            is TestCentral.Report.Forwarded -> forwarded.trySend(Forwarded(report.target.toInt(), report.value, report.kind.toInt()))
+            is TestCentral.Report.Result -> results.trySend(report)
+            TestCentral.Report.Confirming -> confirming.trySend(Unit)
+            TestCentral.Report.Ready -> ready.trySend(Unit)
+        }
+        return GattResponse.WriteSuccess.Acknowledged
+    }
+
+    private inner class GeneratedServerDelegate :
+        TestCentralDeviceServer.Delegate,
+        LocalTestCentralService.Delegate,
+        LocalTestCentralControlCharacteristic.Delegate,
+        LocalTestCentralResultCharacteristic.Delegate,
+        LocalTestCentralNotifyCharacteristic.Delegate {
+        override val testDelegate = this
+        override val controlDelegate = this
+        override val resultDelegate = this
+        override val notifyDelegate = this
+
+        override fun LocalTestCentralControlCharacteristic.onSubscribeToMessage(identifier: Identifier) = Unit
+
+        override fun LocalTestCentralControlCharacteristic.onUnsubscribeToMessage(identifier: Identifier) = Unit
+
+        override suspend fun LocalTestCentralResultCharacteristic.onWriteReport(report: TestCentralReportFrame, identifier: Identifier) = receive(report.value)
+
+        override suspend fun LocalTestCentralResultCharacteristic.onFailedToWriteReport(exception: Exception, identifier: Identifier): GattResponse.WriteResponse {
+            log("a report did not decode: $exception")
+            return GattResponse.ApplicationError(0x80)
+        }
+
+        override fun LocalTestCentralNotifyCharacteristic.onSubscribeToValue(identifier: Identifier) = Unit
+
+        override fun LocalTestCentralNotifyCharacteristic.onUnsubscribeToValue(identifier: Identifier) = Unit
+    }
+
+    /**
+     * Advertises, or with [advertise] `false` waits for the server's own advertising, until the central has connected and
+     * subscribed to the control characteristic, and says it is ready.
+     */
+    suspend fun awaitCentral(advertise: Boolean = true) {
+        if (advertise) {
+            assertEquals(true, within(10.seconds, "advertise") { server.advertise { serviceUUIDs(TestCentral.service) } })
+        } else {
+            within(10.seconds, "advertising") { server.isAdvertising.first { it } }
+        }
         central = within(30.seconds, "central subscribed") { control.subscribedDevices.first { it.isNotEmpty() }.single() }
         server.stopAdvertising()
         within(10.seconds, "central ready") { ready.receive() }
@@ -188,7 +248,10 @@ class CentralSession(val platform: CentralScenarioPlatform) {
     suspend fun instruct(instruction: TestCentral.Instruction): Pair<Int, ByteArray> {
         val id = nextId.also { nextId = nextId % 253 + 1 }
         val message = TestCentral.Message(id.toUByte(), instruction)
-        assertEquals(true, within(10.seconds, "send $instruction") { control.notifyAll(message.encode()) })
+        val sent = within(10.seconds, "send $instruction") {
+            generated?.test?.control?.notifyAllMessageChanged(message.toTestCentralMessageView()) ?: control.notifyAll(message.encode())
+        }
+        assertEquals(true, sent)
         val result = within(20.seconds, "result of $instruction") { results.receive() }
         assertEquals(id, result.id.toInt(), "result for another instruction")
         return result.status.toInt() to result.data
@@ -235,16 +298,21 @@ abstract class CentralScenarios : ScenarioGroup<CentralScenario>() {
         requires: Set<TestCentral.Capability> = emptySet(),
         mtu: AttMtu? = null,
         body: suspend CentralSession.() -> Unit,
-    ) = Entry { CentralScenario(this, it, timeout, requires, mtu, body) }
+    ) = Entry { CentralScenario(this, it, timeout, requires, mtu, generatedServer = false, body) }
+
+    /** A scenario on the server generated from [TestCentralDevice], see [CentralSession.openGenerated]. */
+    protected fun generatedServerScenario(timeout: Duration = Scenario.DEFAULT_TIMEOUT, body: suspend CentralSession.(BluetoothTestCentralDeviceServer) -> Unit) =
+        Entry { CentralScenario(this, it, timeout, emptySet(), mtu = null, generatedServer = true) { body(checkNotNull(generated)) } }
 }
 
-/** A scenario of a [BluetoothServer] against the [TestCentral], run at [mtu] when it has one. */
+/** A scenario of a [BluetoothServer] against the [TestCentral], run at [mtu] when it has one, on the [generatedServer] or one built by hand. */
 class CentralScenario internal constructor(
     group: CentralScenarios,
     name: String,
     timeout: Duration,
     val requires: Set<TestCentral.Capability>,
     val mtu: AttMtu?,
+    val generatedServer: Boolean,
     private val body: suspend CentralSession.() -> Unit,
 ) : Scenario(group, name, timeout) {
 
@@ -256,7 +324,7 @@ class CentralScenario internal constructor(
         val session = CentralSession(platform)
         try {
             session.within(timeout, "test") {
-                session.open()
+                if (generatedServer) session.openGenerated() else session.open()
                 if (mtu != null && !session.reachMtu(mtu)) skip("the central negotiated an MTU of ${session.central.mtu} on its own")
                 session.body()
             }

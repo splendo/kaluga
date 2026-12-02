@@ -1,6 +1,9 @@
+import com.splendo.kaluga.bluetooth.plugin.BluetoothTarget
+
 plugins {
     id("com.splendo.kaluga.plugin")
     id("com.splendo.kaluga.bytes.plugin")
+    id("com.splendo.kaluga.bluetooth.plugin")
 }
 
 kaluga {
@@ -31,6 +34,10 @@ kaluga {
 
 bytes {
     exportSchema.set(true)
+}
+
+bluetooth {
+    target.set(setOf(BluetoothTarget.CLIENT, BluetoothTarget.SERVER))
 }
 
 // The Python peers load the schema of the control protocols from python/, so it has to be the one the layouts export.

@@ -84,9 +84,11 @@ object DeviceScenarios {
             PeripheralServiceChangedScenarios,
             PeripheralTrailingLayoutScenarios,
             PeripheralUnansweredReadScenarios,
+            PeripheralGeneratedClientScenarios,
             CentralLongWriteScenarios,
             CentralNotificationScenarios,
             CentralPreparedWriteScenarios,
+            CentralGeneratedServerScenarios,
         )
     }
 
