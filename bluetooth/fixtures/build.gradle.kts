@@ -8,6 +8,10 @@ kaluga {
     supportMacOS = true
     dependencies {
         android {
+            main {
+                implementation(androidxLibs.test.runner)
+                implementation(libs.kotlin.test.junit)
+            }
             test {
                 implementation(libs.kotlinx.serialization.json)
             }
@@ -16,6 +20,7 @@ kaluga {
             main {
                 api(project(":bluetooth:client"))
                 api(project(":bluetooth:server"))
+                implementation(libs.kotlin.test)
             }
         }
     }
