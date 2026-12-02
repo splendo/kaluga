@@ -22,3 +22,21 @@ This is a feature group of [Kaluga](https://github.com/splendo/kaluga), containi
 The [`annotations`](annotations/), [`ksp`](ksp/) and [`plugin`](plugin/) modules together generate typed Bluetooth
 clients and servers from an annotated description of a device, so you don't hand-write GATT plumbing or attribute
 (de)serialization. See the [code generation plugin README](plugin/) for the full guide.
+
+## Device scenarios
+
+The [fixtures](fixtures/) module holds scenarios that run the client and the server against a real peer: a scripted
+bumble device on the Android emulator's virtual radio or on a USB controller next to a Mac, or kaluga itself on a second
+device. The client scenarios talk to a test peripheral, the server scenarios to a test central, steered through control
+protocols declared as `@BytesLayout`s, whose exported schema the Python peers read. The module is never published; its
+own Android device tests and Apple tests run the scenarios, and other hosts can run them from its registry.
+
+Each side has a switch naming who plays its peer, and does nothing without it:
+
+| Scenarios | Android instrumentation argument | Apple environment variable | Value |
+|---|---|---|---|
+| client, against the test peripheral | `netsimPeripheral` | `KALUGA_BLUETOOTH_TEST_PERIPHERAL` | `true` for `peripheral.py`, `kaluga` for a kaluga server |
+| server, against the test central | `netsimCentral` | `KALUGA_BLUETOOTH_TEST_CENTRAL` | `true` for `central.py`, `kaluga` for a kaluga client |
+
+The [fixtures README](fixtures/) describes how to run each layer, and [its scenario reference](fixtures/docs/scenarios.md)
+the peers, the protocols and every scenario.
