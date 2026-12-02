@@ -22,6 +22,9 @@ kaluga {
                 api(project(":bluetooth:server"))
                 implementation(libs.kotlin.test)
             }
+            test {
+                implementation(project(":base:test", ""))
+            }
         }
     }
 }
