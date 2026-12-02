@@ -16,6 +16,8 @@ pluginManagement {
     }
 
     includeBuild("kaluga-library-components")
+    // The code generation plugins, for the modules of this build that generate code with them.
+    includeBuild("plugins")
 }
 
 buildscript {
@@ -81,6 +83,7 @@ include(":bluetooth:client")
 include(":bluetooth:ksp")
 include(":bluetooth:server")
 include(":bluetooth:beacons")
+include(":bluetooth:fixtures")
 include(":architecture:architecture")
 include(":architecture:compose")
 // Published as `com.splendo.kaluga.architecture:test`; the directory stays `test-utils` for clarity.
