@@ -20,3 +20,41 @@ kaluga {
         }
     }
 }
+
+bytes {
+    exportSchema.set(true)
+}
+
+// The Python peers load the schema of the control protocols from python/, so it has to be the one the layouts export.
+// The KSP metadata pass exports it, or the Android pass where Android is the only target, on a host without the Apple
+// targets.
+val schemaPasses = tasks.matching { it.name == "kspCommonMainKotlinMetadata" || it.name == "kspAndroidMain" }
+val schemaPass = provider { if ("kspCommonMainKotlinMetadata" in tasks.names) "metadata/commonMain" else "android/androidMain" }
+val exportedSchema = layout.buildDirectory.file(schemaPass.map { "generated/ksp/$it/resources/bytes-layouts.json" })
+val peerSchema = layout.projectDirectory.file("python/bytes-layouts.json")
+
+val checkSchemaExport = tasks.register("checkSchemaExport") {
+    description = "Checks that the schema the Python peers load is the one the control protocols export."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    dependsOn(schemaPasses)
+    inputs.file(exportedSchema)
+    inputs.file(peerSchema)
+    doLast {
+        check(exportedSchema.get().asFile.readText() == peerSchema.asFile.readText()) {
+            "${peerSchema.asFile} differs from the schema the control protocols export: run updateSchemaExport"
+        }
+    }
+}
+
+tasks.register("updateSchemaExport") {
+    description = "Writes the schema the control protocols export to where the Python peers load it."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    dependsOn(schemaPasses)
+    inputs.file(exportedSchema)
+    outputs.file(peerSchema)
+    doLast {
+        exportedSchema.get().asFile.copyTo(peerSchema.asFile, overwrite = true)
+    }
+}
+
+tasks.matching { it.name in setOf("check", "allTests", "testAndroidHostTest") }.configureEach { dependsOn(checkSchemaExport) }

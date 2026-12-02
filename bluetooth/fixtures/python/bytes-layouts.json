@@ -1,0 +1,395 @@
+{
+  "format": "kaluga-bytes-layout",
+  "version": 2,
+  "source": "The @BytesLayout interfaces of BluetoothFixturesCommonMain, exported by the Kaluga bytes KSP processor",
+  "layouts": {
+    "Command": {
+      "doc": "A command the client writes to the control characteristic: a command byte, then the command's fields. A command that\nholds back an answer has to be armed before the request it holds, as the client sends one ATT request at a time.",
+      "order": "lsb",
+      "type": {
+        "kind": "sealed",
+        "discriminators": {
+          "AnswerWithError": "06",
+          "CapMtu": "10",
+          "ChangeServices": "0b",
+          "Drop": "04",
+          "DropWhenHeld": "03",
+          "HoldCccdWrite": "02",
+          "HoldRead": "01",
+          "Indicate": "07",
+          "NotifyBurst": "08",
+          "Notify": "05",
+          "NotifyLength": "0e",
+          "NotifyTwin": "0a",
+          "Reset": "00",
+          "SetLongValue": "09",
+          "SetLongValueTo": "0f",
+          "StartBeacon": "0c",
+          "StopBeacon": "0d"
+        },
+        "options": [
+          {
+            "name": "AnswerWithError",
+            "doc": "Answers every read and write of the error characteristic with the ATT error [code], or succeeds when 0.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "code", "type": { "kind": "natural", "lengths": [8] } }
+              ]
+            }
+          },
+          {
+            "name": "CapMtu",
+            "doc": "Answers the MTU exchange of the next connection with at most [mtu].",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "mtu", "type": { "kind": "natural", "lengths": [16] } }
+              ]
+            }
+          },
+          {
+            "name": "ChangeServices",
+            "doc": "Adds the extra service and indicates Service Changed [afterMillis] after answering this command.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "afterMillis", "type": { "kind": "natural", "lengths": [16] } }
+              ]
+            }
+          },
+          {
+            "name": "Drop",
+            "doc": "Ends the link [afterMillis] after answering this command.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "afterMillis", "type": { "kind": "natural", "lengths": [16] } }
+              ]
+            }
+          },
+          {
+            "name": "DropWhenHeld",
+            "doc": "Once a held request arrives, ends the link after [afterMillis].",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "afterMillis", "type": { "kind": "natural", "lengths": [16] } }
+              ]
+            }
+          },
+          {
+            "name": "HoldCccdWrite",
+            "doc": "Holds the answer to the next write of the data characteristic's CCCD for [releaseMillis], or until the link ends when 0.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "releaseMillis", "type": { "kind": "natural", "lengths": [16] } }
+              ]
+            }
+          },
+          {
+            "name": "HoldRead",
+            "doc": "Holds the answer to the next read of the data characteristic for [releaseMillis], or until the link ends when 0.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "releaseMillis", "type": { "kind": "natural", "lengths": [16] } }
+              ]
+            }
+          },
+          {
+            "name": "Indicate",
+            "doc": "Indicates [value] on the indicate characteristic [afterMillis] after answering this command.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "afterMillis", "type": { "kind": "natural", "lengths": [16] } },
+                {
+                  "name": "value",
+                  "order": "lsb",
+                  "type": { "kind": "list", "marking": { "kind": "unmarked" }, "item": { "name": "0", "type": { "kind": "natural", "lengths": [8] } } }
+                }
+              ]
+            }
+          },
+          {
+            "name": "NotifyBurst",
+            "doc": "Notifies [count] values on the data characteristic back to back, each its index as a little-endian u16.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "count", "type": { "kind": "natural", "lengths": [16] } }
+              ]
+            }
+          },
+          {
+            "name": "Notify",
+            "doc": "Notifies [value] on the data characteristic [afterMillis] after answering this command.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "afterMillis", "type": { "kind": "natural", "lengths": [16] } },
+                {
+                  "name": "value",
+                  "order": "lsb",
+                  "type": { "kind": "list", "marking": { "kind": "unmarked" }, "item": { "name": "0", "type": { "kind": "natural", "lengths": [8] } } }
+                }
+              ]
+            }
+          },
+          {
+            "name": "NotifyLength",
+            "doc": "Notifies [length] bytes counting up from 0 on the data characteristic.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "length", "type": { "kind": "natural", "lengths": [16] } }
+              ]
+            }
+          },
+          {
+            "name": "NotifyTwin",
+            "doc": "Notifies [value] on twin characteristic [index] (0 or 1) [afterMillis] after answering this command.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "afterMillis", "type": { "kind": "natural", "lengths": [16] } },
+                { "name": "index", "type": { "kind": "natural", "lengths": [8] } },
+                {
+                  "name": "value",
+                  "order": "lsb",
+                  "type": { "kind": "list", "marking": { "kind": "unmarked" }, "item": { "name": "0", "type": { "kind": "natural", "lengths": [8] } } }
+                }
+              ]
+            }
+          },
+          {
+            "name": "Reset",
+            "doc": "Disarms everything, releases held answers and restores the values every connection starts with.",
+            "type": { "kind": "struct", "fields": [] }
+          },
+          {
+            "name": "SetLongValue",
+            "doc": "Sets the value of the long characteristic to [length] bytes counting up from 0.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "length", "type": { "kind": "natural", "lengths": [16] } }
+              ]
+            }
+          },
+          {
+            "name": "SetLongValueTo",
+            "doc": "Sets the value of the long characteristic to [value].",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                {
+                  "name": "value",
+                  "order": "lsb",
+                  "type": { "kind": "list", "marking": { "kind": "unmarked" }, "item": { "name": "0", "type": { "kind": "natural", "lengths": [8] } } }
+                }
+              ]
+            }
+          },
+          {
+            "name": "StartBeacon",
+            "doc": "Starts advertising the beacon, a second device with a name, manufacturer data and service data.",
+            "type": { "kind": "struct", "fields": [] }
+          },
+          { "name": "StopBeacon", "doc": "Stops advertising the beacon. The write is answered once it has stopped.", "type": { "kind": "struct", "fields": [] } }
+        ]
+      }
+    },
+    "Instruction": { "definition": "Instruction" },
+    "Message": {
+      "doc": "An [instruction] as the server notifies it on the control characteristic, under an [id] the result carries back:\n1 to 253, as the other reports start with 0x00, 0xFE and 0xFF.",
+      "order": "lsb",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "id", "type": { "kind": "natural", "lengths": [8] } },
+          { "name": "instruction", "definition": "Instruction" }
+        ]
+      }
+    },
+    "Report": {
+      "doc": "What the central writes to the result characteristic.",
+      "order": "lsb",
+      "type": {
+        "kind": "sealed",
+        "fallback": "Result",
+        "discriminators": { "Confirming": "ff", "Forwarded": "00", "Ready": "fe" },
+        "options": [
+          {
+            "name": "Confirming",
+            "doc": "Written as the central is about to send a confirmation it held back. It sends the confirmation once this write\nis answered, so a server has taken this report by the time the confirmation arrives.",
+            "type": { "kind": "struct", "fields": [] }
+          },
+          {
+            "name": "Forwarded",
+            "doc": "A notification or indication of [target] the central received, as [kind] says.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "target", "type": { "kind": "natural", "lengths": [8] } },
+                { "name": "kind", "doc": "[NOTIFICATION], [INDICATION], or [UNKNOWN] for a player that cannot tell them apart.", "type": { "kind": "natural", "lengths": [8] } },
+                {
+                  "name": "value",
+                  "order": "lsb",
+                  "type": { "kind": "list", "marking": { "kind": "unmarked" }, "item": { "name": "0", "type": { "kind": "natural", "lengths": [8] } } }
+                }
+              ]
+            }
+          },
+          {
+            "name": "Ready",
+            "doc": "Written once the central's subscription to the control characteristic is in place at the central. A stack may\nreport a notification that arrives as it acknowledges the subscription before it reports the subscription\ndone, so the server sends its first instruction after this report.",
+            "type": { "kind": "struct", "fields": [] }
+          },
+          {
+            "name": "Result",
+            "doc": "The result of the message with this [id]: [status] 0 for success, the ATT error code, [ECHO_MISMATCH] when an echoed\npart of a prepared write differed from what was sent, [NO_TARGET] for a missing target or [FAILURE] for anything else.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "id", "type": { "kind": "discriminator", "lengths": [8] } },
+                { "name": "status", "type": { "kind": "natural", "lengths": [8] } },
+                {
+                  "name": "data",
+                  "order": "lsb",
+                  "type": { "kind": "list", "marking": { "kind": "unmarked" }, "item": { "name": "0", "type": { "kind": "natural", "lengths": [8] } } }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "Instruction": {
+      "doc": "An instruction byte, then the instruction's fields. A target is the last byte of the UUID of a characteristic, see [uuid].",
+      "order": "lsb",
+      "type": {
+        "kind": "sealed",
+        "discriminators": {
+          "Clear": "02",
+          "Configure": "0a",
+          "Disconnect": "06",
+          "Execute": "05",
+          "HoldConfirmation": "0b",
+          "Prepare": "04",
+          "RequestMtu": "09",
+          "Stage": "01",
+          "Subscribe": "07",
+          "Unsubscribe": "08",
+          "Write": "03"
+        },
+        "options": [
+          { "name": "Clear", "doc": "Clears the staged bytes.", "type": { "kind": "struct", "fields": [] } },
+          {
+            "name": "Configure",
+            "doc": "Writes [value] to the Client Characteristic Configuration descriptor of [target]: 0x0001 for notifications, 0x0002\nfor indications, 0x0000 for neither. From then on it forwards each notification and indication of [target] as a\n[Report.Forwarded] that says which it was. The status is that of the write.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "target", "type": { "kind": "natural", "lengths": [8] } },
+                { "name": "value", "type": { "kind": "natural", "lengths": [16] } }
+              ]
+            }
+          },
+          { "name": "Disconnect", "doc": "Disconnects, after answering.", "type": { "kind": "struct", "fields": [] } },
+          {
+            "name": "Execute",
+            "doc": "Sends an Execute Write Request with these [flags]: 1 writes the prepared queue, 0 cancels it.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "flags", "type": { "kind": "natural", "lengths": [8] } }
+              ]
+            }
+          },
+          {
+            "name": "HoldConfirmation",
+            "doc": "Holds back the confirmation of the next indication for [millis], then confirms it after a [Report.Confirming]\n([CONFIRM]), disconnects instead ([DISCONNECT]), or keeps it back until the link ends ([KEEP], which ignores\n[millis]).",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "millis", "type": { "kind": "natural", "lengths": [16] } },
+                { "name": "then", "type": { "kind": "natural", "lengths": [8] } }
+              ]
+            }
+          },
+          {
+            "name": "Prepare",
+            "doc": "Sends one Prepare Write Request of [length] staged bytes from [start] at [offset] of [target].",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "target", "type": { "kind": "natural", "lengths": [8] } },
+                { "name": "offset", "type": { "kind": "natural", "lengths": [16] } },
+                { "name": "start", "type": { "kind": "natural", "lengths": [16] } },
+                { "name": "length", "type": { "kind": "natural", "lengths": [16] } }
+              ]
+            }
+          },
+          {
+            "name": "RequestMtu",
+            "doc": "Requests an MTU of [mtu]. The result holds the MTU the central then has as a little-endian u16.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "mtu", "type": { "kind": "natural", "lengths": [16] } }
+              ]
+            }
+          },
+          {
+            "name": "Stage",
+            "doc": "Stages [value] after what is staged already. The result holds the staged length as a little-endian u16.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                {
+                  "name": "value",
+                  "order": "lsb",
+                  "type": { "kind": "list", "marking": { "kind": "unmarked" }, "item": { "name": "0", "type": { "kind": "natural", "lengths": [8] } } }
+                }
+              ]
+            }
+          },
+          {
+            "name": "Subscribe",
+            "doc": "Subscribes to [target] and forwards each notification as a [Report.Forwarded].",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "target", "type": { "kind": "natural", "lengths": [8] } }
+              ]
+            }
+          },
+          {
+            "name": "Unsubscribe",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "target", "type": { "kind": "natural", "lengths": [8] } }
+              ]
+            }
+          },
+          {
+            "name": "Write",
+            "doc": "Writes the staged bytes to [target] with response, as a long write when they do not fit in one request.",
+            "type": {
+              "kind": "struct",
+              "fields": [
+                { "name": "target", "type": { "kind": "natural", "lengths": [8] } }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
