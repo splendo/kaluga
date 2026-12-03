@@ -18,7 +18,6 @@
 package com.splendo.kaluga.bluetooth.server
 
 import android.annotation.SuppressLint
-import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothManager
 import android.bluetooth.le.AdvertiseCallback
 import android.bluetooth.le.AdvertiseData
@@ -33,8 +32,6 @@ import com.splendo.kaluga.base.flow.filterOnlyImportant
 import com.splendo.kaluga.bytes.toHexString
 import com.splendo.kaluga.bluetooth.BluetoothMonitor
 import com.splendo.kaluga.bluetooth.CharacteristicProperty
-import com.splendo.kaluga.bluetooth.Descriptor
-import com.splendo.kaluga.bluetooth.GattResponse
 import com.splendo.kaluga.bluetooth.Service
 import com.splendo.kaluga.bluetooth.UUID
 import com.splendo.kaluga.bluetooth.server.DefaultBluetoothServer.Companion.TAG
@@ -55,7 +52,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.transformLatest
-import kotlin.experimental.or
 
 @SuppressLint("MissingPermission")
 internal sealed class AndroidServerState {
@@ -172,6 +168,7 @@ internal sealed class AndroidServerState {
         private val server = manager.openGattServer(context, callback)
         private val advertiser = manager.adapter.bluetoothLeAdvertiser
         private val advertiserCallback = AdvertisementCallback()
+        private val clientConfigurations = concurrentMutableMapOf<LocalCharacteristic.Notifiable, ClientCharacteristicConfiguration>()
 
         init {
             callback.registerSendResponse { device, requestId, status, offset, data ->
@@ -190,13 +187,20 @@ internal sealed class AndroidServerState {
         }
 
         override fun removeService(service: LocalService) {
+            forgetClientConfigurations(service)
             callback.removeService(service)
             service.wrapper.removeFrom(server)
         }
 
         override fun removeAllServices() {
+            clientConfigurations.clear()
             callback.removeAllServices()
             server.clearServices()
+        }
+
+        private fun forgetClientConfigurations(service: LocalService) {
+            service.includedServices.forEach(::forgetClientConfigurations)
+            service.characteristics.forEach { clientConfigurations.remove(it) }
         }
 
         override suspend fun startAdvertising(data: com.splendo.kaluga.bluetooth.server.AdvertiseData): Boolean = coroutineScope {
@@ -275,7 +279,7 @@ internal sealed class AndroidServerState {
                 server,
                 bluetoothDevice,
                 value,
-                characteristic.properties.contains(CharacteristicProperty.Indicate),
+                clientConfigurations[characteristic]?.indicates(device) ?: characteristic.properties.contains(CharacteristicProperty.Indicate),
             )
             if (didStart) {
                 didNotify.await()
@@ -303,53 +307,10 @@ internal sealed class AndroidServerState {
             callback::registerReadAction,
             callback::registerWriteAction,
             { encrypted ->
-                val deviceStatus = concurrentMutableMapOf<ConnectedDevice, ByteArray>()
-                callback.registerDisconnectAction(this) { device ->
-                    deviceStatus.remove(device)
-                    unsubscribe(device)
-                }
-                // Android Characteristics Notifications require the CCCD being set, so we do that here to enable subscribing to the characteristic.
-                LocalDescriptorDSL(
-                    Descriptor.CLIENT_CHARACTERISTIC_CONFIGURATION_DESCRIPTOR,
-                    callback::registerReadAction,
-                    callback::registerWriteAction,
-                ).apply {
-                    readable(encrypted) { device, offset ->
-                        when {
-                            offset != 0 -> GattResponse.InvalidOffset
-                            else -> GattResponse.ReadSuccess(deviceStatus.synchronized { getOrPut(device) { BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE } })
-                        }
-                    }
-                    writable(encrypted) { device, value, offset ->
-                        when {
-                            offset != 0 -> GattResponse.InvalidOffset
-
-                            (value.contentEquals(BluetoothGattDescriptor.ENABLE_INDICATION_VALUE) && properties.contains(CharacteristicProperty.Indicate)) ||
-                                (value.contentEquals(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) && properties.contains(CharacteristicProperty.Notify)) -> {
-                                // Update the status. Both notifications and indications can be set at the same time so make sure any previously set values remain intact
-                                deviceStatus.synchronized {
-                                    val current = getOrDefault(
-                                        device,
-                                        BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE,
-                                    )
-                                    val lsb = current[0] or value[0]
-                                    val msb = current[1] or value[1]
-                                    put(device, byteArrayOf(lsb, msb))
-                                }
-                                subscribe(device)
-                                GattResponse.WriteSuccess.Acknowledged
-                            }
-
-                            value.contentEquals(BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE) -> {
-                                deviceStatus[device] = value
-                                unsubscribe(device)
-                                GattResponse.WriteSuccess.Acknowledged
-                            }
-
-                            else -> GattResponse.InvalidHandle
-                        }
-                    }
-                }.build(this, DefaultLocalServiceWrapperBuilder())
+                val configuration = ClientCharacteristicConfiguration(this)
+                clientConfigurations[this] = configuration
+                callback.registerDisconnectAction(this, configuration::disconnected)
+                configuration.descriptor(encrypted, callback::registerReadAction, callback::registerWriteAction, DefaultLocalServiceWrapperBuilder())
             },
             { uuid ->
                 LocalDescriptorDSL(
