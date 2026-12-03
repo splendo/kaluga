@@ -229,7 +229,7 @@ class CrossModuleTest {
 
         // The common pass generates InnerView with its own BatteryLevel layout; this pass only nests one in Outer's.
         assertEquals(emptyList(), compilation.kspErrors, compilation.result.messages)
-        assertEquals(listOf("OuterView.kt"), compilation.generatedFiles.map { it.name })
+        assertEquals(listOf("GeneratedBytesLayouts.kt", "OuterView.kt"), compilation.generatedFiles.map { it.name }.sorted())
         val outer = compilation.generatedFile("OuterView.kt")
         assertTrue("= InnerSlice(b, " in outer && "    internal object BatteryLevelLayout {" in outer, outer)
     }

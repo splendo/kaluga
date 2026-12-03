@@ -20,6 +20,7 @@ package com.splendo.kaluga.bytes.ksp
 import com.tschuchort.compiletesting.KotlinCompilation
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -159,6 +160,78 @@ class DataGenerationTest {
     }
 
     @Test
+    fun `a pass owning layouts writes a registry even when it generates nothing else`() {
+        val compilation = BytesCompilation(
+            layoutSource(
+                """
+                @BytesLayout(generate = [Generate.VIEW])
+                interface Optional {
+                    @Reserved(before = 1)
+                    val value: Byte?
+                }
+                """,
+            ),
+            skipUnsupportedViews = true,
+        )
+        assertEquals(KotlinCompilation.ExitCode.OK, compilation.result.exitCode, compilation.result.messages)
+        assertEquals(listOf("GeneratedBytesLayouts.kt"), compilation.generatedFiles.map { it.name })
+        assertContains(compilation.generatedFile("GeneratedBytesLayouts.kt"), "dataLayouts: List<Pair<KSerializer<*>, String>> = emptyList()")
+    }
+
+    @Test
+    fun `a registry notes the views skipped in its package and why`() {
+        val compilation = BytesCompilation(
+            layoutSource(
+                """
+                @BytesLayout
+                interface Plain {
+                    val value: Byte
+                }
+
+                @BytesLayout
+                interface Optional {
+                    @Reserved(before = 1)
+                    val value: Byte?
+                }
+
+                @BytesLayout
+                interface Holder {
+                    val optional: Optional
+                }
+                """,
+            ),
+            generate = "DATA,VIEW",
+            skipUnsupportedViews = true,
+        )
+        assertEquals(KotlinCompilation.ExitCode.OK, compilation.result.exitCode, compilation.result.messages)
+        assertContains(
+            compilation.generatedFile("GeneratedBytesLayouts.kt"),
+            """
+            /**
+             * Every DATA layout generated in this package, as its serializer and the layout dump computed at compile time.
+             *
+             * Views `skipUnsupportedViews` skipped in this package, as the processor warned:
+             * - test.Holder: VIEW not yet supported for @Reserved on a nullable property in @BytesLayout test.Holder
+             * - test.Optional: VIEW not yet supported for @Reserved on a nullable property in @BytesLayout test.Optional
+             */
+            internal object GeneratedBytesLayouts {
+                public val dataLayouts: List<Pair<KSerializer<*>, String>> = listOf(
+                    HolderData.serializer() to HolderData.LAYOUT_DUMP,
+                    OptionalData.serializer() to OptionalData.LAYOUT_DUMP,
+                    PlainData.serializer() to PlainData.LAYOUT_DUMP,
+                )
+            }
+            """.trimIndent(),
+        )
+        val unskipped = BytesCompilation(layoutSource("@BytesLayout\ninterface Plain {\n    val value: Byte\n}"), generate = "DATA,VIEW")
+        assertContains(
+            unskipped.generatedFile("GeneratedBytesLayouts.kt"),
+            "/**\n * Every DATA layout generated in this package, as its serializer and the layout dump computed at compile time.\n */\ninternal object",
+        )
+        assertContains(unskipped.generatedFile("GeneratedBytesViews.kt"), "public val views: List<Entry> = listOf(\n        Entry(")
+    }
+
+    @Test
     fun `generates no DATA for a VIEW-only layout`() {
         val compilation = BytesCompilation(
             layoutSource(
@@ -172,6 +245,6 @@ class DataGenerationTest {
         )
 
         assertEquals(KotlinCompilation.ExitCode.OK, compilation.result.exitCode, compilation.result.messages)
-        assertEquals(listOf("OnlyViewView.kt"), compilation.generatedFiles.map { it.name })
+        assertEquals(listOf("GeneratedBytesLayouts.kt", "OnlyViewView.kt"), compilation.generatedFiles.map { it.name }.sorted())
     }
 }

@@ -172,7 +172,8 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                     .addType(entryType)
                     .addProperty(
                         PropertySpec.builder("views", ClassName("kotlin.collections", "List").parameterizedBy(entry))
-                            .initializer(CodeBlock.builder().add("listOf(\n").indent().add(entries.joinToCode(",\n")).unindent().add(",\n)").build())
+                            // A statement closed on its first line, so the entries are indented as a block rather than as its continuation.
+                            .initializer(CodeBlock.builder().add("«listOf(»\n").indent().add(entries.joinToCode(",\n")).unindent().add(",\n)").build())
                             .build(),
                     )
                     .build(),
