@@ -33,12 +33,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 /**
- * The form a layout-typed value is handled as, chosen from the classes the bytes processor generated and the `@Lacks`
- * on them: a form that was not generated, or lacks what a Bluetooth value needs, is passed over for the next one, in this
- * module a round after the bytes processor wrote them, and in another from the classpath.
+ * Whether a layout-typed value is handled as its VIEW or its DATA, chosen from the classes the bytes processor generated
+ * and the `@Lacks` on them: one that was not generated, or lacks what a Bluetooth value needs, is passed over for the next
+ * one, in this module a round after the bytes processor wrote them, and in another from the classpath.
  */
 @OptIn(ExperimentalCompilerApi::class)
-class FormChoiceTest {
+class GenerationChoiceTest {
 
     private val skipped = "was not generated; the bytes processor's warning on test.Measurement in this build and the generated " +
         "test.GeneratedBytesLayouts say why"
@@ -92,17 +92,17 @@ class FormChoiceTest {
         assertOneError(
             withBytes(definitions(layoutAs = "@LayoutAs(Generate.VIEW)")),
             "test.MeasurementCharacteristic.measurement is to be handled as the VIEW of test.Measurement by @LayoutAs(Generate.VIEW), but its VIEW " +
-                "$skipped. Name another form in @LayoutAs, or type the value as ByteArray",
+                "$skipped. Name Generate.DATA in @LayoutAs instead, or type the value as ByteArray",
         )
     }
 
     @Test
-    fun `a layout of this module whose only form is skipped is reported, and the rest is still generated`() {
+    fun `a layout of this module whose only generation is a skipped view is reported, and the rest is still generated`() {
         // The bytes processor writes no class for the layout, only its registry, which the wait is for.
         val compilation = withBytes(definitions(layout = "@BytesLayout(generate = [Generate.VIEW])"))
         assertOneError(
             compilation,
-            "test.MeasurementCharacteristic.measurement is typed by test.Measurement, which has no form a Bluetooth value can be read through: its VIEW " +
+            "test.MeasurementCharacteristic.measurement is typed by test.Measurement, which has no VIEW or DATA a Bluetooth value can be read through: its VIEW " +
                 "$skipped, and its DATA is not generated. Let test.Measurement generate one that can, or type the value as ByteArray",
         )
         assertContains(compilation.remote(), "public interface RemoteMeasurementCharacteristic")
@@ -208,7 +208,7 @@ class FormChoiceTest {
     }
 
     @Test
-    fun `forms of a layout of another module missing what a value needs are passed over for the DATA`() {
+    fun `views of layouts of another module missing what a value needs are passed over for the DATA`() {
         for (layoutAs in listOf("", "@LayoutAs(Generate.VIEW, Generate.DATA)")) {
             val compilation = crossModule(layoutAs)
             assertEquals(emptyList(), compilation.kspErrors, layoutAs)
@@ -219,10 +219,10 @@ class FormChoiceTest {
     }
 
     @Test
-    fun `forms of a layout of another module missing what a value needs are reported when asked for alone`() {
+    fun `views of layouts of another module missing what a value needs are reported when asked for alone`() {
         val errors = crossModule("@LayoutAs(Generate.VIEW)").kspErrors
         val skippedView = "test.LevelCharacteristic.skipped is to be handled as the VIEW of test.layouts.Skipped by @LayoutAs(Generate.VIEW), but " +
-            "test.layouts.Skipped, compiled in another module, generated only DATA. Generate VIEW for test.layouts.Skipped in that module, or name a form it " +
+            "test.layouts.Skipped, compiled in another module, generated only DATA. Generate VIEW for test.layouts.Skipped in that module, or name one it " +
             "generates in @LayoutAs"
         val stuffedView = "test.LevelCharacteristic.stuffed is to be handled as the VIEW of test.layouts.Stuffed by @LayoutAs(Generate.VIEW), but its VIEW " +
             "cannot read an attribute's bytes in place: it is byte-stuffed as a whole, so its view holds the frame unstuffed"

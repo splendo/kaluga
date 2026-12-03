@@ -33,7 +33,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 /**
- * `@LayoutAs` on a value typed by a `@BytesLayout`: one form is strict, several are an order of preference, and the
+ * `@LayoutAs` on a value typed by a `@BytesLayout`: one generation is strict, several are an order of preference, and the
  * value handled as DATA is serialized exactly as a value of a layout generating only DATA is.
  */
 @OptIn(ExperimentalCompilerApi::class)
@@ -134,7 +134,7 @@ class LayoutAsTest {
     }
 
     @Test
-    fun `an order of preference takes the first form the layout generates`() {
+    fun `an order of preference takes the first generation the layout has`() {
         val first = BluetoothCompilation(definitions(layoutAs = "@LayoutAs(Generate.DATA, Generate.VIEW)"))
         assertEquals(emptyList(), first.kspErrors)
         assertSerialized(first)
@@ -149,7 +149,7 @@ class LayoutAsTest {
     }
 
     @Test
-    fun `the forms a layout generates follow the module default of the bytes plugin`() {
+    fun `what a layout generates follows the module default of the bytes plugin`() {
         val dataByDefault = BluetoothCompilation(definitions(layoutAs = "@LayoutAs(Generate.DATA)"), options = mapOf("generate" to "DATA"))
         assertEquals(emptyList(), dataByDefault.kspErrors)
         assertSerialized(dataByDefault)
@@ -158,21 +158,21 @@ class LayoutAsTest {
         assertOneError(
             viewByDefault,
             "test.MeasurementCharacteristic.measurement is to be handled as the DATA of test.Measurement by @LayoutAs(Generate.DATA), but test.Measurement " +
-                "generates only VIEW. Generate DATA for test.Measurement, or name a form it generates in @LayoutAs",
+                "generates only VIEW. Generate DATA for test.Measurement, or name one it generates in @LayoutAs",
         )
     }
 
     @Test
-    fun `a strict form the layout does not generate is reported`() {
+    fun `a strict generation the layout does not have is reported`() {
         assertOneError(
             BluetoothCompilation(definitions(layout = "@BytesLayout(generate = [Generate.VIEW])", layoutAs = "@LayoutAs(Generate.DATA)")),
             "test.MeasurementCharacteristic.measurement is to be handled as the DATA of test.Measurement by @LayoutAs(Generate.DATA), but test.Measurement " +
-                "generates only VIEW. Generate DATA for test.Measurement, or name a form it generates in @LayoutAs",
+                "generates only VIEW. Generate DATA for test.Measurement, or name one it generates in @LayoutAs",
         )
         assertOneError(
             BluetoothCompilation(definitions(layout = "@BytesLayout(generate = [Generate.DATA])", layoutAs = "@LayoutAs(Generate.VIEW)")),
             "test.MeasurementCharacteristic.measurement is to be handled as the VIEW of test.Measurement by @LayoutAs(Generate.VIEW), but test.Measurement " +
-                "generates only DATA. Generate VIEW for test.Measurement, or name a form it generates in @LayoutAs",
+                "generates only DATA. Generate VIEW for test.Measurement, or name one it generates in @LayoutAs",
         )
     }
 
@@ -184,21 +184,21 @@ class LayoutAsTest {
             "@LayoutAs(Generate.DATA, Generate.VIEW), but none of them can be: its DATA is not generated, and its VIEW is not generated. " +
             "Let test.Measurement generate one that can, or type the value as ByteArray"
         assertEquals(1, errors.count { expected in it }, errors.joinToString("\n"))
-        val unannotated = "test.LabelDescriptor.label is typed by test.Measurement, which has no form a Bluetooth value can be read through: its VIEW is " +
+        val unannotated = "test.LabelDescriptor.label is typed by test.Measurement, which has no VIEW or DATA a Bluetooth value can be read through: its VIEW is " +
             "not generated, and its DATA is not generated. Let test.Measurement generate one that can, or type the value as ByteArray"
         assertEquals(1, errors.count { unannotated in it }, errors.joinToString("\n"))
     }
 
     @Test
-    fun `an empty or repeated list of forms is reported`() {
+    fun `an empty or repeated list of generations is reported`() {
         assertOneError(
             BluetoothCompilation(definitions(layoutAs = "@LayoutAs")),
-            "test.MeasurementCharacteristic.measurement is annotated @LayoutAs without a form. Name Generate.VIEW or Generate.DATA, or both in order of preference",
+            "test.MeasurementCharacteristic.measurement is annotated @LayoutAs without a generation. Name Generate.VIEW or Generate.DATA, or both in order of preference",
         )
         assertOneError(
             BluetoothCompilation(definitions(layoutAs = "@LayoutAs(Generate.DATA, Generate.VIEW, Generate.DATA)")),
             "test.MeasurementCharacteristic.measurement names Generate.DATA more than once in @LayoutAs(Generate.DATA, Generate.VIEW, Generate.DATA). " +
-                "Name each form once, in order of preference",
+                "Name each generation once, in order of preference",
         )
     }
 
@@ -268,15 +268,15 @@ class LayoutAsTest {
     }
 
     @Test
-    fun `the view of a layout stuffed as a whole is reported when no other form can be used`() {
+    fun `the view of a layout stuffed as a whole is reported when the DATA cannot be used instead`() {
         assertOneError(
             BluetoothCompilation(definitions(layout = "@BytesLayout\n@ByteStuffed", layoutAs = "@LayoutAs(Generate.VIEW)")),
             "test.MeasurementCharacteristic.measurement is to be handled as the VIEW of test.Measurement by @LayoutAs(Generate.VIEW), but its VIEW cannot " +
-                "read an attribute's bytes in place: it is byte-stuffed as a whole, so its view holds the frame unstuffed. Name another form in @LayoutAs, " +
+                "read an attribute's bytes in place: it is byte-stuffed as a whole, so its view holds the frame unstuffed. Name Generate.DATA in @LayoutAs instead, " +
                 "or type the value as ByteArray",
         )
         val viewOnly = BluetoothCompilation(definitions(layout = "@BytesLayout(generate = [Generate.VIEW])\n@ByteStuffed"))
-        val expected = "test.MeasurementCharacteristic.measurement is typed by test.Measurement, which has no form a Bluetooth value can be read through: its " +
+        val expected = "test.MeasurementCharacteristic.measurement is typed by test.Measurement, which has no VIEW or DATA a Bluetooth value can be read through: its " +
             "VIEW cannot read an attribute's bytes in place: it is byte-stuffed as a whole, so its view holds the frame unstuffed, and its DATA is not " +
             "generated. Let test.Measurement generate one that can, or type the value as ByteArray"
         assertEquals(1, viewOnly.kspErrors.count { expected in it }, viewOnly.kspErrors.joinToString("\n"))
@@ -411,12 +411,12 @@ class LayoutAsTest {
     }
 
     @Test
-    fun `a form a layout of another module did not generate is reported`() {
+    fun `a generation a layout of another module does not have is reported`() {
         assertOneError(
             crossModule(viewed = "", serialized = "@LayoutAs(Generate.VIEW)"),
             "test.LevelCharacteristic.serialized is to be handled as the VIEW of test.layouts.Serialized by @LayoutAs(Generate.VIEW), but " +
                 "test.layouts.Serialized, compiled in another module, generated only DATA. Generate VIEW for test.layouts.Serialized in that module, " +
-                "or name a form it generates in @LayoutAs",
+                "or name one it generates in @LayoutAs",
         )
     }
 }

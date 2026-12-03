@@ -15,7 +15,7 @@ The annotations fall into these groups:
 - **Advertising** — `@AdvertisingName(name)` (the local name a generated server advertises) and `@Advertising` (include a service's UUID in the advertisement)
 - **Access** — `@Readable`, `@Writable`, `@WritableWithoutResponse`, `@WritableSigned`, `@Notifiable`, `@Indicatable`, `@Encrypted`
 - **Naming** — `@BluetoothClientName(name)`, `@BluetoothServerName(name)` (override the generated type names)
-- **Values** — `@LayoutAs(forms)` (whether a value typed by a `@BytesLayout` is handled through the layout's view or serialized as its DATA)
+- **Values** — `@LayoutAs(generations)` (whether a value typed by a `@BytesLayout` is handled through the layout's view or serialized as its DATA)
 
 See [`Bluetooth.kt`](src/commonMain/kotlin/Bluetooth.kt) for the documented annotations, and the
 [code generation plugin README](../plugin/) for how to define a device and generate code from it.

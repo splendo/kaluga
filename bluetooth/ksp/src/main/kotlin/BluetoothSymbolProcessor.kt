@@ -66,7 +66,7 @@ class BluetoothSymbolProcessor(private val environment: SymbolProcessorEnvironme
             return emptyList()
         }
 
-        // What the bytes processor writes this round, and what each form of a layout cannot do, is read in the next.
+        // What the bytes processor writes this round, and what the DATA or VIEW of a layout cannot do, is read in the next.
         val awaited = options.layoutViews.writtenByBytesProcessor(pass)
         if (awaited.isNotEmpty()) {
             writtenByBytesProcessor += awaited

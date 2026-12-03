@@ -66,10 +66,10 @@ bytes {
 
 A generated view or frame that cannot do something a view usually does carries a `@Lacks` for each such
 `MissingFeature`, with the reason; a class without one lacks nothing. Code generated from the layout, such as the
-Bluetooth processor's, reads it to choose a form: from the classpath for a layout of another module, and from the
-generated sources a KSP round later for one of the same module. Which forms exist it learns from which classes do: a
-view skipped by `skipUnsupportedViews` has no class; the warning that skipped it says why, and so does the KDoc of the
-registry `<Prefix>BytesLayouts` of its package.
+Bluetooth processor's, reads it to choose between the layout's DATA and its view: from the classpath for a layout of
+another module, and from the generated sources a KSP round later for one of the same module. Which generations exist
+it learns from which classes do: a view skipped by `skipUnsupportedViews` has no class; the warning that skipped it
+says why, and so does the KDoc of the registry `<Prefix>BytesLayouts` of its package.
 
 ```kotlin
 @JvmInline

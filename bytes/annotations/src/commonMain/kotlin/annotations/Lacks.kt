@@ -32,8 +32,8 @@ enum class MissingFeature {
 
 /**
  * Written by the `com.splendo.kaluga.bytes.plugin` on a class it generated for a [BytesLayout] that cannot do [feature],
- * once for each such feature, so that code generated from the layout, in this module or another, can choose another
- * form. A class without it lacks nothing.
+ * once for each such feature, so that code generated from the layout, in this module or another, can choose the
+ * layout's other generation instead. A class without it lacks nothing.
  *
  * @property feature what the class cannot do.
  * @property reason why, as the processor puts it.

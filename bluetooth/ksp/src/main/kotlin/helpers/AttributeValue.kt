@@ -109,20 +109,20 @@ internal fun KSPropertyDeclaration.attributeValue(options: Options): AttributeVa
 }
 
 /**
- * Finds the `@BytesLayout` interfaces among the value types, what the bytes processor generated of each, and which form
- * each value is handled as.
+ * Finds the `@BytesLayout` interfaces among the value types, what the bytes processor generated of each, and whether
+ * each value is handled as its VIEW or its DATA.
  *
- * Which forms a layout has is read from which of its classes exist: on the classpath for a layout of another module,
- * and for one of this module among the sources the bytes processor wrote in an earlier round, which
+ * Which generations a layout has is read from which of its classes exist: on the classpath for a layout of another
+ * module, and for one of this module among the sources the bytes processor wrote in an earlier round, which
  * [writtenByBytesProcessor] waits for. A view that exists but cannot do what a Bluetooth value needs carries the bytes
  * processor's `@Lacks`. Before its classes exist, a layout of this module has what its annotation, or else
  * [defaultGenerate], the `generate` option the bytes plugin passes to every processor of the module, says, and its view
  * is known not to hold the encoded bytes when the layout is byte-stuffed as a whole. The generated classes are referred
  * to by the names the bytes processor gives them.
  *
- * A value is handled as the first form its `@LayoutAs` names, by default its view and else its DATA, that has what a
- * Bluetooth value needs: an implementation, and for a view the attribute's bytes in place. A single form is strict. A
- * type alias of a layout is that layout. What is wrong with a value is reported on its property.
+ * A value is handled as the first generation its `@LayoutAs` names, by default its view and else its DATA, that has
+ * what a Bluetooth value needs: an implementation, and for a view the attribute's bytes in place. A single generation
+ * is strict. A type alias of a layout is that layout. What is wrong with a value is reported on its property.
  *
  * @param skipUnsupportedViews the bytes plugin's `skipUnsupportedViews` option, which it always passes; null when the
  *   bytes plugin is not applied.
@@ -140,7 +140,7 @@ class LayoutViews internal constructor(
     private val logger: KSPLogger,
 ) {
 
-    /** Why a form of a layout cannot handle a Bluetooth value, completing "its VIEW ...". */
+    /** Why a generation of a layout cannot handle a Bluetooth value, completing "its VIEW ...". */
     private sealed class Unusable(val phrase: String) {
         class NotGenerated(isOwn: Boolean) : Unusable(if (isOwn) "is not generated" else "was not generated in its module")
 
@@ -209,25 +209,25 @@ class LayoutViews internal constructor(
             )
             return null
         }
-        val names = layoutAs?.forms() ?: DEFAULT_FORMS.map { it.name }
-        val asked = layoutAs?.let { "@LayoutAs(${names.joinToString { form -> "Generate.$form" }})" }
+        val names = layoutAs?.generations() ?: DEFAULT_GENERATIONS.map { it.name }
+        val asked = layoutAs?.let { "@LayoutAs(${names.joinToString { name -> "Generate.$name" }})" }
         if (asked != null && names.isEmpty()) {
-            error("$propertyName is annotated @LayoutAs without a form. Name Generate.VIEW or Generate.DATA, or both in order of preference", property)
+            error("$propertyName is annotated @LayoutAs without a generation. Name Generate.VIEW or Generate.DATA, or both in order of preference", property)
             return null
         }
         names.groupingBy { it }.eachCount().filterValues { it > 1 }.keys.firstOrNull()?.let { repeated ->
-            error("$propertyName names Generate.$repeated more than once in $asked. Name each form once, in order of preference", property)
+            error("$propertyName names Generate.$repeated more than once in $asked. Name each generation once, in order of preference", property)
             return null
         }
-        val forms = names.mapNotNull { name -> Generate.entries.firstOrNull { it.name == name } }
+        val generations = names.mapNotNull { name -> Generate.entries.firstOrNull { it.name == name } }
         val layout = layouts.getOrPut(qualifiedName) { layout(declaration, annotation, qualifiedName) }
-        return when (forms.firstOrNull { layout.unusable[it] == null }) {
+        return when (generations.firstOrNull { layout.unusable[it] == null }) {
             Generate.VIEW -> AttributeValue.View(layout.view)
 
             Generate.DATA -> AttributeValue.Serialized(layout.interfaceName, CodeBlock.of("%T.$INTERFACE_SERIALIZER", layout.data))
 
             null -> {
-                error(unusable(propertyName, layout, forms, asked), property)
+                error(unusable(propertyName, layout, generations, asked), property)
                 null
             }
         }
@@ -247,17 +247,17 @@ class LayoutViews internal constructor(
             null -> STUFFED_AS_A_WHOLE.takeIf { declaration.annotations.any { it.qualifiedName() in STUFFING } }
             else -> viewClass.lacks(MissingFeature.IN_PLACE_ENCODING)
         }
-        val unusable = Generate.entries.associateWith { form ->
-            val generated = if (written) (if (form == Generate.VIEW) viewClass else dataClass) != null else form.name in declared
+        val unusable = Generate.entries.associateWith { generation ->
+            val generated = if (written) (if (generation == Generate.VIEW) viewClass else dataClass) != null else generation.name in declared
             when {
-                !generated && written && form == Generate.VIEW && form.name in declared -> Unusable.Skipped(
+                !generated && written && generation == Generate.VIEW && generation.name in declared -> Unusable.Skipped(
                     qualifiedName,
                     "${interfaceName.packageName}.$registryPrefix$REGISTRY".removePrefix("."),
                 )
 
                 !generated -> Unusable.NotGenerated(isOwn)
 
-                form == Generate.VIEW && notInPlace != null -> Unusable.NotInPlace(notInPlace)
+                generation == Generate.VIEW && notInPlace != null -> Unusable.NotInPlace(notInPlace)
 
                 else -> null
             }
@@ -274,26 +274,29 @@ class LayoutViews internal constructor(
     private fun declaredGenerate(annotation: KSAnnotation): Set<String> =
         annotation.argument(GENERATE)?.takeUnless { it.origin == Origin.SYNTHETIC }?.enumEntries()?.toSet() ?: defaultGenerate
 
-    private fun unusable(propertyName: String, layout: Layout, forms: List<Generate>, asked: String?): String {
+    private fun unusable(propertyName: String, layout: Layout, generations: List<Generate>, asked: String?): String {
         val name = layout.qualifiedName
-        val single = forms.singleOrNull()?.takeIf { asked != null }
-        val reasons = forms.joinToString(", and ") { "its $it ${layout.unusable.getValue(it)!!.phrase}" }
+        val single = generations.singleOrNull()?.takeIf { asked != null }
+        val reasons = generations.joinToString(", and ") { "its $it ${layout.unusable.getValue(it)!!.phrase}" }
         return when {
             single != null && layout.unusable[single] is Unusable.NotGenerated -> {
                 val generated = layout.generated.takeIf { it.isNotEmpty() }?.joinToString(prefix = "only ") ?: "neither DATA nor VIEW"
                 val generates = if (layout.isOwn) "$name generates $generated" else "$name, compiled in another module, generated $generated"
                 val where = if (layout.isOwn) "" else " in that module"
-                "$propertyName is to be handled as the $single of $name by $asked, but $generates. Generate $single for $name$where, or name a form it generates in @LayoutAs"
+                "$propertyName is to be handled as the $single of $name by $asked, but $generates. Generate $single for $name$where, or name one it generates in @LayoutAs"
             }
 
-            single != null -> "$propertyName is to be handled as the $single of $name by $asked, but $reasons. Name another form in @LayoutAs, or type the value as ByteArray"
+            single != null -> {
+                val other = Generate.entries.first { it != single }
+                "$propertyName is to be handled as the $single of $name by $asked, but $reasons. Name Generate.$other in @LayoutAs instead, or type the value as ByteArray"
+            }
 
             asked != null ->
-                "$propertyName is to be handled as ${forms.joinToString(", else ") { "the $it" }} of $name by $asked, but none of them can be: $reasons. " +
+                "$propertyName is to be handled as ${generations.joinToString(", else ") { "the $it" }} of $name by $asked, but none of them can be: $reasons. " +
                     "Let $name generate one that can, or type the value as ByteArray"
 
             else ->
-                "$propertyName is typed by $name, which has no form a Bluetooth value can be read through: $reasons. " +
+                "$propertyName is typed by $name, which has no VIEW or DATA a Bluetooth value can be read through: $reasons. " +
                     "Let $name generate one that can, or type the value as ByteArray"
         }
     }
@@ -304,7 +307,7 @@ class LayoutViews internal constructor(
 
     private fun KSAnnotation.qualifiedName(): String? = annotationType.resolve().declaration.qualifiedName?.asString()
 
-    private fun KSAnnotation.forms(): List<String> = argument(FORMS)?.enumEntries().orEmpty()
+    private fun KSAnnotation.generations(): List<String> = argument(GENERATIONS)?.enumEntries().orEmpty()
 
     private fun KSValueArgument.enumEntries(): List<String> = ((value as? List<*>) ?: listOfNotNull(value)).mapNotNull {
         (it as? KSType)?.declaration?.simpleName?.asString() ?: (it as? KSClassDeclaration)?.simpleName?.asString()
@@ -340,7 +343,7 @@ class LayoutViews internal constructor(
         private val LACKS = Lacks::class.qualifiedName
         private val STUFFING = listOf(ByteStuffed::class, ByteStuffedXor::class, ByteStuffedSlip::class, ByteStuffedCobs::class).map { it.qualifiedName }
         private const val GENERATE = "generate"
-        private const val FORMS = "forms"
+        private const val GENERATIONS = "generations"
         private const val FEATURE = "feature"
         private const val REASON = "reason"
         private const val INTERFACE_SERIALIZER = "InterfaceSerializer"
@@ -348,6 +351,6 @@ class LayoutViews internal constructor(
         private const val FRAME = "Frame"
         private const val DATA = "Data"
 
-        private val DEFAULT_FORMS = listOf(Generate.VIEW, Generate.DATA)
+        private val DEFAULT_GENERATIONS = listOf(Generate.VIEW, Generate.DATA)
     }
 }

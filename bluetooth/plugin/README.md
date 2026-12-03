@@ -88,7 +88,7 @@ See the [annotations](../annotations/src/commonMain/kotlin/Bluetooth.kt) for the
 - **Advertising:** `@AdvertisingName(name)` (the server's local name), `@Advertising` (include a service's UUID in the advertisement)
 - **Access:** `@Readable`, `@Writable`, `@WritableWithoutResponse`, `@WritableSigned`, `@Notifiable`, `@Indicatable`, `@Encrypted`
 - **Naming:** `@BluetoothClientName(name)`, `@BluetoothServerName(name)` (override the generated type names)
-- **Values:** `@LayoutAs(forms)` (handle a value typed by a `@BytesLayout` through its view or as its DATA; see [below](#values-typed-by-a-byteslayout))
+- **Values:** `@LayoutAs(generations)` (handle a value typed by a `@BytesLayout` through its view or as its DATA; see [below](#values-typed-by-a-byteslayout))
 
 ## Configuring generation
 
@@ -225,8 +225,9 @@ and what a view records it cannot do with `@Lacks` (see
 generated and reads the attribute's bytes in place; otherwise the layout's DATA is, keeping
 the interface type and serializing through its `XData.InterfaceSerializer`. So a layout that generates only DATA, a
 layout byte-stuffed as a whole (whose view holds the frame unstuffed), and one whose view `skipUnsupportedViews` skipped
-are all serialized, and one with no form left is reported, with why each form was passed over; for a skipped view, the
-bytes processor's warning in the same build and the `<Prefix>BytesLayouts` it generates in the layout's package say why.
+are all serialized, and one with neither a usable view nor DATA is reported, with why each was passed over; for a
+skipped view, the bytes processor's warning in the same build and the `<Prefix>BytesLayouts` it generates in the
+layout's package say why.
 
 `@LayoutAs` chooses this for one value. A layout that generates both is then serialized for that value, while its other
 values keep the view:
@@ -245,11 +246,11 @@ interface ZoneCharacteristic {
 ```
 
 A value handled as DATA gets what a value of a DATA-only layout gets: its notifications are a `Flow<HeartRate>` of
-decoded values, with no `zoneBytes` or `collectZone`. One form is strict and fails the build, saying why, when it
+decoded values, with no `zoneBytes` or `collectZone`. One generation is strict and fails the build, saying why, when it
 cannot be used; several, such as `@LayoutAs(Generate.DATA, Generate.VIEW)`, are tried in order and only fail when none
 of them can. A value without `@LayoutAs` is handled as `@LayoutAs(Generate.VIEW, Generate.DATA)`.
 
-The forms of a layout of another module are read from its classes on the classpath. Those of a layout of this module
+The generations of a layout of another module are read from its classes on the classpath. Those of a layout of this module
 are read from the classes the bytes processor generates in the same KSP run, so this processor waits a round for them;
 the bytes processor writes at least its registry in a round in which it has layouts, so that round comes.
 
