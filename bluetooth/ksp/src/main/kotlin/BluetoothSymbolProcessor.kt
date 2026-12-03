@@ -25,13 +25,16 @@ import com.google.devtools.ksp.processing.SymbolProcessorEnvironment
 import com.google.devtools.ksp.processing.SymbolProcessorProvider
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSClassDeclaration
+import com.google.devtools.ksp.symbol.KSPropertyDeclaration
 import com.splendo.kaluga.bluetooth.annotations.Bluetooth
 import com.splendo.kaluga.bluetooth.annotations.BluetoothCharacteristic
 import com.splendo.kaluga.bluetooth.annotations.BluetoothClientName
 import com.splendo.kaluga.bluetooth.annotations.BluetoothDescriptor
 import com.splendo.kaluga.bluetooth.annotations.BluetoothServerName
 import com.splendo.kaluga.bluetooth.annotations.BluetoothService
+import com.splendo.kaluga.bluetooth.annotations.LayoutAs
 import com.splendo.kaluga.bluetooth.ksp.helpers.NameHelper
+import com.splendo.kaluga.bluetooth.ksp.helpers.attributeValue
 import com.splendo.kaluga.ksp.processor.KspPass
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.FileSpec
@@ -44,9 +47,11 @@ class BluetoothSymbolProcessor(private val environment: SymbolProcessorEnvironme
 
     private val pass = KspPass(environment)
 
+    private val writtenByBytesProcessor = mutableSetOf<String>()
+
     override fun process(resolver: Resolver): List<KSAnnotated> {
         // Built per round, as the layouts it looks up are only valid in the round's resolver.
-        val options = Options(environment, resolver)
+        val options = Options(environment, resolver, writtenByBytesProcessor.toSet())
         for ((key, value) in environment.options.entries) {
             logger.warn("\t$key = $value")
         }
@@ -59,6 +64,14 @@ class BluetoothSymbolProcessor(private val environment: SymbolProcessorEnvironme
                 "apiPackage must equal generatedPackage when a module generates both the API and an implementation; use apiOnly() or useExternalApi() to split them across modules.",
             )
             return emptyList()
+        }
+
+        // What the bytes processor writes this round, and what each form of a layout cannot do, is read in the next.
+        val awaited = options.layoutViews.writtenByBytesProcessor(pass)
+        if (awaited.isNotEmpty()) {
+            writtenByBytesProcessor += awaited
+            return listOf(Bluetooth::class, BluetoothService::class, BluetoothCharacteristic::class, BluetoothDescriptor::class, LayoutAs::class)
+                .flatMap { resolver.getSymbolsWithAnnotation(it.java.name) }
         }
 
         // distinctBy guards against KSP returning the same symbol more than once in certain
@@ -89,6 +102,10 @@ class BluetoothSymbolProcessor(private val environment: SymbolProcessorEnvironme
         descriptorDeclarations.forEach { descriptorDeclaration ->
             descriptorDeclaration.generateBluetoothDescriptorFile(descriptorDeclaration.getAnnotationsByType(BluetoothDescriptor::class).first(), options)
         }
+        // Reports a @LayoutAs on a property that is not an attribute's value, which no builder reads.
+        resolver.getSymbolsWithAnnotation(LayoutAs::class.java.name).filterIsInstance<KSPropertyDeclaration>().filter { property ->
+            pass.owns(property) && (property.parentDeclaration as? KSClassDeclaration)?.let(options::isFromExternalSource) != true
+        }.forEach { it.attributeValue(options) }
         return emptyList()
     }
 

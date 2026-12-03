@@ -34,8 +34,11 @@ data class Options(
     val externalSources: List<String>,
     val layoutViews: LayoutViews,
 ) {
-    /** The options of [environment], looking up layouts with [resolver], which is only valid in its own round. */
-    constructor(environment: SymbolProcessorEnvironment, resolver: Resolver) : this(
+    /**
+     * The options of [environment], looking up layouts with [resolver], which is only valid in its own round, after the
+     * bytes processor wrote the classes of the layouts named [writtenByBytesProcessor] in an earlier one.
+     */
+    constructor(environment: SymbolProcessorEnvironment, resolver: Resolver, writtenByBytesProcessor: Set<String>) : this(
         environment.options["target"].orEmpty().split(",").contains("CLIENT"),
         environment.options["target"].orEmpty().split(",").contains("SERVER"),
         environment.options["generateApi"] != "false",
@@ -45,7 +48,14 @@ data class Options(
         environment.options["generatedPackage"]?.takeIf { it.isNotBlank() },
         environment.options["apiPackage"]?.takeIf { it.isNotBlank() },
         environment.options["externalSources"].orEmpty().split(":").filter { it.isNotBlank() },
-        LayoutViews(resolver, LayoutViews.defaultGenerate(environment.options[LayoutViews.GENERATE_OPTION]), environment.logger),
+        LayoutViews(
+            resolver,
+            LayoutViews.defaultGenerate(environment.options[LayoutViews.GENERATE_OPTION]),
+            environment.options[LayoutViews.SKIP_UNSUPPORTED_VIEWS_OPTION],
+            writtenByBytesProcessor,
+            environment.options[LayoutViews.REGISTRY_PREFIX_OPTION]?.takeIf { it.isNotBlank() } ?: LayoutViews.DEFAULT_REGISTRY_PREFIX,
+            environment.logger,
+        ),
     )
 
     /** The package in which generated code is placed, falling back to [defaultPackage] when not configured. */

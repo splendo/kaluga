@@ -26,9 +26,21 @@ import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSPropertyDeclaration
 import com.google.devtools.ksp.symbol.KSType
 import com.google.devtools.ksp.symbol.KSTypeAlias
+import com.google.devtools.ksp.symbol.KSValueArgument
 import com.google.devtools.ksp.symbol.Modifier
 import com.google.devtools.ksp.symbol.Origin
+import com.splendo.kaluga.bluetooth.annotations.LayoutAs
 import com.splendo.kaluga.bluetooth.ksp.Options
+import com.google.devtools.ksp.validate
+import com.splendo.kaluga.bytes.annotations.ByteStuffed
+import com.splendo.kaluga.bytes.annotations.ByteStuffedCobs
+import com.splendo.kaluga.bytes.annotations.ByteStuffedSlip
+import com.splendo.kaluga.bytes.annotations.ByteStuffedXor
+import com.splendo.kaluga.bytes.annotations.BytesLayout
+import com.splendo.kaluga.bytes.annotations.Generate
+import com.splendo.kaluga.bytes.annotations.Lacks
+import com.splendo.kaluga.bytes.annotations.MissingFeature
+import com.splendo.kaluga.ksp.processor.KspPass
 import com.squareup.kotlinpoet.BYTE_ARRAY
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
@@ -90,84 +102,213 @@ internal sealed class AttributeValue {
 internal fun KSPropertyDeclaration.attributeValue(options: Options): AttributeValue {
     val type = type.resolve()
     val typeName = type.toTypeName()
-    return when {
-        typeName == BYTE_ARRAY -> AttributeValue.Bytes
-        else -> options.layoutViews.valueOf(this, type) ?: AttributeValue.Serialized(typeName, typeName.serializer())
+    return options.layoutViews.valueOf(this, type) ?: when (typeName) {
+        BYTE_ARRAY -> AttributeValue.Bytes
+        else -> AttributeValue.Serialized(typeName, typeName.serializer())
     }
 }
 
 /**
- * Finds the `@BytesLayout` interfaces among the value types and what the bytes processor generates for them.
+ * Finds the `@BytesLayout` interfaces among the value types, what the bytes processor generated of each, and which form
+ * each value is handled as.
  *
- * The generated view is referred to by the name the bytes processor gives it rather than looked up, as it is
- * generated in the same KSP round as this processor's code. What a layout of this module generates is read from its
- * annotation, or else from [defaultGenerate], the `generate` option the bytes plugin passes to every processor of the
- * module. A layout compiled into another module generated whatever of it is on the classpath. A type alias of a layout
- * is that layout. A nullable layout-typed value is reported on its property.
+ * Which forms a layout has is read from which of its classes exist: on the classpath for a layout of another module,
+ * and for one of this module among the sources the bytes processor wrote in an earlier round, which
+ * [writtenByBytesProcessor] waits for. A view that exists but cannot do what a Bluetooth value needs carries the bytes
+ * processor's `@Lacks`. Before its classes exist, a layout of this module has what its annotation, or else
+ * [defaultGenerate], the `generate` option the bytes plugin passes to every processor of the module, says, and its view
+ * is known not to hold the encoded bytes when the layout is byte-stuffed as a whole. The generated classes are referred
+ * to by the names the bytes processor gives them.
+ *
+ * A value is handled as the first form its `@LayoutAs` names, by default its view and else its DATA, that has what a
+ * Bluetooth value needs: an implementation, and for a view the attribute's bytes in place. A single form is strict. A
+ * type alias of a layout is that layout. What is wrong with a value is reported on its property.
+ *
+ * @param skipUnsupportedViews the bytes plugin's `skipUnsupportedViews` option, which it always passes; null when the
+ *   bytes plugin is not applied.
+ * @param writtenByBytesProcessor the qualified names of the layouts of this module the bytes processor wrote the classes
+ *   of in an earlier round: such a layout generated those of its classes that are there, as one of another module does.
+ * @param registryPrefix the bytes plugin's `registryPrefix` option, which starts the name of the registry the bytes
+ *   processor writes in each package, noting the views it skipped there.
  */
-class LayoutViews internal constructor(private val resolver: Resolver, private val defaultGenerate: Set<String>, private val logger: KSPLogger) {
+class LayoutViews internal constructor(
+    private val resolver: Resolver,
+    private val defaultGenerate: Set<String>,
+    private val skipUnsupportedViews: String?,
+    private val writtenByBytesProcessor: Set<String>,
+    private val registryPrefix: String,
+    private val logger: KSPLogger,
+) {
 
+    /** Why a form of a layout cannot handle a Bluetooth value, completing "its VIEW ...". */
+    private sealed class Unusable(val phrase: String) {
+        class NotGenerated(isOwn: Boolean) : Unusable(if (isOwn) "is not generated" else "was not generated in its module")
+
+        // The bytes processor gives the reason in its warning and in the registry of the layout's package.
+        class Skipped(layout: String, registry: String) :
+            Unusable("was not generated; the bytes processor's warning on $layout in this build and the generated $registry say why")
+        class NotInPlace(reason: String) : Unusable("cannot read an attribute's bytes in place: $reason")
+    }
+
+    private class Layout(
+        val qualifiedName: String,
+        val interfaceName: ClassName,
+        val view: ClassName,
+        val data: ClassName,
+        val isOwn: Boolean,
+        val unusable: Map<Generate, Unusable?>,
+    ) {
+        val generated: List<Generate> get() = Generate.entries.filter { unusable[it] !is Unusable.NotGenerated && unusable[it] !is Unusable.Skipped }
+    }
+
+    private val layouts = mutableMapOf<String, Layout>()
     private val values = mutableMapOf<String, AttributeValue?>()
-    private val nullableProperties = mutableSetOf<String>()
+
+    /**
+     * The qualified names of the layouts of this module the bytes processor writes the classes of in this round, so that
+     * this processor reads them in the next. The bytes processor writes a file in every round in which it has layouts
+     * of its own, so that next round comes.
+     */
+    internal fun writtenByBytesProcessor(pass: KspPass): Set<String> {
+        if (skipUnsupportedViews == null) return emptySet()
+        val annotated = resolver.getSymbolsWithAnnotation(BYTES_LAYOUT).toList()
+        // The bytes processor defers every layout while one of them waits for a type still to be generated.
+        if (annotated.any { !it.validate() }) return emptySet()
+        return annotated.filterIsInstance<KSClassDeclaration>().filter { it.classKind == ClassKind.INTERFACE && pass.owns(it) }.mapNotNull { it.qualifiedName?.asString() }.toSet()
+    }
 
     internal fun valueOf(property: KSPropertyDeclaration, type: KSType): AttributeValue? {
+        val propertyName = property.qualifiedName?.asString() ?: property.simpleName.asString()
+        // Every builder of the property asks for its value, so what is wrong with it is reported once.
+        if (propertyName in values) return values[propertyName]
+        return resolve(property, propertyName, type).also { values[propertyName] = it }
+    }
+
+    private fun resolve(property: KSPropertyDeclaration, propertyName: String, type: KSType): AttributeValue? {
+        val layoutAs = property.annotations.firstOrNull { it.qualifiedName() == LAYOUT_AS }
         val expanded = type.withoutAliases()
-        val declaration = expanded.declaration as? KSClassDeclaration ?: return null
-        if (declaration.classKind != ClassKind.INTERFACE) return null
-        val annotation = declaration.annotations.firstOrNull { it.qualifiedName() == BYTES_LAYOUT } ?: return null
-        val qualifiedName = declaration.qualifiedName?.asString() ?: return null
-        if (expanded.isMarkedNullable) {
-            val propertyName = property.qualifiedName?.asString() ?: property.simpleName.asString()
-            // Every builder of the property asks for its value, so it is reported once.
-            if (nullableProperties.add(propertyName)) {
-                logger.error(
-                    "$propertyName is typed by the nullable layout $qualifiedName?, but a layout-typed value cannot be nullable: " +
-                        "the layout is the attribute's bytes, which hold no null. Type it as ${declaration.simpleName.asString()}; a read that " +
-                        "fails already yields null as its valueOrNull, and a part of the value that may be absent belongs in the layout itself",
+        val declaration = (expanded.declaration as? KSClassDeclaration)?.takeIf { it.classKind == ClassKind.INTERFACE }
+        val annotation = declaration?.annotations?.firstOrNull { it.qualifiedName() == BYTES_LAYOUT }
+        val qualifiedName = declaration?.qualifiedName?.asString()
+        if (declaration == null || annotation == null || qualifiedName == null) {
+            if (layoutAs != null) {
+                error(
+                    "$propertyName is annotated @LayoutAs, but its type ${type.declaration.qualifiedName?.asString() ?: type} is not a @BytesLayout " +
+                        "interface, which is what has a VIEW or DATA to handle a value as. Remove @LayoutAs, or type the value by a layout",
                     property,
                 )
             }
             return null
         }
-        return values.getOrPut(qualifiedName) {
-            val interfaceName = declaration.toClassName()
-            fun generated(suffix: String) = ClassName(interfaceName.packageName, interfaceName.simpleNames.joinToString("") + suffix)
-            val view = generated(if (Modifier.SEALED in declaration.modifiers) FRAME else VIEW)
-            val data = generated(DATA)
-            val generate = when {
-                declaration.containingFile == null -> setOfNotNull(
-                    Generate.VIEW.takeIf { resolver.getClassDeclarationByName(view.canonicalName) != null },
-                    Generate.DATA.takeIf { resolver.getClassDeclarationByName(data.canonicalName) != null },
-                )
+        if (expanded.isMarkedNullable) {
+            error(
+                "$propertyName is typed by the nullable layout $qualifiedName?, but a layout-typed value cannot be nullable: " +
+                    "the layout is the attribute's bytes, which hold no null. Type it as ${declaration.simpleName.asString()}; a read that " +
+                    "fails already yields null as its valueOrNull, and a part of the value that may be absent belongs in the layout itself",
+                property,
+            )
+            return null
+        }
+        val names = layoutAs?.forms() ?: DEFAULT_FORMS.map { it.name }
+        val asked = layoutAs?.let { "@LayoutAs(${names.joinToString { form -> "Generate.$form" }})" }
+        if (asked != null && names.isEmpty()) {
+            error("$propertyName is annotated @LayoutAs without a form. Name Generate.VIEW or Generate.DATA, or both in order of preference", property)
+            return null
+        }
+        names.groupingBy { it }.eachCount().filterValues { it > 1 }.keys.firstOrNull()?.let { repeated ->
+            error("$propertyName names Generate.$repeated more than once in $asked. Name each form once, in order of preference", property)
+            return null
+        }
+        val forms = names.mapNotNull { name -> Generate.entries.firstOrNull { it.name == name } }
+        val layout = layouts.getOrPut(qualifiedName) { layout(declaration, annotation, qualifiedName) }
+        return when (forms.firstOrNull { layout.unusable[it] == null }) {
+            Generate.VIEW -> AttributeValue.View(layout.view)
 
-                else -> annotation.arguments.firstOrNull { it.name?.asString() == GENERATE }?.takeUnless { it.origin == Origin.SYNTHETIC }?.let { argument ->
-                    (argument.value as? List<*>).orEmpty().mapNotNull {
-                        (it as? KSType)?.declaration?.simpleName?.asString() ?: (it as? KSClassDeclaration)?.simpleName?.asString()
-                    }.toSet()
-                } ?: defaultGenerate
-            }
-            when {
-                Generate.VIEW in generate && declaration.annotations.any { it.qualifiedName() == BYTE_STUFFED } -> {
-                    logger.error(
-                        "$qualifiedName is @ByteStuffed, so its view cannot read an attribute's bytes in place. Generate only DATA for it, or type the value as ByteArray",
-                        declaration,
-                    )
-                    null
-                }
+            Generate.DATA -> AttributeValue.Serialized(layout.interfaceName, CodeBlock.of("%T.$INTERFACE_SERIALIZER", layout.data))
 
-                Generate.VIEW in generate -> AttributeValue.View(view)
-
-                Generate.DATA in generate -> AttributeValue.Serialized(interfaceName, CodeBlock.of("%T.$INTERFACE_SERIALIZER", data))
-
-                else -> {
-                    logger.error("$qualifiedName generates neither DATA nor VIEW that a Bluetooth value could be read through", declaration)
-                    null
-                }
+            null -> {
+                error(unusable(propertyName, layout, forms, asked), property)
+                null
             }
         }
     }
 
+    private fun layout(declaration: KSClassDeclaration, annotation: KSAnnotation, qualifiedName: String): Layout {
+        val interfaceName = declaration.toClassName()
+        fun generated(suffix: String) = ClassName(interfaceName.packageName, interfaceName.simpleNames.joinToString("") + suffix)
+        val view = generated(if (Modifier.SEALED in declaration.modifiers) FRAME else VIEW)
+        val data = generated(DATA)
+        val isOwn = declaration.containingFile != null
+        val viewClass = resolver.getClassDeclarationByName(view.canonicalName)
+        val dataClass = resolver.getClassDeclarationByName(data.canonicalName)
+        val declared = if (isOwn) declaredGenerate(annotation) else emptySet()
+        val written = !isOwn || qualifiedName in writtenByBytesProcessor
+        val notInPlace = when (viewClass) {
+            null -> STUFFED_AS_A_WHOLE.takeIf { declaration.annotations.any { it.qualifiedName() in STUFFING } }
+            else -> viewClass.lacks(MissingFeature.IN_PLACE_ENCODING)
+        }
+        val unusable = Generate.entries.associateWith { form ->
+            val generated = if (written) (if (form == Generate.VIEW) viewClass else dataClass) != null else form.name in declared
+            when {
+                !generated && written && form == Generate.VIEW && form.name in declared -> Unusable.Skipped(
+                    qualifiedName,
+                    "${interfaceName.packageName}.$registryPrefix$REGISTRY".removePrefix("."),
+                )
+
+                !generated -> Unusable.NotGenerated(isOwn)
+
+                form == Generate.VIEW && notInPlace != null -> Unusable.NotInPlace(notInPlace)
+
+                else -> null
+            }
+        }
+        return Layout(qualifiedName, interfaceName, view, data, isOwn, unusable)
+    }
+
+    /** The reason this generated class gives for lacking [feature] in its `@Lacks`, or null when it does not lack it. */
+    private fun KSClassDeclaration.lacks(feature: MissingFeature): String? = annotations.filter { it.qualifiedName() == LACKS }
+        .firstOrNull { it.argument(FEATURE)?.enumEntries()?.singleOrNull() == feature.name }?.let { it.argument(REASON)?.value as? String }
+
+    private fun KSAnnotation.argument(name: String): KSValueArgument? = arguments.firstOrNull { it.name?.asString() == name }
+
+    private fun declaredGenerate(annotation: KSAnnotation): Set<String> =
+        annotation.argument(GENERATE)?.takeUnless { it.origin == Origin.SYNTHETIC }?.enumEntries()?.toSet() ?: defaultGenerate
+
+    private fun unusable(propertyName: String, layout: Layout, forms: List<Generate>, asked: String?): String {
+        val name = layout.qualifiedName
+        val single = forms.singleOrNull()?.takeIf { asked != null }
+        val reasons = forms.joinToString(", and ") { "its $it ${layout.unusable.getValue(it)!!.phrase}" }
+        return when {
+            single != null && layout.unusable[single] is Unusable.NotGenerated -> {
+                val generated = layout.generated.takeIf { it.isNotEmpty() }?.joinToString(prefix = "only ") ?: "neither DATA nor VIEW"
+                val generates = if (layout.isOwn) "$name generates $generated" else "$name, compiled in another module, generated $generated"
+                val where = if (layout.isOwn) "" else " in that module"
+                "$propertyName is to be handled as the $single of $name by $asked, but $generates. Generate $single for $name$where, or name a form it generates in @LayoutAs"
+            }
+
+            single != null -> "$propertyName is to be handled as the $single of $name by $asked, but $reasons. Name another form in @LayoutAs, or type the value as ByteArray"
+
+            asked != null ->
+                "$propertyName is to be handled as ${forms.joinToString(", else ") { "the $it" }} of $name by $asked, but none of them can be: $reasons. " +
+                    "Let $name generate one that can, or type the value as ByteArray"
+
+            else ->
+                "$propertyName is typed by $name, which has no form a Bluetooth value can be read through: $reasons. " +
+                    "Let $name generate one that can, or type the value as ByteArray"
+        }
+    }
+
+    private fun error(message: String, property: KSPropertyDeclaration) {
+        logger.error(message, property)
+    }
+
     private fun KSAnnotation.qualifiedName(): String? = annotationType.resolve().declaration.qualifiedName?.asString()
+
+    private fun KSAnnotation.forms(): List<String> = argument(FORMS)?.enumEntries().orEmpty()
+
+    private fun KSValueArgument.enumEntries(): List<String> = ((value as? List<*>) ?: listOfNotNull(value)).mapNotNull {
+        (it as? KSType)?.declaration?.simpleName?.asString() ?: (it as? KSClassDeclaration)?.simpleName?.asString()
+    }
 
     // The `?` of a use is on the alias, not on the type the alias names.
     private tailrec fun KSType.withoutAliases(): KSType {
@@ -180,20 +321,33 @@ class LayoutViews internal constructor(private val resolver: Resolver, private v
         /** The bytes plugin's option for what a layout generates without its own `generate`; the bytes processor's default without it. */
         internal const val GENERATE_OPTION = "generate"
 
-        internal fun defaultGenerate(option: String?): Set<String> =
-            option?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: setOf(Generate.DATA, Generate.VIEW)
+        /** The bytes plugin's option for whether an unsupported view is skipped, which tells it is applied. */
+        internal const val SKIP_UNSUPPORTED_VIEWS_OPTION = "skipUnsupportedViews"
 
-        private const val BYTES_LAYOUT = "com.splendo.kaluga.bytes.annotations.BytesLayout"
-        private const val BYTE_STUFFED = "com.splendo.kaluga.bytes.annotations.ByteStuffed"
+        /** The bytes plugin's option starting the name of each registry the bytes processor writes; the processor's default without it. */
+        internal const val REGISTRY_PREFIX_OPTION = "registryPrefix"
+        internal const val DEFAULT_REGISTRY_PREFIX = "Generated"
+        private const val REGISTRY = "BytesLayouts"
+
+        internal fun defaultGenerate(option: String?): Set<String> =
+            option?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: setOf(Generate.DATA.name, Generate.VIEW.name)
+
+        /** What the bytes processor records for a view of a layout byte-stuffed as a whole. */
+        private const val STUFFED_AS_A_WHOLE = "it is byte-stuffed as a whole, so its view holds the frame unstuffed"
+
+        private val LAYOUT_AS = LayoutAs::class.qualifiedName
+        private val BYTES_LAYOUT = BytesLayout::class.qualifiedName!!
+        private val LACKS = Lacks::class.qualifiedName
+        private val STUFFING = listOf(ByteStuffed::class, ByteStuffedXor::class, ByteStuffedSlip::class, ByteStuffedCobs::class).map { it.qualifiedName }
         private const val GENERATE = "generate"
+        private const val FORMS = "forms"
+        private const val FEATURE = "feature"
+        private const val REASON = "reason"
         private const val INTERFACE_SERIALIZER = "InterfaceSerializer"
         private const val VIEW = "View"
         private const val FRAME = "Frame"
         private const val DATA = "Data"
 
-        private object Generate {
-            const val DATA = "DATA"
-            const val VIEW = "VIEW"
-        }
+        private val DEFAULT_FORMS = listOf(Generate.VIEW, Generate.DATA)
     }
 }
