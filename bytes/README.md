@@ -17,5 +17,6 @@ This is a feature group of [Kaluga](https://github.com/splendo/kaluga), containi
 | [layout](layout/) | Compiling and validating byte-packed wire layouts | `com.splendo.kaluga.bytes:layout` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [serialization](serialization/) | `BytesFormat`, a Kotlin Serialization format for byte-packed wire layouts | `com.splendo.kaluga.bytes:serialization` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [view](view/) | Runtime support for the zero-copy views generated from `@BytesLayout` interfaces | `com.splendo.kaluga.bytes:view` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [schema](schema/) | The `kaluga-bytes-layout` format of exported layouts, and a model to read and write it | `com.splendo.kaluga.bytes:schema` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ksp](ksp/) | KSP processor that generates data classes and zero-copy views from `@BytesLayout` interfaces (build-time) | `com.splendo.kaluga.bytes:ksp` |  |  | ✅ |  |  |  |  |  |
 | [plugin](plugin/) | Gradle plugin wiring up the bytes code generation (build-time) | `com.splendo.kaluga.bytes.plugin` |  |  | ✅ |  |  |  |  |  |

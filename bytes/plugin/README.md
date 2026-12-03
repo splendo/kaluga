@@ -54,6 +54,7 @@ import com.splendo.kaluga.bytes.plugin.Generate
 bytes {
     generate.set(setOf(Generate.DATA)) // module-wide default; an interface's own @BytesLayout(generate = [...]) overrides it
     skipUnsupportedViews.set(true)
+    exportSchema.set(true)
 }
 ```
 
@@ -61,6 +62,11 @@ bytes {
 |---|---|---|
 | `generate` | `[DATA, VIEW]` | Module-wide default for which implementations to generate from a `@BytesLayout` interface without its own `generate` override. Must not be empty. |
 | `skipUnsupportedViews` | `false` | When `true`, a layout using a feature VIEW generation does not support yet gets no view and a build warning; otherwise it fails the build. |
+| `exportSchema` | `false` | When `true`, each KSP pass also writes the layouts it generates as `bytes-layouts.json` among its generated resources, see [Schema export](#schema-export). |
+
+## Schema export
+
+With `exportSchema`, the module's layouts are also written as a schema a codec generator in another language reads: the `kaluga-bytes-layout` JSON format, described in [ksp](../ksp/#schema-export). The common layouts land in `build/generated/ksp/metadata/commonMain/resources/bytes-layouts.json` after `kspCommonMainKotlinMetadata` (or, with a single target, in that target's pass's resources); a target's own layouts land in its pass's resources. The file is built output, not a source: a consumer copies it from there, for instance with a task that depends on the KSP task and copies the file into its own tree, or takes it from the resources of the published artifact.
 
 ## Example
 

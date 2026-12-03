@@ -141,6 +141,7 @@ Control how lists and maps are prefixed, terminated and their items/keys/values 
 - `@NullTerminated` — Terminate with 0x00 instead of a length prefix.
 - `@Count(count)` — Always exactly `count` items (entries for a map), with no length prefix or terminator, so the collection can sit anywhere in a structure; with fixed-size items its size is fixed too. Encoding another number of items throws `UnexpectedItemCount`. Cannot be combined with another end marking, `@Size` or `@NullIfEmpty`.
 - `@MaxLength(length)` — At most `length` items (entries for a map), whatever marks the end of the collection. Nothing changes on the wire: the bound is part of the layout, for a reader with fixed buffers or a codec generated from the layout in another language, and is kept on both sides: encoding more items throws `MaxLengthExceeded`, and decoding more refuses them the same way. Not with `@Count`, which already fixes the number of items.
+- `@Signed` — The bytes of a `ByteArray` (or another collection of `Byte`) are signed numbers rather than opaque octets. Nothing changes on the wire or in Kotlin: the [schema export](../ksp/#schema-export) describes such items as unsigned bytes unless the property is `@Signed`. A number's type (`Byte`, `UByte`, …) already says so, and `@Signed` on one is rejected by the code generator.
 - `@DeltaCoded(step)` — Store a list of integers as its first item, then a signed `step`-sized difference from each item to the next, added modulo 2 to the power of an item's size, so a step wraps around as an item does. The first item has the size and signedness of an item (its type, `@ItemSize`, `@ItemUnsigned`), in the items' byte order. Like `@Unsized` it runs to the end of what holds it, a type-length-value record or the whole value, so nothing can follow it; no bytes is an empty list, and bytes that are not a first item and whole steps do not decode. Encoding throws when an item or a step does not fit, see [Delta-coded lists](#delta-coded-lists).
 - `@ByteStuffed` / `@ByteStuffedXor` / `@ByteStuffedSlip` / `@ByteStuffedCobs` — Byte-stuff the collection content.
 - `@Terminal(terminator)` — Terminate with a custom byte, under the same rules as for strings.
@@ -294,7 +295,7 @@ sealed interface Mode {
 
 #### Open enumerations
 
-A protocol field that holds one of a set of named values grows with the other side: a later version sends a value this version does not know. An enum class cannot hold such a value, so an open enumeration keeps it as it is and writes it back unchanged. Bits a later version adds to a field of option bits are kept by a [word of named bits](#words-of-named-bits).
+A protocol field that holds one of a set of named values grows with the other side: a later version sends a value this version does not know. An enum class cannot hold such a value, so an open enumeration keeps it as it is and writes it back unchanged, and the [bytes code generator](../ksp/) exports it as one. Bits a later version adds to a field of option bits are kept by a [word of named bits](#words-of-named-bits).
 
 A sealed layout of hand-written options alone is an **open enumeration**: objects for the values it names and a `@Fallback` class for any other. On the wire it is the discriminator and nothing else, a number of one size, so it is read and written as one wherever a number can be:
 

@@ -130,6 +130,7 @@ Modules are organized into feature groups; each group directory has its own `REA
 | [bytes/layout](bytes/layout/) | Compiling and validating byte-packed wire layouts | `com.splendo.kaluga.bytes:layout` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [bytes/serialization](bytes/serialization/) | `BytesFormat`, a Kotlin Serialization format for byte-packed wire layouts | `com.splendo.kaluga.bytes:serialization` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [bytes/view](bytes/view/) | Runtime support for the zero-copy views generated from `@BytesLayout` interfaces | `com.splendo.kaluga.bytes:view` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [bytes/schema](bytes/schema/) | The `kaluga-bytes-layout` format of exported layouts, and a model to read and write it | `com.splendo.kaluga.bytes:schema` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [bytes/ksp](bytes/ksp/) | KSP processor that generates data classes and zero-copy views from `@BytesLayout` interfaces (build-time) | `com.splendo.kaluga.bytes:ksp` |  |  | ✅ |  |  |  |  |  |
 | [bytes/plugin](bytes/plugin/) | Gradle plugin wiring up the bytes code generation (build-time) | `com.splendo.kaluga.bytes.plugin` |  |  | ✅ |  |  |  |  |  |
 | [date-time/date-time](date-time/date-time/) | Dates, time zones and date formatting | `com.splendo.kaluga.date-time:date-time` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |

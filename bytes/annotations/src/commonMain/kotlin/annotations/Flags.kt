@@ -338,6 +338,16 @@ annotation class NullIfEmpty
 annotation class Count(val count: Int)
 
 /**
+ * Marks a [ByteArray], or another collection of [Byte] items, whose bytes are signed numbers rather than opaque octets.
+ * It changes nothing in how the bytes are written or read: the layout export of the bytes code generator describes the
+ * items of such a property as unsigned bytes unless it is `@Signed`. A number says so by its type, [Byte] or [UByte],
+ * so the code generator reports `@Signed` on one as an error.
+ */
+@Retention(AnnotationRetention.BINARY)
+@Target(AnnotationTarget.PROPERTY)
+annotation class Signed
+
+/**
  * Bounds a String or a Collection (a List, Set, Map, array or primitive array such as a [ByteArray]): a String holds at
  * most [length] bytes of encoded characters, a Collection at most [length] items (entries for a Map). It changes nothing
  * in how the value is written, so the bound is part of the layout wherever the layout is read, such as by a codec

@@ -339,6 +339,10 @@ open annotation class com.splendo.kaluga.bytes.annotations/SerializedByteValue :
         final fun <get-value>(): kotlin/ByteArray // com.splendo.kaluga.bytes.annotations/SerializedByteValue.value.<get-value>|<get-value>(){}[0]
 }
 
+open annotation class com.splendo.kaluga.bytes.annotations/Signed : kotlin/Annotation { // com.splendo.kaluga.bytes.annotations/Signed|null[0]
+    constructor <init>() // com.splendo.kaluga.bytes.annotations/Signed.<init>|<init>(){}[0]
+}
+
 open annotation class com.splendo.kaluga.bytes.annotations/Size : kotlin/Annotation { // com.splendo.kaluga.bytes.annotations/Size|null[0]
     constructor <init>(com.splendo.kaluga.bytes.annotations/Length) // com.splendo.kaluga.bytes.annotations/Size.<init>|<init>(com.splendo.kaluga.bytes.annotations.Length){}[0]
 

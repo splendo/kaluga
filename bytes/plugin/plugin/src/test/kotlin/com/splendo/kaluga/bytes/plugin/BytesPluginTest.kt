@@ -63,6 +63,7 @@ class BytesPluginTest {
         assertEquals("VIEW", project.kspArguments["generate"])
         assertEquals("false", project.kspArguments["isSingleTarget"])
         assertEquals("false", project.kspArguments["skipUnsupportedViews"])
+        assertEquals("false", project.kspArguments["exportSchema"])
     }
 
     @Test
