@@ -17,6 +17,7 @@
 
 package com.splendo.kaluga.bluetooth.ksp
 
+import com.google.devtools.ksp.processing.Resolver
 import com.google.devtools.ksp.processing.SymbolProcessorEnvironment
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.splendo.kaluga.bluetooth.ksp.helpers.LayoutViews
@@ -31,10 +32,10 @@ data class Options(
     val generatedPackage: String?,
     val apiPackage: String?,
     val externalSources: List<String>,
-    val layoutGenerate: Set<String> = LayoutViews.defaultGenerate(null),
-    val layoutViews: LayoutViews = LayoutViews.None,
+    val layoutViews: LayoutViews,
 ) {
-    constructor(environment: SymbolProcessorEnvironment) : this(
+    /** The options of [environment], looking up layouts with [resolver], which is only valid in its own round. */
+    constructor(environment: SymbolProcessorEnvironment, resolver: Resolver) : this(
         environment.options["target"].orEmpty().split(",").contains("CLIENT"),
         environment.options["target"].orEmpty().split(",").contains("SERVER"),
         environment.options["generateApi"] != "false",
@@ -44,7 +45,7 @@ data class Options(
         environment.options["generatedPackage"]?.takeIf { it.isNotBlank() },
         environment.options["apiPackage"]?.takeIf { it.isNotBlank() },
         environment.options["externalSources"].orEmpty().split(":").filter { it.isNotBlank() },
-        LayoutViews.defaultGenerate(environment.options[LayoutViews.GENERATE_OPTION]),
+        LayoutViews(resolver, LayoutViews.defaultGenerate(environment.options[LayoutViews.GENERATE_OPTION]), environment.logger),
     )
 
     /** The package in which generated code is placed, falling back to [defaultPackage] when not configured. */

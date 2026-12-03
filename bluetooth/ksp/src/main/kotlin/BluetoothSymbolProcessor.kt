@@ -31,7 +31,6 @@ import com.splendo.kaluga.bluetooth.annotations.BluetoothClientName
 import com.splendo.kaluga.bluetooth.annotations.BluetoothDescriptor
 import com.splendo.kaluga.bluetooth.annotations.BluetoothServerName
 import com.splendo.kaluga.bluetooth.annotations.BluetoothService
-import com.splendo.kaluga.bluetooth.ksp.helpers.LayoutViews
 import com.splendo.kaluga.bluetooth.ksp.helpers.NameHelper
 import com.splendo.kaluga.ksp.processor.KspPass
 import com.squareup.kotlinpoet.ClassName
@@ -45,12 +44,9 @@ class BluetoothSymbolProcessor(private val environment: SymbolProcessorEnvironme
 
     private val pass = KspPass(environment)
 
-    private val environmentOptions = Options(environment)
-
-    private var options = environmentOptions
-
     override fun process(resolver: Resolver): List<KSAnnotated> {
-        options = environmentOptions.copy(layoutViews = LayoutViews(resolver, environmentOptions.layoutGenerate, logger))
+        // Built per round, as the layouts it looks up are only valid in the round's resolver.
+        val options = Options(environment, resolver)
         for ((key, value) in environment.options.entries) {
             logger.warn("\t$key = $value")
         }
@@ -72,62 +68,66 @@ class BluetoothSymbolProcessor(private val environment: SymbolProcessorEnvironme
             pass.owns(it) && it.parentDeclaration == null && !options.isFromExternalSource(it)
         }.distinctBy { it.qualifiedName?.asString() }
         bluetoothDeclarations.forEach { bluetoothDeclaration ->
-            bluetoothDeclaration.generateBluetoothClientFile()
-            bluetoothDeclaration.generateBluetoothServerFile()
+            bluetoothDeclaration.generateBluetoothClientFile(options)
+            bluetoothDeclaration.generateBluetoothServerFile(options)
         }
         val serviceDeclarations = resolver.getSymbolsWithAnnotation(BluetoothService::class.java.name).filterIsInstance<KSClassDeclaration>().filter {
             pass.owns(it) && it.parentDeclaration == null && !options.isFromExternalSource(it)
         }.distinctBy { it.qualifiedName?.asString() }
         serviceDeclarations.forEach { serviceDeclaration ->
-            serviceDeclaration.generateBluetoothServiceFile(serviceDeclaration.getAnnotationsByType(BluetoothService::class).first())
+            serviceDeclaration.generateBluetoothServiceFile(serviceDeclaration.getAnnotationsByType(BluetoothService::class).first(), options)
         }
         val characteristicDeclarations = resolver.getSymbolsWithAnnotation(BluetoothCharacteristic::class.java.name).filterIsInstance<KSClassDeclaration>().filter {
             pass.owns(it) && it.parentDeclaration == null && !options.isFromExternalSource(it)
         }.distinctBy { it.qualifiedName?.asString() }
         characteristicDeclarations.forEach { characteristicDeclaration ->
-            characteristicDeclaration.generateBluetoothCharacteristicFile(characteristicDeclaration.getAnnotationsByType(BluetoothCharacteristic::class).first())
+            characteristicDeclaration.generateBluetoothCharacteristicFile(characteristicDeclaration.getAnnotationsByType(BluetoothCharacteristic::class).first(), options)
         }
         val descriptorDeclarations = resolver.getSymbolsWithAnnotation(BluetoothDescriptor::class.java.name).filterIsInstance<KSClassDeclaration>().filter {
             pass.owns(it) && it.parentDeclaration == null && !options.isFromExternalSource(it)
         }.distinctBy { it.qualifiedName?.asString() }
         descriptorDeclarations.forEach { descriptorDeclaration ->
-            descriptorDeclaration.generateBluetoothDescriptorFile(descriptorDeclaration.getAnnotationsByType(BluetoothDescriptor::class).first())
+            descriptorDeclaration.generateBluetoothDescriptorFile(descriptorDeclaration.getAnnotationsByType(BluetoothDescriptor::class).first(), options)
         }
         return emptyList()
     }
 
-    private fun KSClassDeclaration.generateBluetoothClientFile() {
+    private fun KSClassDeclaration.generateBluetoothClientFile(options: Options) {
         val prefix = if (!options.generateApi) options.implementationFilePrefix else ""
         val clientClass = ClassName(NameHelper.filePackage(this, options), clientName(prefix = prefix))
         FileSpec.builder(clientClass).generate(
             GenerationType.Side.CLIENT,
             BluetoothClientBuilder(this, options, logger),
+            options,
         )
     }
 
-    private fun KSClassDeclaration.generateBluetoothServerFile() {
+    private fun KSClassDeclaration.generateBluetoothServerFile(options: Options) {
         val prefix = if (!options.generateApi) options.implementationFilePrefix else ""
         val serverClass = ClassName(NameHelper.filePackage(this, options), serverName(prefix = prefix))
         FileSpec.builder(serverClass).generate(
             GenerationType.Side.SERVER,
             BluetoothServerBuilder(this, options, logger),
+            options,
         )
     }
 
-    private fun KSClassDeclaration.generateBluetoothServiceFile(service: BluetoothService) {
+    private fun KSClassDeclaration.generateBluetoothServiceFile(service: BluetoothService, options: Options) {
         val remoteServiceClass = ClassName(NameHelper.filePackage(this, options), clientName(prefix = "Remote", postFix = ""))
         FileSpec.builder(remoteServiceClass).generate(
             GenerationType.Side.CLIENT,
             BluetoothRemoteServiceBuilder(this, service, options, logger),
+            options,
         )
         val localServiceClass = ClassName(NameHelper.filePackage(this, options), serverName(prefix = "Local", postFix = ""))
         FileSpec.builder(localServiceClass).generate(
             GenerationType.Side.SERVER,
             BluetoothLocalServiceBuilder(this, service, options, logger),
+            options,
         )
     }
 
-    private fun KSClassDeclaration.generateBluetoothCharacteristicFile(characteristic: BluetoothCharacteristic) {
+    private fun KSClassDeclaration.generateBluetoothCharacteristicFile(characteristic: BluetoothCharacteristic, options: Options) {
         BluetoothResultTypeBuilder.fromClassDeclaration(this, options, logger)?.let { resultTypeBuilder ->
             if (resultTypeBuilder.hasCustomResult && options.generateApi) {
                 FileSpec.builder(resultTypeBuilder.responseClassName)
@@ -143,15 +143,17 @@ class BluetoothSymbolProcessor(private val environment: SymbolProcessorEnvironme
         FileSpec.builder(remoteCharacteristicClass).generate(
             GenerationType.Side.CLIENT,
             BluetoothRemoteCharacteristicBuilder(this, characteristic, options, logger),
+            options,
         )
         val localCharacteristicClass = ClassName(NameHelper.filePackage(this, options), serverName(prefix = "Local", postFix = ""))
         FileSpec.builder(localCharacteristicClass).generate(
             GenerationType.Side.SERVER,
             BluetoothLocalCharacteristicBuilder(this, characteristic, options, logger),
+            options,
         )
     }
 
-    private fun KSClassDeclaration.generateBluetoothDescriptorFile(descriptor: BluetoothDescriptor) {
+    private fun KSClassDeclaration.generateBluetoothDescriptorFile(descriptor: BluetoothDescriptor, options: Options) {
         BluetoothResultTypeBuilder.fromClassDeclaration(this, options, logger)?.let { resultTypeBuilder ->
             if (resultTypeBuilder.hasCustomResult && options.generateApi) {
                 FileSpec.builder(resultTypeBuilder.responseClassName)
@@ -167,15 +169,17 @@ class BluetoothSymbolProcessor(private val environment: SymbolProcessorEnvironme
         FileSpec.builder(remoteDescriptorClass).generate(
             GenerationType.Side.CLIENT,
             BluetoothRemoteDescriptorBuilder(this, descriptor, options, logger),
+            options,
         )
         val localDescriptorClass = ClassName(NameHelper.filePackage(this, options), serverName(prefix = "Local", postFix = ""))
         FileSpec.builder(localDescriptorClass).generate(
             GenerationType.Side.SERVER,
             BluetoothLocalDescriptorBuilder(this, descriptor, options, logger),
+            options,
         )
     }
 
-    private fun FileSpec.Builder.generate(side: GenerationType.Side, builder: AbstractBluetoothClassBuilder) {
+    private fun FileSpec.Builder.generate(side: GenerationType.Side, builder: AbstractBluetoothClassBuilder, options: Options) {
         val sourceFiles = listOfNotNull(builder.declaration.containingFile)
         val typesToAdd = when (side) {
             GenerationType.Side.CLIENT -> {

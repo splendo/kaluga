@@ -105,7 +105,7 @@ internal fun KSPropertyDeclaration.attributeValue(options: Options): AttributeVa
  * module. A layout compiled into another module generated whatever of it is on the classpath. A type alias of a layout
  * is that layout. A nullable layout-typed value is reported on its property.
  */
-class LayoutViews internal constructor(private val resolver: Resolver?, private val defaultGenerate: Set<String>, private val logger: KSPLogger?) {
+class LayoutViews internal constructor(private val resolver: Resolver, private val defaultGenerate: Set<String>, private val logger: KSPLogger) {
 
     private val values = mutableMapOf<String, AttributeValue?>()
     private val nullableProperties = mutableSetOf<String>()
@@ -120,7 +120,7 @@ class LayoutViews internal constructor(private val resolver: Resolver?, private 
             val propertyName = property.qualifiedName?.asString() ?: property.simpleName.asString()
             // Every builder of the property asks for its value, so it is reported once.
             if (nullableProperties.add(propertyName)) {
-                logger?.error(
+                logger.error(
                     "$propertyName is typed by the nullable layout $qualifiedName?, but a layout-typed value cannot be nullable: " +
                         "the layout is the attribute's bytes, which hold no null. Type it as ${declaration.simpleName.asString()}; a read that " +
                         "fails already yields null as its valueOrNull, and a part of the value that may be absent belongs in the layout itself",
@@ -136,8 +136,8 @@ class LayoutViews internal constructor(private val resolver: Resolver?, private 
             val data = generated(DATA)
             val generate = when {
                 declaration.containingFile == null -> setOfNotNull(
-                    Generate.VIEW.takeIf { resolver?.getClassDeclarationByName(view.canonicalName) != null },
-                    Generate.DATA.takeIf { resolver?.getClassDeclarationByName(data.canonicalName) != null },
+                    Generate.VIEW.takeIf { resolver.getClassDeclarationByName(view.canonicalName) != null },
+                    Generate.DATA.takeIf { resolver.getClassDeclarationByName(data.canonicalName) != null },
                 )
 
                 else -> annotation.arguments.firstOrNull { it.name?.asString() == GENERATE }?.takeUnless { it.origin == Origin.SYNTHETIC }?.let { argument ->
@@ -148,7 +148,7 @@ class LayoutViews internal constructor(private val resolver: Resolver?, private 
             }
             when {
                 Generate.VIEW in generate && declaration.annotations.any { it.qualifiedName() == BYTE_STUFFED } -> {
-                    logger?.error(
+                    logger.error(
                         "$qualifiedName is @ByteStuffed, so its view cannot read an attribute's bytes in place. Generate only DATA for it, or type the value as ByteArray",
                         declaration,
                     )
@@ -160,7 +160,7 @@ class LayoutViews internal constructor(private val resolver: Resolver?, private 
                 Generate.DATA in generate -> AttributeValue.Serialized(interfaceName, CodeBlock.of("%T.$INTERFACE_SERIALIZER", data))
 
                 else -> {
-                    logger?.error("$qualifiedName generates neither DATA nor VIEW that a Bluetooth value could be read through", declaration)
+                    logger.error("$qualifiedName generates neither DATA nor VIEW that a Bluetooth value could be read through", declaration)
                     null
                 }
             }
@@ -179,8 +179,6 @@ class LayoutViews internal constructor(private val resolver: Resolver?, private 
     companion object {
         /** The bytes plugin's option for what a layout generates without its own `generate`; the bytes processor's default without it. */
         internal const val GENERATE_OPTION = "generate"
-
-        internal val None = LayoutViews(null, emptySet(), null)
 
         internal fun defaultGenerate(option: String?): Set<String> =
             option?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: setOf(Generate.DATA, Generate.VIEW)
