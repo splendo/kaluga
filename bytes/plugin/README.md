@@ -147,8 +147,8 @@ For a stream of type-length-value records, each a type, a length and that many b
 ## Bluetooth values
 
 With the [Bluetooth plugin](../../bluetooth/plugin/) applied to the same module, a characteristic or descriptor value can
-be typed by a layout. When the layout generates a view, the generated client and server read, notify and write that
-view over the attribute's own bytes, and the value needs no `@Serializable` class:
+be typed by a layout. When the layout generates a view that reads the attribute's bytes in place, the generated client
+and server read, notify and write that view over them, and the value needs no `@Serializable` class:
 
 ```kotlin
 @BluetoothCharacteristic("2a37")
@@ -159,8 +159,9 @@ interface MeasurementCharacteristic {
 }
 ```
 
-The Bluetooth processor reads the same `generate` option, so the module-wide default and each interface's own
-`generate` decide there too; see [values typed by a `@BytesLayout`](../../bluetooth/plugin/#values-typed-by-a-byteslayout).
+The Bluetooth processor reads which classes were generated and what a view lacks, and passes over a view that was
+skipped or cannot read the attribute's bytes in place for the DATA; see
+[values typed by a `@BytesLayout`](../../bluetooth/plugin/#values-typed-by-a-byteslayout).
 
 ## SerialName note for sealed/enum class discriminators
 

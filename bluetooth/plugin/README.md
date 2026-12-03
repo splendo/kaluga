@@ -88,6 +88,7 @@ See the [annotations](../annotations/src/commonMain/kotlin/Bluetooth.kt) for the
 - **Advertising:** `@AdvertisingName(name)` (the server's local name), `@Advertising` (include a service's UUID in the advertisement)
 - **Access:** `@Readable`, `@Writable`, `@WritableWithoutResponse`, `@WritableSigned`, `@Notifiable`, `@Indicatable`, `@Encrypted`
 - **Naming:** `@BluetoothClientName(name)`, `@BluetoothServerName(name)` (override the generated type names)
+- **Values:** `@LayoutAs(forms)` (handle a value typed by a `@BytesLayout` through its view or as its DATA; see [below](#values-typed-by-a-byteslayout))
 
 ## Configuring generation
 
@@ -218,12 +219,39 @@ offsets reaches it once `HeartRateView.wrap` accepts the bytes written so far, a
 `onFailedToWriteHeartRate`. A view the client reads or is notified of is not checked; call its `validate()` where a
 malformed value has to be caught before it is read.
 
-Whether a layout is read through its view follows what the bytes plugin generates for it: its own
-`@BytesLayout(generate = [...])`, else the module-wide `bytes { generate }`, which reaches this processor as the same KSP
-option. A layout of another module is read through its view when that module generated one. A layout that generates only
-DATA keeps its interface type and is serialized through its `XData.InterfaceSerializer`. A `@ByteStuffed` layout cannot
-be read in place and is reported; generate only DATA for it. The processor cannot see a view that
-`skipUnsupportedViews` skipped, so such a layout has to say `generate = [Generate.DATA]` itself.
+Whether a layout is read through its view follows what the bytes plugin generated of it: which of its classes exist,
+and what a view records it cannot do with `@Lacks` (see
+[what a generated class cannot do](../../bytes/plugin/#what-a-generated-class-cannot-do)). A view is used when it was
+generated and reads the attribute's bytes in place; otherwise the layout's DATA is, keeping
+the interface type and serializing through its `XData.InterfaceSerializer`. So a layout that generates only DATA, a
+layout byte-stuffed as a whole (whose view holds the frame unstuffed), and one whose view `skipUnsupportedViews` skipped
+are all serialized, and one with no form left is reported, with why each form was passed over; for a skipped view, the
+bytes processor's warning in the same build and the `<Prefix>BytesLayouts` it generates in the layout's package say why.
+
+`@LayoutAs` chooses this for one value. A layout that generates both is then serialized for that value, while its other
+values keep the view:
+
+```kotlin
+@BluetoothCharacteristic("2ad9")
+interface ZoneCharacteristic {
+    @Readable
+    @Notifiable
+    @LayoutAs(Generate.DATA)
+    val zone: HeartRate       // Flow<HeartRate>, readZone(), notifyAllZoneChanged(zone: HeartRate)
+
+    @Writable
+    val target: HeartRate     // writeTarget(target: HeartRateView)
+}
+```
+
+A value handled as DATA gets what a value of a DATA-only layout gets: its notifications are a `Flow<HeartRate>` of
+decoded values, with no `zoneBytes` or `collectZone`. One form is strict and fails the build, saying why, when it
+cannot be used; several, such as `@LayoutAs(Generate.DATA, Generate.VIEW)`, are tried in order and only fail when none
+of them can. A value without `@LayoutAs` is handled as `@LayoutAs(Generate.VIEW, Generate.DATA)`.
+
+The forms of a layout of another module are read from its classes on the classpath. Those of a layout of this module
+are read from the classes the bytes processor generates in the same KSP run, so this processor waits a round for them;
+the bytes processor writes at least its registry in a round in which it has layouts, so that round comes.
 
 A type alias of a layout is read as the layout itself. A layout-typed value cannot be nullable, as the layout is the
 attribute's bytes and they hold no null, so `val heartRate: HeartRate?` is reported. A read that fails already yields null
