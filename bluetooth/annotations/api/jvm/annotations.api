@@ -35,7 +35,7 @@ public abstract interface annotation class com/splendo/kaluga/bluetooth/annotati
 }
 
 public abstract interface annotation class com/splendo/kaluga/bluetooth/annotations/LayoutAs : java/lang/annotation/Annotation {
-	public abstract fun forms ()[Lcom/splendo/kaluga/bytes/annotations/Generate;
+	public abstract fun generations ()[Lcom/splendo/kaluga/bytes/annotations/Generate;
 }
 
 public abstract interface annotation class com/splendo/kaluga/bluetooth/annotations/Notifiable : java/lang/annotation/Annotation {
