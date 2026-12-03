@@ -210,3 +210,9 @@ Escape delimiter bytes so they never appear literally in the content.
 - `@ByteStuffedXor(escapeByte, delimiter, additionalEscapedBytes, xorKey)` — PPP/HDLC-style byte stuffing. XORs escaped bytes with `xorKey`.
 - `@ByteStuffedSlip(end, escapeByte, escapedEnd, escapedEsc)` — SLIP (RFC 1055) byte stuffing. Escapes the frame delimiter and the escape marker itself.
 - `@ByteStuffedCobs` — COBS (Consistent Overhead Byte Stuffing) byte stuffing. Eliminates 0x00 bytes with ~1 byte overhead per 254 bytes.
+
+### Generated classes
+
+Written by the code generator, not by hand.
+
+- `@Lacks(feature, reason)` — on a generated view or frame, once for each `MissingFeature` it lacks (`IN_PLACE_ENCODING`, `ZERO_COPY_READS`). See [what a generated class cannot do](../plugin/#what-a-generated-class-cannot-do).

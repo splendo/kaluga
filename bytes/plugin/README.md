@@ -62,6 +62,26 @@ bytes {
 | `generate` | `[DATA, VIEW]` | Module-wide default for which implementations to generate from a `@BytesLayout` interface without its own `generate` override. Must not be empty. |
 | `skipUnsupportedViews` | `false` | When `true`, a layout using a feature VIEW generation does not support yet gets no view and a build warning; otherwise it fails the build. |
 
+## What a generated class cannot do
+
+A generated view or frame that cannot do something a view usually does carries a `@Lacks` for each such
+`MissingFeature`, with the reason; a class without one lacks nothing. Code generated from the layout, such as the
+Bluetooth processor's, reads it to choose a form: from the classpath for a layout of another module, and from the
+generated sources a KSP round later for one of the same module. Which forms exist it learns from which classes do: a
+view skipped by `skipUnsupportedViews` has no class; the warning that skipped it says why, and so does the KDoc of the
+registry `<Prefix>BytesLayouts` of its package.
+
+```kotlin
+@JvmInline
+@Lacks(MissingFeature.IN_PLACE_ENCODING, "it is byte-stuffed as a whole, so its view holds the frame unstuffed")
+public value class FrameView(public val bytes: ByteArray) : Frame { /* … */ }
+```
+
+| `MissingFeature` | The view |
+|---|---|
+| `IN_PLACE_ENCODING` | does not hold the encoded bytes: the view of a layout byte-stuffed as a whole holds its frame unstuffed and converts with `fromWire`/`toWire`. |
+| `ZERO_COPY_READS` | copies bytes to read some of them: it reads the items of a byte-stuffed collection from an unstuffed copy. |
+
 ## Example
 
 Here is a complete example of a layout that encodes heart rate measurements:
