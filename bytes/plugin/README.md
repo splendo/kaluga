@@ -62,6 +62,26 @@ bytes {
 | `generate` | `[DATA, VIEW]` | Module-wide default for which implementations to generate from a `@BytesLayout` interface without its own `generate` override. Must not be empty. |
 | `skipUnsupportedViews` | `false` | When `true`, a layout using a feature VIEW generation does not support yet gets no view and a build warning; otherwise it fails the build. |
 
+## What a generated class cannot do
+
+A generated view or frame that cannot do something a view usually does carries a `@Lacks` for each such
+`MissingFeature`, with the reason; a class without one lacks nothing. Code generated from the layout, such as the
+Bluetooth processor's, reads it to choose between the layout's DATA and its view: from the classpath for a layout of
+another module, and from the generated sources a KSP round later for one of the same module. Which generations exist
+it learns from which classes do: a view skipped by `skipUnsupportedViews` has no class; the warning that skipped it
+says why, and so does the KDoc of the registry `<Prefix>BytesLayouts` of its package.
+
+```kotlin
+@JvmInline
+@Lacks(MissingFeature.IN_PLACE_ENCODING, "it is byte-stuffed as a whole, so its view holds the frame unstuffed")
+public value class FrameView(public val bytes: ByteArray) : Frame { /* … */ }
+```
+
+| `MissingFeature` | The view |
+|---|---|
+| `IN_PLACE_ENCODING` | does not hold the encoded bytes: the view of a layout byte-stuffed as a whole holds its frame unstuffed and converts with `fromWire`/`toWire`. |
+| `ZERO_COPY_READS` | copies bytes to read some of them: it reads the items of a byte-stuffed collection from an unstuffed copy. |
+
 ## Example
 
 Here is a complete example of a layout that encodes heart rate measurements:
@@ -123,6 +143,25 @@ val edited = view.toMutable().apply { bpm = 90 }
 
 For a more complex example involving enums, sealed classes and nested structures, see [`example/validation/format/src/commonMain/kotlin/EnumsPolymorphismFixtures.kt`](example/validation/format/src/commonMain/kotlin/EnumsPolymorphismFixtures.kt).
 For a stream of type-length-value records, each a type, a length and that many bytes, read back to back with unknown types kept and their shared time step read, see [`RecordFixtures.kt`](example/validation/format/src/commonMain/kotlin/RecordFixtures.kt). For records whose samples are delta-coded, the first sample and then the step to each next one, see [`DeltaCodedFixtures.kt`](example/validation/format/src/commonMain/kotlin/DeltaCodedFixtures.kt).
+
+## Bluetooth values
+
+With the [Bluetooth plugin](../../bluetooth/plugin/) applied to the same module, a characteristic or descriptor value can
+be typed by a layout. When the layout generates a view that reads the attribute's bytes in place, the generated client
+and server read, notify and write that view over them, and the value needs no `@Serializable` class:
+
+```kotlin
+@BluetoothCharacteristic("2a37")
+interface MeasurementCharacteristic {
+    @Readable
+    @Notifiable
+    val heartRate: HeartRate // read and notified as HeartRateView
+}
+```
+
+The Bluetooth processor reads which classes were generated and what a view lacks, and passes over a view that was
+skipped or cannot read the attribute's bytes in place for the DATA; see
+[values typed by a `@BytesLayout`](../../bluetooth/plugin/#values-typed-by-a-byteslayout).
 
 ## SerialName note for sealed/enum class discriminators
 

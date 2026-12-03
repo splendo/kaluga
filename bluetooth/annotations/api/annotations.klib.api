@@ -64,6 +64,13 @@ open annotation class com.splendo.kaluga.bluetooth.annotations/Indicatable : kot
     constructor <init>() // com.splendo.kaluga.bluetooth.annotations/Indicatable.<init>|<init>(){}[0]
 }
 
+open annotation class com.splendo.kaluga.bluetooth.annotations/LayoutAs : kotlin/Annotation { // com.splendo.kaluga.bluetooth.annotations/LayoutAs|null[0]
+    constructor <init>(kotlin/Array<out com.splendo.kaluga.bytes.annotations/Generate>...) // com.splendo.kaluga.bluetooth.annotations/LayoutAs.<init>|<init>(kotlin.Array<out|com.splendo.kaluga.bytes.annotations.Generate>...){}[0]
+
+    final val generations // com.splendo.kaluga.bluetooth.annotations/LayoutAs.generations|{}generations[0]
+        final fun <get-generations>(): kotlin/Array<out com.splendo.kaluga.bytes.annotations/Generate> // com.splendo.kaluga.bluetooth.annotations/LayoutAs.generations.<get-generations>|<get-generations>(){}[0]
+}
+
 open annotation class com.splendo.kaluga.bluetooth.annotations/Notifiable : kotlin/Annotation { // com.splendo.kaluga.bluetooth.annotations/Notifiable|null[0]
     constructor <init>() // com.splendo.kaluga.bluetooth.annotations/Notifiable.<init>|<init>(){}[0]
 }
