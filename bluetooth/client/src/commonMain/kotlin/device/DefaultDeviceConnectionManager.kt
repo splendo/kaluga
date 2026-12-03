@@ -475,7 +475,8 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
     protected open fun <R : GattResponse> handleActionCompleted(response: R, deviceAction: DeviceAction<R>) {}
 
     protected fun DeviceAction.Notification.handleNotificationStateChanged(response: GattResponse.WriteResponse) {
-        if (!this.response.isCompleted) {
+        // A failed request leaves the device notifying as it did, as it leaves RemoteCharacteristic.isNotifying.
+        if (!this.response.isCompleted && response is GattResponse.WriteSuccess) {
             val uuid = characteristic.uuid.uuidString
             when (this) {
                 is DeviceAction.Notification.Enable -> {
