@@ -51,12 +51,18 @@ class ZoneTest : BaseTest() {
 
     private val zoneBytes = BytesFormat.encodeToByteArray(HeartRateData.InterfaceSerializer, HeartRateData(bpm = 72, energy = 300))
 
+    private val stuffedFrame = BytesFormat.encodeToByteArray(FramedData.InterfaceSerializer, FramedData(value = 0xF1.toByte(), values = listOf(0x00, 0xF2.toByte())))
+
     private suspend fun connect(scope: CoroutineScope): ConnectedMockClient = scope.connectedMockClient {
         uuid = RemoteZoneService.UUID
         characteristics {
             characteristic {
                 uuid = RemoteZoneCharacteristic.UUID
                 properties += setOf(CharacteristicProperty.Read, CharacteristicProperty.Write, CharacteristicProperty.Notify)
+            }
+            characteristic {
+                uuid = RemoteFrameCharacteristic.UUID
+                properties += CharacteristicProperty.Read
             }
         }
     }
@@ -123,12 +129,33 @@ class ZoneTest : BaseTest() {
         }
     }
 
-    private class Delegate(val zone: HeartRate) : LocalZoneCharacteristic.Delegate {
+    @Test
+    fun clientDecodesAByteStuffedFrame() = testRunBlocking {
+        withTimeout(5.seconds) {
+            val mock = connect(this)
+            try {
+                // 0xF1 is escaped inside the frame, which a view over these bytes would read as they are.
+                mock.characteristicWrapper(RemoteZoneService.UUID, RemoteFrameCharacteristic.UUID).updateValue(stuffedFrame)
+                val frame = ZoneDeviceClient.bluetooth(mock.client, mock.identifier).filterNotNull().first().zoneService.frame
+
+                val read = async { frame.readFrame() }
+                mock.pump()
+                assertEquals(FramedData(value = 0xF1.toByte(), values = listOf(0x00, 0xF2.toByte())), assertIs<FrameCharacteristicReadResponse.Success>(read.await()).response)
+            } finally {
+                mock.close()
+            }
+        }
+    }
+
+    private class Delegate(val zone: HeartRate, val frame: Framed = FramedData(value = 0xF1.toByte(), values = listOf(0x00, 0xF2.toByte()))) : LocalZoneCharacteristic.Delegate {
         val targets = mutableListOf<HeartRateView>()
 
         val server = object : ZoneDeviceServer.Delegate {
             override val zoneServiceDelegate = object : LocalZoneService.Delegate {
                 override val zoneDelegate = this@Delegate
+                override val frameDelegate = object : LocalFrameCharacteristic.Delegate {
+                    override suspend fun LocalFrameCharacteristic.onReadFrame(identifier: Identifier) = FrameCharacteristicReadResponse.Success(frame)
+                }
             }
         }
 
@@ -155,6 +182,7 @@ class ZoneTest : BaseTest() {
             val mock = builder.createdServers.last()
             try {
                 assertContentEquals(zoneBytes, assertIs<GattResponse.ReadSuccess>(mock.triggerRead(LocalZoneCharacteristic.UUID)).value)
+                assertContentEquals(stuffedFrame, assertIs<GattResponse.ReadSuccess>(mock.triggerRead(LocalFrameCharacteristic.UUID)).value)
 
                 val target = HeartRateView(bpm = 160, energy = 1).bytes
                 assertIs<GattResponse.WriteSuccess>(mock.triggerWrite(LocalZoneCharacteristic.UUID, target))
