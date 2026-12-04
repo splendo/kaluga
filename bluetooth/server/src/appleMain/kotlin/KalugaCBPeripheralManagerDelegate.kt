@@ -79,7 +79,7 @@ class KalugaCBPeripheralManagerDelegate(private val logger: Logger, handlingCont
 
     private var available = EmptyCompletableDeferred()
     fun resetAvailable(): Deferred<Unit> {
-        if (!available.isCompleted) {
+        if (available.isCompleted) {
             available = CompletableDeferred()
         }
         return available
@@ -240,6 +240,10 @@ class KalugaCBPeripheralManagerDelegate(private val logger: Logger, handlingCont
     }
 
     override fun peripheralManagerIsReadyToUpdateSubscribers(peripheral: CBPeripheralManager) {
+        handleReadyToUpdateSubscribers()
+    }
+
+    internal fun handleReadyToUpdateSubscribers() {
         available.complete()
     }
 }

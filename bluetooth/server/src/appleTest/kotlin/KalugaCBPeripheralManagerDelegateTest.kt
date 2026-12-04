@@ -99,6 +99,15 @@ class KalugaCBPeripheralManagerDelegateTest {
         assertFalse(withTimeout(1.seconds) { delegate.addService(identity) { report(delegate, service, success = false) } })
     }
 
+    @Test
+    fun waitingForTheManagerAgainWaitsForItsNextReport() {
+        val delegate = KalugaCBPeripheralManagerDelegate(RecordingLogger(), Dispatchers.Unconfined)
+        val first = delegate.resetAvailable()
+        delegate.handleReadyToUpdateSubscribers()
+        assertTrue(first.isCompleted)
+        assertFalse(delegate.resetAvailable().isCompleted, "a wait for the manager to be ready again ends at once")
+    }
+
     private fun CoroutineScope.report(delegate: KalugaCBPeripheralManagerDelegate, service: CBMutableService, success: Boolean) {
         launch {
             delay(20.milliseconds)
