@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.withTimeoutOrNull
 
 @SuppressLint("MissingPermission")
 internal sealed class AndroidServerState {
@@ -267,7 +268,14 @@ internal sealed class AndroidServerState {
             }
             val bluetoothDevice = device.device
             // Undispatched, so it listens before the notification goes out and cannot miss its report.
-            val didNotify = async(start = CoroutineStart.UNDISPATCHED) { callback.notificationSent.mapNotNull { (deviceNotified, success) -> success.takeIf { deviceNotified == bluetoothDevice } }.first() }
+            val didNotify = async(start = CoroutineStart.UNDISPATCHED) {
+                callback.notificationSent.mapNotNull { (deviceNotified, success) ->
+                    success.takeIf {
+                        deviceNotified ==
+                            bluetoothDevice
+                    }
+                }.first()
+            }
             logger.info(TAG) { "Notify characteristic ${characteristic.uuid.uuidString} updated to ${value.toHexString(" ")}" }
             val didStart = characteristic.wrapper.notify(
                 server,
@@ -275,9 +283,19 @@ internal sealed class AndroidServerState {
                 value,
                 clientConfigurations[characteristic]?.indicates(device) ?: characteristic.properties.contains(CharacteristicProperty.Indicate),
             )
-            if (didStart) {
-                didNotify.await()
-            } else {
+            if (!didStart) {
+                didNotify.cancel()
+                return@coroutineScope false
+            }
+            // Android waits for the confirmation of an indication as long as the link lasts, which would hold up every
+            // later notification of the server. Not every Android stack ends the link itself when the ATT transaction
+            // timeout passes, and the server cannot end a link a central opened, so this notification fails then.
+            withTimeoutOrNull(KalugaBluetoothGattServerCallback.ATT_TRANSACTION_TIMEOUT) { didNotify.await() } ?: run {
+                didNotify.cancel()
+                logger.warn(TAG) {
+                    "Device ${bluetoothDevice.address} did not confirm characteristic ${characteristic.uuid.uuidString} within " +
+                        "${KalugaBluetoothGattServerCallback.ATT_TRANSACTION_TIMEOUT}; later indications to it wait behind this one"
+                }
                 false
             }
         }

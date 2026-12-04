@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 import kotlin.math.min
+import kotlin.time.Duration.Companion.seconds
 
 internal typealias SendResponse = (device: BluetoothDevice, requestId: Int, status: Int, offset: Int, data: ByteArray?) -> Unit
 
@@ -53,6 +54,7 @@ internal class KalugaBluetoothGattServerCallback(private val logger: Logger, han
         const val MTU_HEADER_SIZE = 3
         const val DEFAULT_MTU_SIZE = 23
         const val MAX_ATTRIBUTE_LENGTH = 512
+        val ATT_TRANSACTION_TIMEOUT = 30.seconds
     }
 
     data class ServiceAdded(val service: BluetoothGattService, val success: Boolean)

@@ -482,10 +482,15 @@ sealed class LocalCharacteristic(val wrapper: LocalCharacteristicWrapper, overri
         override val descriptors: List<LocalDescriptor> = buildDescriptors()
 
         /**
-         * Notifies a [com.splendo.kaluga.bluetooth.server.ConnectedDevice] that that the data changed to [value]
+         * Notifies a [com.splendo.kaluga.bluetooth.server.ConnectedDevice] that that the data changed to [value], as a
+         * notification or an indication, whichever it enabled.
+         * Suspends until the value is sent: on Android until the device confirmed an indication, or the stack sent a
+         * notification; on Apple until CoreBluetooth took it, as CoreBluetooth reports no confirmation.
          * @param device the [com.splendo.kaluga.bluetooth.server.ConnectedDevice] that should be notified
          * @param value the new data
-         * @return `true` if the notification was successful, `false` otherwise
+         * @return `true` if the value was sent, `false` if it was not: the device is not subscribed or unsubscribed
+         * meanwhile, as at a disconnect, the platform refused it, or on Android an indication was not confirmed within
+         * the ATT transaction timeout of 30 seconds
          */
         suspend fun notify(device: ConnectedDevice, value: ByteArray): Boolean = subscribedDevices.map { devices ->
             devices.find { it == device }
@@ -534,7 +539,8 @@ sealed class LocalCharacteristic(val wrapper: LocalCharacteristicWrapper, overri
         /**
          * Notifies all [com.splendo.kaluga.bluetooth.server.ConnectedDevice] currently subscribed that that the data changed to [value]
          * @param value the new data
-         * @return `true` if the notification was successfully sent to all [com.splendo.kaluga.bluetooth.server.ConnectedDevice], `false` otherwise
+         * @return `true` if the value was sent to all [com.splendo.kaluga.bluetooth.server.ConnectedDevice], `false` otherwise;
+         * see [notify] for when a value counts as sent
          */
         suspend fun notifyAll(value: ByteArray): Boolean {
             var result = true
