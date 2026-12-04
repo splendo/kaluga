@@ -33,9 +33,15 @@ import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import platform.CoreBluetooth.CBATTRequest
 import platform.CoreBluetooth.CBCentral
@@ -60,7 +66,8 @@ class KalugaCBPeripheralManagerDelegate(private val logger: Logger, handlingCont
     private val _isEnabled = MutableSharedFlow<Boolean>(replay = 1)
     val isEnabled = _isEnabled.asSharedFlow()
 
-    private val _serviceAdded = MutableSharedFlow<ServiceAdded>(replay = 1)
+    // Without replay: adding a service again would otherwise be answered by the report of the add before it.
+    private val _serviceAdded = MutableSharedFlow<ServiceAdded>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val serviceAdded = _serviceAdded.asSharedFlow()
 
     private var didStartAdvertising = CompletableDeferred<Boolean>()
@@ -145,7 +152,24 @@ class KalugaCBPeripheralManagerDelegate(private val logger: Logger, handlingCont
     }
 
     override fun peripheralManager(peripheral: CBPeripheralManager, didAddService: CBService, error: NSError?) {
-        _serviceAdded.tryEmit(ServiceAdded(didAddService, error == null))
+        handleServiceAdded(didAddService, error == null)
+    }
+
+    internal fun handleServiceAdded(service: CBService, success: Boolean) {
+        _serviceAdded.tryEmit(ServiceAdded(service, success))
+    }
+
+    /**
+     * Asks [add] to add the service of [identity] and waits for the platform's report of it.
+     * @return whether the platform added it
+     */
+    internal suspend fun addService(identity: AttributeIdentity, add: () -> Unit): Boolean = coroutineScope {
+        // Undispatched, so it listens before the add goes out and cannot miss its report.
+        val response = async(start = CoroutineStart.UNDISPATCHED) {
+            serviceAdded.mapNotNull { (added, success) -> success.takeIf { CBServiceIdentity(added) == identity } }.first()
+        }
+        add()
+        response.await()
     }
 
     @ObjCSignatureOverride

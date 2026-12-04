@@ -22,13 +22,25 @@ import com.splendo.kaluga.bluetooth.UUID
 import com.splendo.kaluga.bluetooth.test.randomUUID
 import com.splendo.kaluga.logging.LogLevel
 import com.splendo.kaluga.logging.Logger
+import com.splendo.kaluga.bluetooth.uuidString
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import platform.CoreBluetooth.CBMutableService
+import platform.CoreBluetooth.CBUUID
 import kotlin.experimental.ExperimentalNativeApi
 import kotlin.native.runtime.NativeRuntimeApi
 import kotlin.native.ref.WeakReference
 import kotlin.native.runtime.GC
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalNativeApi::class, NativeRuntimeApi::class)
 class KalugaCBPeripheralManagerDelegateTest {
@@ -75,5 +87,22 @@ class KalugaCBPeripheralManagerDelegateTest {
         val removed = delegate.removedCharacteristic { removeAllServices() }
         GC.collect()
         assertNull(removed.value, "the delegate still holds a characteristic after all services were removed")
+    }
+
+    @Test
+    fun addingAServiceAgainWaitsForItsOwnReport() = runBlocking {
+        val delegate = KalugaCBPeripheralManagerDelegate(RecordingLogger(), Dispatchers.Unconfined)
+        val service = CBMutableService(CBUUID.UUIDWithString(randomUUID().uuidString), primary = true)
+        val identity = CBServiceIdentity(service)
+        assertTrue(delegate.addService(identity) { report(delegate, service, success = true) })
+        // Added again, as the server does when Bluetooth comes back on, and refused this time.
+        assertFalse(withTimeout(1.seconds) { delegate.addService(identity) { report(delegate, service, success = false) } })
+    }
+
+    private fun CoroutineScope.report(delegate: KalugaCBPeripheralManagerDelegate, service: CBMutableService, success: Boolean) {
+        launch {
+            delay(20.milliseconds)
+            delegate.handleServiceAdded(service, success)
+        }
     }
 }

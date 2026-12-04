@@ -35,7 +35,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.transformLatest
 import platform.CoreBluetooth.CBAdvertisementDataLocalNameKey
 import platform.CoreBluetooth.CBAdvertisementDataServiceUUIDsKey
@@ -110,10 +109,7 @@ internal sealed class IOSServerState {
                     if (!success) {
                         false
                     } else {
-                        val response =
-                            async { delegate.serviceAdded.mapNotNull { (added, success) -> success.takeIf { CBServiceIdentity(added) == toAdd.wrapper.identity } }.first() }
-                        toAdd.wrapper.addTo(peripheralManager)
-                        if (response.await()) {
+                        if (delegate.addService(toAdd.wrapper.identity) { toAdd.wrapper.addTo(peripheralManager) }) {
                             servicesAdded.add(toAdd.wrapper)
                             true
                         } else {
