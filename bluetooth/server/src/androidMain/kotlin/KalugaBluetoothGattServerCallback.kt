@@ -31,6 +31,7 @@ import com.splendo.kaluga.logging.debug
 import com.splendo.kaluga.logging.info
 import com.splendo.kaluga.logging.warn
 import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -55,7 +56,8 @@ internal class KalugaBluetoothGattServerCallback(private val logger: Logger, han
     private val _serviceAdded = MutableSharedFlow<ServiceAdded>(replay = 1)
     val serviceAdded = _serviceAdded.asSharedFlow()
 
-    private val _notificationSent = MutableSharedFlow<NotificationSent>(replay = 1)
+    // Without replay: a notify waits for the report of its own value, and an earlier one would answer it at once.
+    private val _notificationSent = MutableSharedFlow<NotificationSent>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val notificationSent = _notificationSent.asSharedFlow()
 
     private var sendResponse: SendResponse? = null

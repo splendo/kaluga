@@ -45,6 +45,7 @@ import com.splendo.kaluga.permissions.bluetooth.BluetoothPermissionStateRepo
 import com.splendo.kaluga.service.EnableServiceActivity
 import kotlin.math.min
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -273,7 +274,8 @@ internal sealed class AndroidServerState {
                 return@coroutineScope false
             }
             val bluetoothDevice = device.device
-            val didNotify = async { callback.notificationSent.mapNotNull { (deviceNotified, success) -> success.takeIf { deviceNotified == bluetoothDevice } }.first() }
+            // Undispatched, so it listens before the notification goes out and cannot miss its report.
+            val didNotify = async(start = CoroutineStart.UNDISPATCHED) { callback.notificationSent.mapNotNull { (deviceNotified, success) -> success.takeIf { deviceNotified == bluetoothDevice } }.first() }
             logger.info(TAG) { "Notify characteristic ${characteristic.uuid.uuidString} updated to ${value.toHexString(" ")}" }
             val didStart = characteristic.wrapper.notify(
                 server,
