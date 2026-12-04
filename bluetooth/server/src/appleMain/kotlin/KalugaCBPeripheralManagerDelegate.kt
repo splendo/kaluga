@@ -128,6 +128,7 @@ class KalugaCBPeripheralManagerDelegate(private val logger: Logger, handlingCont
                 readActions.remove(identifier)
                 writeActions.remove(identifier)
                 subscribeActions.remove(identifier)
+                unsubscribeActions.remove(identifier)
             }
         }
     }
@@ -136,6 +137,7 @@ class KalugaCBPeripheralManagerDelegate(private val logger: Logger, handlingCont
         readActions.clear()
         writeActions.clear()
         subscribeActions.clear()
+        unsubscribeActions.clear()
     }
 
     override fun peripheralManagerDidUpdateState(peripheral: CBPeripheralManager) {
