@@ -177,15 +177,7 @@ internal sealed class AndroidServerState {
             }
         }
 
-        override suspend fun addService(service: LocalService): Boolean = coroutineScope {
-            val response =
-                async { callback.serviceAdded.mapNotNull { (serviceAdded, success) -> success.takeIf { GattServiceIdentity(serviceAdded) == service.wrapper.identity } }.first() }
-            if (service.wrapper.addTo(server)) {
-                response.await()
-            } else {
-                false
-            }
-        }
+        override suspend fun addService(service: LocalService): Boolean = callback.addService(service.wrapper.identity) { service.wrapper.addTo(server) }
 
         override fun removeService(service: LocalService) {
             forgetClientConfigurations(service)

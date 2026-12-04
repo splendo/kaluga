@@ -33,8 +33,13 @@ import com.splendo.kaluga.logging.warn
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 import kotlin.math.min
@@ -53,8 +58,9 @@ internal class KalugaBluetoothGattServerCallback(private val logger: Logger, han
     data class ServiceAdded(val service: BluetoothGattService, val success: Boolean)
     data class NotificationSent(val device: BluetoothDevice, val success: Boolean)
 
-    private val _serviceAdded = MutableSharedFlow<ServiceAdded>(replay = 1)
-    val serviceAdded = _serviceAdded.asSharedFlow()
+    // Without replay, like notificationSent: adding a service again would otherwise be answered by the report of the
+    // add before it.
+    private val serviceAdded = MutableSharedFlow<ServiceAdded>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     // Without replay: a notify waits for the report of its own value, and an earlier one would answer it at once.
     private val _notificationSent = MutableSharedFlow<NotificationSent>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -106,6 +112,23 @@ internal class KalugaBluetoothGattServerCallback(private val logger: Logger, han
      */
     fun registerDisconnectAction(characteristic: LocalCharacteristic, onDisconnect: (ConnectedDevice) -> Unit) {
         disconnectActions[characteristic.wrapper.identity] = onDisconnect
+    }
+
+    /**
+     * Asks [add] to add the service of [identity] and waits for the platform's report of it.
+     * @return whether the platform added it
+     */
+    suspend fun addService(identity: AttributeIdentity, add: () -> Boolean): Boolean = coroutineScope {
+        // Undispatched, so it listens before the add goes out and cannot miss its report.
+        val response = async(start = CoroutineStart.UNDISPATCHED) {
+            serviceAdded.mapNotNull { (added, success) -> success.takeIf { GattServiceIdentity(added) == identity } }.first()
+        }
+        if (add()) {
+            response.await()
+        } else {
+            response.cancel()
+            false
+        }
     }
 
     fun registerSendResponse(sendResponse: SendResponse) {
@@ -206,7 +229,7 @@ internal class KalugaBluetoothGattServerCallback(private val logger: Logger, han
 
     override fun onServiceAdded(status: Int, service: BluetoothGattService) {
         logger.info(TAG) { "Added service ${service.uuid} with status $status" }
-        _serviceAdded.tryEmit(ServiceAdded(service, status == BluetoothGatt.GATT_SUCCESS))
+        serviceAdded.tryEmit(ServiceAdded(service, status == BluetoothGatt.GATT_SUCCESS))
     }
 
     override fun onConnectionStateChange(device: BluetoothDevice, status: Int, newState: Int) {
