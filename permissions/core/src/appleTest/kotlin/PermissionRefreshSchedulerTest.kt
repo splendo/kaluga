@@ -20,7 +20,7 @@ package com.splendo.kaluga.permissions.base
 import com.splendo.kaluga.base.test.BaseTest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -29,7 +29,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class PermissionRefreshSchedulerTest : BaseTest() {
 
     @Test
-    fun testStartMonitoring() = runBlocking {
+    fun testStartMonitoring() = runTest {
         var authorization = ApplePermissionsHelper.AuthorizationStatus.NotDetermined
         val authorizationProvider = object : CurrentAuthorizationStatusProvider {
             override suspend fun provide(): ApplePermissionsHelper.AuthorizationStatus = authorization
