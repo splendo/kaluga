@@ -169,12 +169,14 @@ class RecurringTimerTest {
     /** Validates requested delays. */
     private class PredefinedDelayHandler(val delays: List<Duration>) {
         private val timerFinish = EmptyCompletableDeferred()
+        val finishDelayRequested = EmptyCompletableDeferred()
         private var index = -1 // -1 to capture overall timer finish delay
 
         suspend fun delay(delay: Duration) {
             if (index < 0) {
                 // capture timer finish delay
                 index++
+                finishDelayRequested.complete(Unit)
                 timerFinish.await()
             } else {
                 if (index < delays.size) {
@@ -234,6 +236,9 @@ class RecurringTimerTest {
         assertEquals(listOf(Duration.ZERO), initial, "timer was not started in paused state")
         // capture and validate a first chunk of data
         timer.start()
+        // The timer takes the first tick for the delay until it finishes, in a coroutine of its own that may run after
+        // the collection below has started.
+        delayHandler.finishDelayRequested.await()
         val result = timer.elapsed().captureFor(500.milliseconds)
         assertEquals(timings.map(Timings::emit), result, "Emitted incorrect values")
 
