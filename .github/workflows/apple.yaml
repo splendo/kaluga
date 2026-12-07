@@ -140,7 +140,9 @@ jobs:
 
       - name: build example
         working-directory: example/ios
-        run: set -o pipefail && xcodebuild -project Demo.xcodeproj -sdk iphonesimulator -scheme Demo -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest'
+        # Gradle only registers `iosSimulatorArm64` for the simulator, so the arch is pinned rather
+        # than left to ARCHS_STANDARD, which would also ask for an x86_64 slice.
+        run: set -o pipefail && xcodebuild -project Demo.xcodeproj -sdk iphonesimulator -scheme Demo -destination 'generic/platform=iOS Simulator' ARCHS=arm64
         shell: bash
 
       - name: 'upload xcodebuild.log'
