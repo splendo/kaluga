@@ -1,14 +1,23 @@
-// Resolves Maven Central artifacts from Google's EU mirror, falling back to Maven Central
+// Resolves Maven Central artifacts from Google's mirror, falling back to Maven Central
 // itself for anything the mirror has not copied yet.
 
 def central = ~/^https:\/\/(repo\.maven\.apache\.org|repo1\.maven\.org)\/maven2\/?/
-def mirror = 'https://maven-central-eu.storage-download.googleapis.com/maven2/'
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
 def fallback = 'mavenCentralBehindMirror'
+
+// Tools the Kotlin plugin downloads from their own sites. Gradle asks the repositories in turn, and a rate
+// limited Maven Central answers with an error instead of "not found", which ends the search before their
+// repository is asked.
+def notOnCentral = { content ->
+    content.excludeGroup('org.nodejs')
+    content.excludeGroup('com.yarnpkg')
+}
 
 def addFallback = { RepositoryHandler repositories ->
     repositories.maven {
         name = fallback
         url = 'https://repo.maven.apache.org/maven2/'
+        content(notOnCentral)
     }
 }
 
@@ -22,6 +31,7 @@ def toMirror = { RepositoryHandler repositories ->
             def url = repository.url.toString()
             if (url =~ central) {
                 repository.url = url.replaceFirst(central, mirror)
+                repository.content(notOnCentral)
                 if (!hasFallback) {
                     hasFallback = true
                     addFallback(repositories)
@@ -46,7 +56,7 @@ def mirrorBeforePortal = { RepositoryHandler repositories ->
         it instanceof MavenArtifactRepository && it.url.toString() == mirror
     }
     if (mirrored == null) {
-        repositories.maven { name = 'mavenCentralMirror'; url = mirror }
+        repositories.maven { name = 'mavenCentralMirror'; url = mirror; content(notOnCentral) }
         mirrored = repositories.findByName('mavenCentralMirror')
     }
     if (repositories.indexOf(mirrored) > repositories.indexOf(portal)) {
@@ -67,7 +77,7 @@ settingsEvaluated { settings ->
     // mirror has to be consulted before the portal.
     def repositories = settings.pluginManagement.repositories
     if (repositories.isEmpty()) {
-        repositories.maven { url = mirror }
+        repositories.maven { url = mirror; content(notOnCentral) }
         addFallback(repositories)
         repositories.gradlePluginPortal()
     } else {
