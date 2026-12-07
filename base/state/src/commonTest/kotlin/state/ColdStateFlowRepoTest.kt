@@ -19,13 +19,14 @@ package com.splendo.kaluga.base.state
 
 import com.splendo.kaluga.base.test.BaseTest
 import com.splendo.kaluga.base.test.IgnoreWeb
-import com.splendo.kaluga.base.test.testRunBlocking
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -37,8 +38,9 @@ class ColdStateFlowRepoTest : BaseTest() {
         val deinit = object : KalugaState {}
     }
 
-    class Repo :
+    class Repo(coroutineContext: CoroutineContext) :
         ColdStateFlowRepo<KalugaState>(
+            coroutineContext = coroutineContext,
             init = {
                 delay(100) // give some time for the `first` state to be collected
                 active
@@ -49,8 +51,8 @@ class ColdStateFlowRepoTest : BaseTest() {
 
     @Test
     @IgnoreWeb
-    fun testColdStateFlowRepo() = testRunBlocking {
-        val repo = Repo()
+    fun testColdStateFlowRepo() = runTest {
+        val repo = Repo(backgroundScope.coroutineContext)
 
         assertEquals(first, repo.stateFlow.value)
         repo.useState { state ->
