@@ -72,6 +72,27 @@ class RecurringTimerTest {
     }
 
     @Test
+    fun pauseMovesTheFinish() = runTest {
+        val timer = RecurringTimer(
+            duration = 1.seconds,
+            interval = 10.milliseconds,
+            timeSource = testTimeSource,
+            coroutineScope = timerScope(),
+        )
+        assertTrue(timer.start())
+        delay(200.milliseconds)
+        assertTrue(timer.pause())
+        delay(500.milliseconds)
+        assertTrue(timer.start())
+
+        delay(799.milliseconds)
+        assertTrue(timer.currentState is Timer.State.Running, "timer finished before the time it was paused for had passed")
+        delay(1.milliseconds)
+        timer.state.assertEmits("timer was not finished after its duration of running") { it is Timer.State.NotRunning.Finished }
+        assertEquals(1500, currentTime)
+    }
+
+    @Test
     fun awaitFinish() = runTest {
         val timerScope = timerScope()
         val timer = RecurringTimer(

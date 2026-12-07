@@ -21,10 +21,9 @@ import com.splendo.kaluga.base.state.HandleBeforeOldStateIsRemoved
 import com.splendo.kaluga.base.state.HotStateFlowRepo
 import com.splendo.kaluga.base.state.KalugaState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -233,20 +232,20 @@ private class TimerStateRepo(
 
             override val timerState: Timer.State get() = this
 
-            private val supervisor = SupervisorJob()
+            private var finish: Job? = null
 
             internal suspend fun pause(): NotRunning.Paused = NotRunning.Paused(elapsed.first(), totalDuration)
             internal suspend fun stop(): NotRunning.Finished = NotRunning.Finished(elapsed.first())
             internal fun finish(): NotRunning.Finished = NotRunning.Finished(totalDuration)
 
             override suspend fun beforeOldStateIsRemoved(oldState: State) {
-                CoroutineScope(supervisor + coroutineScope.coroutineContext).launch {
+                finish = coroutineScope.launch {
                     delayFunction(totalDuration - elapsed.first())
                     finishCallback()
                 }
             }
             override suspend fun afterNewStateIsSet(newState: State) {
-                supervisor.cancelChildren()
+                finish?.cancel()
             }
         }
     }
