@@ -11,6 +11,11 @@ on:
         description: 'Record video'
         required: false
         type: boolean
+      logcat:
+        description: 'Upload logcat of passing legs too'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
@@ -164,7 +169,15 @@ jobs:
           cores: 4
           script: |
             ./script/check_emulator.sh
+            ./script/record_logcat.sh logcat-${{ matrix.leg.name }}-api${{ matrix.api-level }}.txt
             ./gradlew ${{ inputs.video && 'recordAndroid' }} -p ${{ matrix.leg.dir }} ${{ matrix.leg.test }}
+
+      - name: Upload logcat
+        if: always() && (failure() || inputs.logcat)
+        uses: actions/upload-artifact@v7
+        with:
+          name: logcat-${{ matrix.leg.name }}-api${{ matrix.api-level }}
+          path: logcat-${{ matrix.leg.name }}-api${{ matrix.api-level }}.txt
 
       - name: Upload test reports on failure
         if: failure()
