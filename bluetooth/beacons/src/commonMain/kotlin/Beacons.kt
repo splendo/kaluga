@@ -20,6 +20,7 @@ package com.splendo.kaluga.bluetooth.beacons
 import com.splendo.kaluga.base.collections.concurrentMutableMapOf
 import com.splendo.kaluga.base.singleThreadDispatcher
 import com.splendo.kaluga.datetime.DefaultKalugaDate
+import com.splendo.kaluga.datetime.KalugaDate
 import com.splendo.kaluga.datetime.minus
 import com.splendo.kaluga.datetime.plus
 import com.splendo.kaluga.bluetooth.BluetoothClient
@@ -101,13 +102,21 @@ private val defaultBeaconsDispatcher by lazy {
  * @param logger the [Logger] to use for logging
  * @param coroutineContext the [CoroutineContext] beacons are monitored on
  */
-class DefaultBeacons(
+class DefaultBeacons internal constructor(
     private val bluetooth: BluetoothClient,
-    private val beaconLifetime: Duration = 10.seconds,
-    private val logger: Logger = RestrictedLogger(RestrictedLogLevel.None),
-    coroutineContext: CoroutineContext = defaultBeaconsDispatcher,
+    private val beaconLifetime: Duration,
+    private val logger: Logger,
+    coroutineContext: CoroutineContext,
+    private val currentDate: () -> KalugaDate,
 ) : Beacons,
     CoroutineScope by CoroutineScope(coroutineContext + CoroutineName("Beacons")) {
+
+    constructor(
+        bluetooth: BluetoothClient,
+        beaconLifetime: Duration = 10.seconds,
+        logger: Logger = RestrictedLogger(RestrictedLogLevel.None),
+        coroutineContext: CoroutineContext = defaultBeaconsDispatcher,
+    ) : this(bluetooth, beaconLifetime, logger, coroutineContext, { DefaultKalugaDate.now() })
 
     private companion object {
         const val TAG = "Beacons"
@@ -158,7 +167,7 @@ class DefaultBeacons(
                 }
                 this[beacon.beaconID] = beacon to cacheScope.launch {
                     logger.debug(TAG, "[Added] $beacon")
-                    delay(beacon.lastSeen + beaconLifetime - DefaultKalugaDate.now())
+                    delay(beacon.lastSeen + beaconLifetime - currentDate())
                     logger.debug(TAG, "[Lost] $beacon")
                     cache.remove(beacon.beaconID)
                     updateList()
@@ -177,7 +186,7 @@ class DefaultBeacons(
         val data = serviceData[Eddystone.SERVICE_UUID] ?: return null
         val frame = Eddystone.unpack(data) ?: return null
         val rssi = device.info.map { it.rssi }.firstOrNull() ?: 0
-        val lastSeen = device.info.map { it.updatedAt }.firstOrNull() ?: DefaultKalugaDate.now()
+        val lastSeen = device.info.map { it.updatedAt }.firstOrNull() ?: currentDate()
         return BeaconInfo(device.identifier, frame.uid, frame.txPower, rssi, lastSeen)
     }
 }
