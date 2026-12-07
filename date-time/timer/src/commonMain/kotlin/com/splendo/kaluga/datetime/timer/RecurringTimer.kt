@@ -49,7 +49,8 @@ typealias DelayFunction = suspend (Duration) -> Unit
  * [Timer] based on the system clock.
  * @property duration timer duration
  * @param interval The [Duration] between timer ticks
- * @param timeSource The [TimeSource] for measuring intervals
+ * @param timeSource The [TimeSource] for measuring intervals. A test that runs [coroutineScope] on virtual time has to
+ * pass its test time source, or elapsed time is read from the real clock while the delays are virtual.
  * @param delayFunction Method for delaying a given [Duration]
  * @param coroutineScope a parent coroutine scope for the timer
  */
