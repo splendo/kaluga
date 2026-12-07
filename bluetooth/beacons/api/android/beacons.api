@@ -34,8 +34,8 @@ public final class com/splendo/kaluga/bluetooth/beacons/BeaconsKt {
 }
 
 public final class com/splendo/kaluga/bluetooth/beacons/DefaultBeacons : com/splendo/kaluga/bluetooth/beacons/Beacons, kotlinx/coroutines/CoroutineScope {
-	public synthetic fun <init> (Lcom/splendo/kaluga/bluetooth/BluetoothClient;JLcom/splendo/kaluga/logging/Logger;Lkotlin/coroutines/CoroutineContext;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lcom/splendo/kaluga/bluetooth/BluetoothClient;JLcom/splendo/kaluga/logging/Logger;Lkotlin/coroutines/CoroutineContext;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/splendo/kaluga/bluetooth/BluetoothClient;JLcom/splendo/kaluga/logging/Logger;Lkotlin/coroutines/CoroutineContext;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/splendo/kaluga/bluetooth/BluetoothClient;JLcom/splendo/kaluga/logging/Logger;Lkotlin/coroutines/CoroutineContext;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun getBeacons ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun getCoroutineContext ()Lkotlin/coroutines/CoroutineContext;
 	public fun isMonitoring (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

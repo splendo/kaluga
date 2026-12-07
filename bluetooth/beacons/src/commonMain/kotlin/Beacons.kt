@@ -101,22 +101,17 @@ private val defaultBeaconsDispatcher by lazy {
  * @param beaconLifetime the [Duration] during which [BeaconInfo] is valid
  * @param logger the [Logger] to use for logging
  * @param coroutineContext the [CoroutineContext] beacons are monitored on
+ * @param currentDate gives the current time, which [beaconLifetime] is measured against. A test that runs
+ * [coroutineContext] on virtual time has to supply its virtual time here, and in the last seen time of its devices.
  */
-class DefaultBeacons internal constructor(
+class DefaultBeacons(
     private val bluetooth: BluetoothClient,
-    private val beaconLifetime: Duration,
-    private val logger: Logger,
-    coroutineContext: CoroutineContext,
-    private val currentDate: () -> KalugaDate,
+    private val beaconLifetime: Duration = 10.seconds,
+    private val logger: Logger = RestrictedLogger(RestrictedLogLevel.None),
+    coroutineContext: CoroutineContext = defaultBeaconsDispatcher,
+    private val currentDate: () -> KalugaDate = { DefaultKalugaDate.now() },
 ) : Beacons,
     CoroutineScope by CoroutineScope(coroutineContext + CoroutineName("Beacons")) {
-
-    constructor(
-        bluetooth: BluetoothClient,
-        beaconLifetime: Duration = 10.seconds,
-        logger: Logger = RestrictedLogger(RestrictedLogLevel.None),
-        coroutineContext: CoroutineContext = defaultBeaconsDispatcher,
-    ) : this(bluetooth, beaconLifetime, logger, coroutineContext, { DefaultKalugaDate.now() })
 
     private companion object {
         const val TAG = "Beacons"
