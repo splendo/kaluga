@@ -33,6 +33,10 @@ gradlePlugin {
         id = "com.splendo.kaluga.plugin.ksp"
         implementationClass = "com.splendo.kaluga.plugin.KSPLibraryComponentsPlugin"
     }
+    plugins.register("com.splendo.kaluga.plugin.gradle") {
+        id = "com.splendo.kaluga.plugin.gradle"
+        implementationClass = "com.splendo.kaluga.plugin.GradlePluginComponentsPlugin"
+    }
 }
 
 kotlin {

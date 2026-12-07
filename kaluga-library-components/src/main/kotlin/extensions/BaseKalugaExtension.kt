@@ -18,6 +18,8 @@
 package com.splendo.kaluga.plugin.extensions
 
 import com.splendo.kaluga.plugin.extensions.BaseKalugaExtension.Companion.BASE_GROUP
+import com.splendo.kaluga.plugin.helpers.configureKalugaPom
+import com.splendo.kaluga.plugin.helpers.configureKalugaPublishTargets
 import com.splendo.kaluga.plugin.helpers.jvmTarget
 import com.splendo.kaluga.plugin.helpers.kalugaVersion
 import com.vanniktech.maven.publish.AndroidMultiVariantLibrary
@@ -95,29 +97,7 @@ sealed class BaseKalugaExtension(protected val versionCatalog: VersionCatalog, p
                 )
             }
 
-            // Provide artifacts information requited by Maven Central
-            pom {
-                name.set(project.name)
-                description.set("Collection of Kotlin Flow based libraries")
-                url.set("https://github.com/splendo/kaluga")
-
-                licenses {
-                    license {
-                        name.set("The Apache Software License, Version 2.0")
-                        url.set("http://www.apache.org/licenses/LICENSE-2.0.txt")
-                        distribution.set("repo")
-                    }
-                }
-                developers {
-                    developer {
-                        id.set("splendo")
-                        name.set("Splendo Consulting BV")
-                    }
-                }
-                scm {
-                    url.set("https://github.com/splendo/kaluga")
-                }
-            }
+            configureKalugaPom(project)
         }
     }
 
@@ -158,13 +138,7 @@ sealed class BaseKalugaExtension(protected val versionCatalog: VersionCatalog, p
                     )
                 }
             }
-            publishToMavenCentral()
-            // Only sign when a signing key is configured (CI / release builds). Without this guard
-            // `publishToMavenLocal` fails locally with "no configured signatory" because the version
-            // is a non-SNAPSHOT (`-alpha`) release that the publish plugin signs by default.
-            if (project.providers.gradleProperty("signingInMemoryKey").getOrNull() != null) {
-                signAllPublications()
-            }
+            configureKalugaPublishTargets(project)
         }
     }
 
