@@ -22806,6 +22806,22 @@ final object com.splendo.kaluga.scientific.unit/Yard : com.splendo.kaluga.scient
     final fun toString(): kotlin/String // com.splendo.kaluga.scientific.unit/Yard.toString|toString(){}[0]
 }
 
+final object com.splendo.kaluga.scientific/AnyDefaultScientificArraySerializer : kotlinx.serialization/KSerializer<com.splendo.kaluga.scientific/DefaultScientificArray<*, *>> { // com.splendo.kaluga.scientific/AnyDefaultScientificArraySerializer|null[0]
+    final val descriptor // com.splendo.kaluga.scientific/AnyDefaultScientificArraySerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.scientific/AnyDefaultScientificArraySerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.scientific/DefaultScientificArray<*, *> // com.splendo.kaluga.scientific/AnyDefaultScientificArraySerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.scientific/DefaultScientificArray<*, *>) // com.splendo.kaluga.scientific/AnyDefaultScientificArraySerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.scientific.DefaultScientificArray<*,*>){}[0]
+}
+
+final object com.splendo.kaluga.scientific/AnyDefaultScientificValueSerializer : kotlinx.serialization/KSerializer<com.splendo.kaluga.scientific/DefaultScientificValue<*, *>> { // com.splendo.kaluga.scientific/AnyDefaultScientificValueSerializer|null[0]
+    final val descriptor // com.splendo.kaluga.scientific/AnyDefaultScientificValueSerializer.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.scientific/AnyDefaultScientificValueSerializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.scientific/DefaultScientificValue<*, *> // com.splendo.kaluga.scientific/AnyDefaultScientificValueSerializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+    final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.scientific/DefaultScientificValue<*, *>) // com.splendo.kaluga.scientific/AnyDefaultScientificValueSerializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.scientific.DefaultScientificValue<*,*>){}[0]
+}
+
 final val com.splendo.kaluga.scientific.unit/AbsorbedDoseRateUnits // com.splendo.kaluga.scientific.unit/AbsorbedDoseRateUnits|{}AbsorbedDoseRateUnits[0]
     final fun <get-AbsorbedDoseRateUnits>(): kotlin.collections/Set<com.splendo.kaluga.scientific.unit/AbsorbedDoseRate> // com.splendo.kaluga.scientific.unit/AbsorbedDoseRateUnits.<get-AbsorbedDoseRateUnits>|<get-AbsorbedDoseRateUnits>(){}[0]
 final val com.splendo.kaluga.scientific.unit/AccelerationUnits // com.splendo.kaluga.scientific.unit/AccelerationUnits|{}AccelerationUnits[0]

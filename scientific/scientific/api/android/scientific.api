@@ -1,3 +1,21 @@
+public final class com/splendo/kaluga/scientific/AnyDefaultScientificArraySerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/scientific/AnyDefaultScientificArraySerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/scientific/DefaultScientificArray;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/scientific/DefaultScientificArray;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/splendo/kaluga/scientific/AnyDefaultScientificValueSerializer : kotlinx/serialization/KSerializer {
+	public static final field INSTANCE Lcom/splendo/kaluga/scientific/AnyDefaultScientificValueSerializer;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/splendo/kaluga/scientific/DefaultScientificValue;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/splendo/kaluga/scientific/DefaultScientificValue;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
 public abstract interface class com/splendo/kaluga/scientific/ByteScientificArray : com/splendo/kaluga/scientific/ScientificArray {
 	public fun get (I)Ljava/lang/Byte;
 	public synthetic fun get (I)Ljava/lang/Number;

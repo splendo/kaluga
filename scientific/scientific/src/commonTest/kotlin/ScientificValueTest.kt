@@ -30,22 +30,42 @@ import com.splendo.kaluga.scientific.unit.Inch
 import com.splendo.kaluga.scientific.unit.Kilogram
 import com.splendo.kaluga.scientific.unit.Kilometer
 import com.splendo.kaluga.scientific.unit.Meter
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+/**
+ * The equivalent of [AnyDefaultScientificValueSerializer] for the test-only
+ * [ScientificValueTest.LegacyDefaultScientificValue].
+ */
+@Suppress("UNCHECKED_CAST")
+object AnyLegacyScientificValueSerializer :
+    KSerializer<ScientificValueTest.LegacyDefaultScientificValue<*, *>> by (
+        ScientificValueTest.LegacyDefaultScientificValue.serializer(
+            PhysicalQuantity.serializer(),
+            AbstractScientificUnit.serializer(PhysicalQuantity.serializer()),
+        ) as KSerializer<ScientificValueTest.LegacyDefaultScientificValue<*, *>>
+        )
+
 class ScientificValueTest {
 
     @Serializable
-    data class ValueContainer(val value: DefaultScientificValue<*, *>)
+    data class ValueContainer(
+        @Serializable(with = AnyDefaultScientificValueSerializer::class)
+        val value: DefaultScientificValue<*, *>,
+    )
 
     @Serializable
     data class LegacyDefaultScientificValue<Quantity : PhysicalQuantity, Unit : AbstractScientificUnit<Quantity>>(override val value: Double, override val unit: Unit) :
         ScientificValue<Quantity, Unit>
 
     @Serializable
-    data class LegacyValueContainer(val value: LegacyDefaultScientificValue<*, *>)
+    data class LegacyValueContainer(
+        @Serializable(with = AnyLegacyScientificValueSerializer::class)
+        val value: LegacyDefaultScientificValue<*, *>,
+    )
 
     @Test
     fun testCalculations() {

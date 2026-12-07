@@ -36,7 +36,10 @@ import kotlin.test.assertFailsWith
 class ScientificArrayTest {
 
     @Serializable
-    data class ArrayContainer(val value: DefaultScientificArray<*, *>)
+    data class ArrayContainer(
+        @Serializable(with = AnyDefaultScientificArraySerializer::class)
+        val value: DefaultScientificArray<*, *>,
+    )
 
     @Test
     fun testCreateScientificArray() {

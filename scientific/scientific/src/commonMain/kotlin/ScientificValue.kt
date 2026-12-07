@@ -124,6 +124,27 @@ class DefaultScientificValueSerializer<Quantity : PhysicalQuantity, Unit : Abstr
     }
 }
 
+/**
+ * A [KSerializer] for a [DefaultScientificValue] holding any [PhysicalQuantity] in any [AbstractScientificUnit],
+ * serializing each through the sealed hierarchy it roots.
+ *
+ * Use it for properties declared as `DefaultScientificValue<*, *>`:
+ * ```
+ * @Serializable
+ * data class Container(
+ *     @Serializable(with = AnyDefaultScientificValueSerializer::class) val value: DefaultScientificValue<*, *>,
+ * )
+ * ```
+ */
+@Suppress("UNCHECKED_CAST")
+object AnyDefaultScientificValueSerializer :
+    KSerializer<DefaultScientificValue<*, *>> by (
+        DefaultScientificValueSerializer(
+            PhysicalQuantity.serializer(),
+            AbstractScientificUnit.serializer(PhysicalQuantity.serializer()),
+        ) as KSerializer<DefaultScientificValue<*, *>>
+        )
+
 // Calculation
 
 /**
