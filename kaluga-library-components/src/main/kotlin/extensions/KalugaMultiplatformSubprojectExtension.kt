@@ -225,7 +225,6 @@ open class KalugaMultiplatformSubprojectExtension @Inject constructor(
         }
     }
 
-
     private val multiplatformDependencies = objects.newInstance(MultiplatformDependencyContainer::class)
     private val appleInterop = objects.newInstance(AppleInteropContainer::class)
     private var frameworkConfig: (Framework.() -> Unit)? = null
@@ -706,7 +705,11 @@ open class KalugaMultiplatformSubprojectExtension @Inject constructor(
                     optIn("kotlin.time.ExperimentalTime")
                     optIn("kotlin.ExperimentalStdlibApi")
                     val sourceSetName = this@all.name.lowercase()
-                    if (sourceSetName.contains("ios") || sourceSetName.contains("macos") || sourceSetName.contains("tvos") || sourceSetName.contains("watchos") || sourceSetName.contains("apple") || sourceSetName.contains("native") || sourceSetName.contains("uikit")) {
+                    if (sourceSetName.contains("ios") || sourceSetName.contains("macos") || sourceSetName.contains("tvos") || sourceSetName.contains("watchos") ||
+                        sourceSetName.contains("apple") ||
+                        sourceSetName.contains("native") ||
+                        sourceSetName.contains("uikit")
+                    ) {
                         optIn("kotlinx.cinterop.ExperimentalForeignApi")
                         optIn("kotlinx.cinterop.BetaInteropApi")
                         optIn("kotlin.experimental.ExperimentalNativeApi")

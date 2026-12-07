@@ -26,8 +26,12 @@ import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.abi.AbiValidationExtension
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
-sealed class BaseKalugaSubprojectExtension(versionCatalog: VersionCatalog, androidxVersionCatalog: VersionCatalog, protected val namespacePostfix: String?, objects: ObjectFactory) :
-    BaseKalugaExtension(versionCatalog, androidxVersionCatalog, objects) {
+sealed class BaseKalugaSubprojectExtension(
+    versionCatalog: VersionCatalog,
+    androidxVersionCatalog: VersionCatalog,
+    protected val namespacePostfix: String?,
+    objects: ObjectFactory,
+) : BaseKalugaExtension(versionCatalog, androidxVersionCatalog, objects) {
 
     abstract var namespace: String?
     var moduleName: String
@@ -93,7 +97,7 @@ sealed class BaseKalugaSubprojectExtension(versionCatalog: VersionCatalog, andro
             byNames.set(
                 setOf(
                     "com.splendo.kaluga.$moduleName.BuildConfig",
-                )
+                ),
             )
         }
     }
