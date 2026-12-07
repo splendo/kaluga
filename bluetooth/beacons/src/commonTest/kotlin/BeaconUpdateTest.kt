@@ -17,41 +17,29 @@
 
 package com.splendo.kaluga.bluetooth.beacons
 
-import com.splendo.kaluga.datetime.DefaultKalugaDate
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
-class BeaconUpdateTest : BeaconFlowTest() {
+class BeaconUpdateTest {
 
     @Test
-    fun testBeaconUpdatedTimestamp() = testWithFlow {
-        test {
-            assertTrue(it.isEmpty())
-        }
+    fun testBeaconUpdatedTimestamp() = runTest {
+        val beacons = BeaconsOnTestScheduler(this, beaconLifetime = 3.seconds)
+        beacons.start()
+        beacons.discover("f7826da6bc5b71e0893e4e4161460111")
+        val lastSeen = beacons.current.single().lastSeen
 
-        action {
-            start()
-            discoverDevices(
-                BeaconMock.mockBeaconDevice("f7826da6bc5b71e0893e4e4161460111", scope),
-            )
-        }
+        advanceTimeBy(1.seconds)
+        beacons.discover("f7826da6bc5b71e0893e4e4161460111")
 
-        val lastSeen = DefaultKalugaDate.now()
-
-        action {
-            delay(1_000)
-            discoverDevices(
-                BeaconMock.mockBeaconDevice("f7826da6bc5b71e0893e4e4161460111", scope),
-            )
+        // Last seen should be updated
+        assertTrue {
+            beacons.current.single().lastSeen.millisecondSinceEpoch > lastSeen.millisecondSinceEpoch
         }
-
-        // Skip first found beacon
-        test(skip = 1) {
-            // Last seen should be updated
-            assertTrue {
-                it.first().lastSeen.millisecondSinceEpoch > lastSeen.millisecondSinceEpoch
-            }
-        }
+        assertEquals(3, beacons.history.size)
     }
 }
