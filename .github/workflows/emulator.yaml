@@ -183,8 +183,10 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: "Android UI tests for ${{ matrix.leg.name }}"
-          path: "${{ matrix.leg.dir }}/**/build/reports/androidTests/connected/debug/**"
+          name: "Android UI tests for ${{ matrix.leg.name }} API ${{ matrix.api-level }}"
+          path: |
+            ${{ matrix.leg.dir }}/**/build/reports/androidTests/connected/**
+            ${{ matrix.leg.dir }}/**/build/outputs/androidTest-results/connected/**
 
       - name: rename video
         if: always() && inputs.video
