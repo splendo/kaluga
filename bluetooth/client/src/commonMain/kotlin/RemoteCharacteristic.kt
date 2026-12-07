@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
 
+private val noSubscriptions = emptyArray<RemoteCharacteristic.Subscription>()
+
 /**
  * A [Characteristic] [RemoteAttribute] that is accessed remotely by a bluetooth client using [BluetoothClient]
  */
@@ -115,7 +117,7 @@ open class RemoteCharacteristic internal constructor(
     }
 
     private val _isNotifying = MutableStateFlow(false)
-    private val subscriptions = atomic(emptyList<Subscription>())
+    private val subscriptions = atomic(noSubscriptions)
     private var lastKnownValue: ByteArray? = null
 
     /**
@@ -242,17 +244,19 @@ open class RemoteCharacteristic internal constructor(
 
     internal fun notify(value: ByteArray) {
         lastKnownValue = value
-        val current = subscriptions.value
-        for (index in 0 until current.size) {
-            current[index].onUpdate(value)
-        }
+        subscriptions.value.forEach { it.onUpdate(value) }
     }
 
     private fun unsubscribe(subscription: Subscription): DeviceAction.Notification? {
         var removed = false
         val remaining = subscriptions.updateAndGet { current ->
-            removed = subscription in current
-            if (removed) current - subscription else current
+            val index = current.indexOfFirst { it === subscription }
+            removed = index >= 0
+            when {
+                index < 0 -> current
+                current.size == 1 -> noSubscriptions
+                else -> Array(current.size - 1) { current[if (it < index) it else it + 1] }
+            }
         }
         return if (removed && remaining.isEmpty()) {
             lastKnownValue = null
