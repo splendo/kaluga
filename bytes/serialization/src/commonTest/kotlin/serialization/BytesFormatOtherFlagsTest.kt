@@ -43,7 +43,7 @@ import kotlin.test.assertFailsWith
 @OptIn(InternalBytesApi::class)
 class BytesFormatOtherFlagsTest : BytesFormatTestBase(BytesFormatBackend.Factory) {
 
-    /** A word of named bits: a flag header and no body. */
+    /** Named bits and the rest of the header: a flag header and no body. */
     @Serializable
     data class Options(@FlagIndex(0) val kelvin: Boolean, @FlagIndex(3) val calibrated: Boolean, @OtherFlags val other: UByte)
 
