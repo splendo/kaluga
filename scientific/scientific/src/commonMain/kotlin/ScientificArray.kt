@@ -24,6 +24,7 @@ import com.splendo.kaluga.base.decimal.toDoubleArray
 import com.splendo.kaluga.scientific.unit.AbstractScientificUnit
 import com.splendo.kaluga.scientific.unit.ScientificUnit
 import com.splendo.kaluga.scientific.unit.convert
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmName
 
@@ -214,6 +215,27 @@ data class DefaultScientificArray<Quantity : PhysicalQuantity, Unit : AbstractSc
         return result
     }
 }
+
+/**
+ * A [KSerializer] for a [DefaultScientificArray] holding any [PhysicalQuantity] in any [AbstractScientificUnit],
+ * serializing each through the sealed hierarchy it roots.
+ *
+ * Use it for properties declared as `DefaultScientificArray<*, *>`:
+ * ```
+ * @Serializable
+ * data class Container(
+ *     @Serializable(with = AnyDefaultScientificArraySerializer::class) val value: DefaultScientificArray<*, *>,
+ * )
+ * ```
+ */
+@Suppress("UNCHECKED_CAST")
+object AnyDefaultScientificArraySerializer :
+    KSerializer<DefaultScientificArray<*, *>> by (
+        DefaultScientificArray.serializer(
+            PhysicalQuantity.serializer(),
+            AbstractScientificUnit.serializer(PhysicalQuantity.serializer()),
+        ) as KSerializer<DefaultScientificArray<*, *>>
+        )
 
 // Creation
 

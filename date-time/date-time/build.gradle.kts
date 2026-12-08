@@ -25,12 +25,12 @@ kaluga {
         }
         js {
             main {
-                implementation(npm("luxon", luxon))
+                npm("luxon", luxon)
             }
         }
         wasmJs {
             main {
-                implementation(npm("luxon", luxon))
+                npm("luxon", luxon)
             }
         }
     }

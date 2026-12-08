@@ -3,16 +3,16 @@ kaluga = "2.0.0"
 java = "21"
 foojay-resolver = "1.0.0"
 
-androidGradle = "9.5.2"
+androidGradle = "9.5.3"
 # androidx's monthly stable-channel catalog (androidx.gradle:gradle-version-catalog),
 # exposed to builds as `androidxLib` — see settings.gradle.kts
-androidx-version-catalog = "2026.11.01"
+androidx-version-catalog = "2026.12.00"
 androidBuildTools = "37.0.0"
 androidCompileSdk = "37"
 androidCompileSdkMinor = "2"
 androidMinSdk = "24"
-kotlin = "2.4.21"
-kotlinter = "5.7.0"
+kotlin = "2.5.0"
+kotlinter = "5.7.1"
 kotlinx-kover = "0.9.11"
 dokka = "2.3.0"
 vanniktechMavenPublish = "0.37.0"
@@ -22,7 +22,7 @@ palantir-git-version = "5.2.0"
 cldr = "49.0.0"
 luxon = "3.7.2"
 
-# higher versions of dependencycheck despite being a minor update break the API
+# higher versions of dependencycheck break the DependencyCheckExtension constructor API
 #noinspection NewerVersionAvailable
 dependencycheck = "12.1.6"
 
@@ -34,18 +34,17 @@ android-material = "1.14.0"
 android-play-review = "2.0.2"
 android-play-services-location = "21.4.0"
 
-compose-multiplatform = "1.12.2"
-compose-multiplatform-material3 = "1.12.0-alpha03"
+compose-multiplatform = "1.13.0"
 # Jetbrains-published multiplatform ports of AndroidX libraries — release independently of CMP.
 jetbrains-navigation = "2.10.0"
 jetbrains-lifecycle = "2.11.0"
-ksp="2.3.14"
+ksp="2.3.15"
 kotlinpoet="2.4.0"
-kctfork = "0.15.0"
+kctfork = "0.16.0"
 bytebuddy = "1.18.17"
 junit = "4.13.2"
 koin = "4.2.2"
-mockito = "5.24.0"
+mockito = "5.25.0"
 napier = "2.7.1"
 nordic-support = "1.6.0"
 
@@ -181,7 +180,7 @@ bytebuddy-android = { module = "net.bytebuddy:byte-buddy-android", version.ref =
 
 ## Compose Multiplatform (JetBrains) — used in shared source sets and on Android.
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
-compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform-material3" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-multiplatform" }
 compose-navigation = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "jetbrains-navigation" }

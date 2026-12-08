@@ -40,7 +40,6 @@ import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
-import org.jetbrains.kotlin.gradle.plugin.KotlinJsCompilerType
 import org.jetbrains.kotlin.gradle.plugin.mpp.Framework
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
@@ -92,7 +91,7 @@ open class KalugaMultiplatformSubprojectExtension @Inject constructor(
         set(value) {
             field = value
             if (value) {
-                multiplatformExtension.js(KotlinJsCompilerType.IR) {
+                multiplatformExtension.js {
                     val testTaskSetup: KotlinJsTest.() -> Unit = {
                         useMocha {
                             timeout = "5m"
@@ -225,7 +224,6 @@ open class KalugaMultiplatformSubprojectExtension @Inject constructor(
             else -> setOf(WatchOSTarget.SimulatorArm64)
         }
     }
-
 
     private val multiplatformDependencies = objects.newInstance(MultiplatformDependencyContainer::class)
     private val appleInterop = objects.newInstance(AppleInteropContainer::class)
@@ -707,10 +705,17 @@ open class KalugaMultiplatformSubprojectExtension @Inject constructor(
                     optIn("kotlin.time.ExperimentalTime")
                     optIn("kotlin.ExperimentalStdlibApi")
                     val sourceSetName = this@all.name.lowercase()
-                    if (sourceSetName.contains("ios") || sourceSetName.contains("macos") || sourceSetName.contains("tvos") || sourceSetName.contains("watchos") || sourceSetName.contains("apple") || sourceSetName.contains("native") || sourceSetName.contains("uikit")) {
+                    if (sourceSetName.contains("ios") || sourceSetName.contains("macos") || sourceSetName.contains("tvos") || sourceSetName.contains("watchos") ||
+                        sourceSetName.contains("apple") ||
+                        sourceSetName.contains("native") ||
+                        sourceSetName.contains("uikit")
+                    ) {
                         optIn("kotlinx.cinterop.ExperimentalForeignApi")
                         optIn("kotlinx.cinterop.BetaInteropApi")
                         optIn("kotlin.experimental.ExperimentalNativeApi")
+                    }
+                    if (sourceSetName.contains("js") || sourceSetName.contains("wasm") || sourceSetName.contains("web")) {
+                        optIn("kotlin.js.ExperimentalWasmJsInterop")
                     }
                     if (pluginManager.hasPlugin(versionCatalog.findPlugin("kotlin-serialization").get().get().pluginId)) {
                         optIn("kotlinx.serialization.ExperimentalSerializationApi")

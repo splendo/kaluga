@@ -10,7 +10,7 @@ concurrency: docs-${{ github.ref_name }}
 
 jobs:
   docs:
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - name: checkout
         uses: actions/checkout@v7
