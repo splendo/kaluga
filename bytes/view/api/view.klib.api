@@ -1,0 +1,206 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, macosArm64, tvosArm64, tvosSimulatorArm64, wasmJs, watchosArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.splendo.kaluga.bytes:view>
+abstract fun interface <#A: in kotlin/Any?> com.splendo.kaluga.bytes.view/ItemWrite { // com.splendo.kaluga.bytes.view/ItemWrite|null[0]
+    abstract fun write(kotlin/ByteArray, kotlin/Int, kotlin/Int, #A) // com.splendo.kaluga.bytes.view/ItemWrite.write|write(kotlin.ByteArray;kotlin.Int;kotlin.Int;1:0){}[0]
+}
+
+abstract fun interface <#A: out kotlin/Any?> com.splendo.kaluga.bytes.view/ItemRead { // com.splendo.kaluga.bytes.view/ItemRead|null[0]
+    abstract fun read(kotlin/ByteArray, kotlin/Int, kotlin/Int): #A // com.splendo.kaluga.bytes.view/ItemRead.read|read(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+}
+
+abstract fun interface com.splendo.kaluga.bytes.view/ItemEnd { // com.splendo.kaluga.bytes.view/ItemEnd|null[0]
+    abstract fun end(kotlin/ByteArray, kotlin/Int, kotlin/Int): kotlin/Int // com.splendo.kaluga.bytes.view/ItemEnd.end|end(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+}
+
+abstract fun interface com.splendo.kaluga.bytes.view/ItemVisit { // com.splendo.kaluga.bytes.view/ItemVisit|null[0]
+    abstract fun visit(kotlin/Int, kotlin/Int) // com.splendo.kaluga.bytes.view/ItemVisit.visit|visit(kotlin.Int;kotlin.Int){}[0]
+}
+
+abstract fun interface com.splendo.kaluga.bytes.view/ViewParent { // com.splendo.kaluga.bytes.view/ViewParent|null[0]
+    abstract fun changed() // com.splendo.kaluga.bytes.view/ViewParent.changed|changed(){}[0]
+}
+
+final class <#A: kotlin/Any?> com.splendo.kaluga.bytes.view/FixedStrideList : kotlin.collections/AbstractList<#A> { // com.splendo.kaluga.bytes.view/FixedStrideList|null[0]
+    final val size // com.splendo.kaluga.bytes.view/FixedStrideList.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.splendo.kaluga.bytes.view/FixedStrideList.size.<get-size>|<get-size>(){}[0]
+
+    final fun get(kotlin/Int): #A // com.splendo.kaluga.bytes.view/FixedStrideList.get|get(kotlin.Int){}[0]
+    final fun set(kotlin/Int, #A): #A // com.splendo.kaluga.bytes.view/FixedStrideList.set|set(kotlin.Int;1:0){}[0]
+
+    final object Companion { // com.splendo.kaluga.bytes.view/FixedStrideList.Companion|null[0]
+        final fun <#A2: kotlin/Any?> of(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.view/ItemRead<#A2>, com.splendo.kaluga.bytes.view/ItemWrite<#A2>? = ..., com.splendo.kaluga.bytes.view/ViewParent? = ..., kotlin/Boolean = ...): com.splendo.kaluga.bytes.view/FixedStrideList<#A2> // com.splendo.kaluga.bytes.view/FixedStrideList.Companion.of|of(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.view.ItemRead<0:0>;com.splendo.kaluga.bytes.view.ItemWrite<0:0>?;com.splendo.kaluga.bytes.view.ViewParent?;kotlin.Boolean){0§<kotlin.Any?>}[0]
+    }
+}
+
+final class <#A: out kotlin/Any?> com.splendo.kaluga.bytes.view/ScannedList : kotlin.collections/AbstractList<#A> { // com.splendo.kaluga.bytes.view/ScannedList|null[0]
+    final val size // com.splendo.kaluga.bytes.view/ScannedList.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.splendo.kaluga.bytes.view/ScannedList.size.<get-size>|<get-size>(){}[0]
+
+    final fun get(kotlin/Int): #A // com.splendo.kaluga.bytes.view/ScannedList.get|get(kotlin.Int){}[0]
+}
+
+final class com.splendo.kaluga.bytes.view/DeltaCodedIntList : com.splendo.kaluga.bytes.view/DeltaCodedList<kotlin/Int> { // com.splendo.kaluga.bytes.view/DeltaCodedIntList|null[0]
+    final fun copyInto(kotlin/IntArray, kotlin/Int = ...): kotlin/IntArray // com.splendo.kaluga.bytes.view/DeltaCodedIntList.copyInto|copyInto(kotlin.IntArray;kotlin.Int){}[0]
+    final fun toIntArray(): kotlin/IntArray // com.splendo.kaluga.bytes.view/DeltaCodedIntList.toIntArray|toIntArray(){}[0]
+    final inline fun forEachInt(kotlin/Function1<kotlin/Int, kotlin/Unit>) // com.splendo.kaluga.bytes.view/DeltaCodedIntList.forEachInt|forEachInt(kotlin.Function1<kotlin.Int,kotlin.Unit>){}[0]
+}
+
+final class com.splendo.kaluga.bytes.view/DeltaCodedLongList : com.splendo.kaluga.bytes.view/DeltaCodedList<kotlin/Long> { // com.splendo.kaluga.bytes.view/DeltaCodedLongList|null[0]
+    final fun copyInto(kotlin/LongArray, kotlin/Int = ...): kotlin/LongArray // com.splendo.kaluga.bytes.view/DeltaCodedLongList.copyInto|copyInto(kotlin.LongArray;kotlin.Int){}[0]
+    final fun toLongArray(): kotlin/LongArray // com.splendo.kaluga.bytes.view/DeltaCodedLongList.toLongArray|toLongArray(){}[0]
+    final inline fun forEachLong(kotlin/Function1<kotlin/Long, kotlin/Unit>) // com.splendo.kaluga.bytes.view/DeltaCodedLongList.forEachLong|forEachLong(kotlin.Function1<kotlin.Long,kotlin.Unit>){}[0]
+}
+
+final class com.splendo.kaluga.bytes.view/DeltaCodedShortList : com.splendo.kaluga.bytes.view/DeltaCodedList<kotlin/Short> { // com.splendo.kaluga.bytes.view/DeltaCodedShortList|null[0]
+    final fun copyInto(kotlin/ShortArray, kotlin/Int = ...): kotlin/ShortArray // com.splendo.kaluga.bytes.view/DeltaCodedShortList.copyInto|copyInto(kotlin.ShortArray;kotlin.Int){}[0]
+    final fun toShortArray(): kotlin/ShortArray // com.splendo.kaluga.bytes.view/DeltaCodedShortList.toShortArray|toShortArray(){}[0]
+    final inline fun forEachShort(kotlin/Function1<kotlin/Short, kotlin/Unit>) // com.splendo.kaluga.bytes.view/DeltaCodedShortList.forEachShort|forEachShort(kotlin.Function1<kotlin.Short,kotlin.Unit>){}[0]
+}
+
+final class com.splendo.kaluga.bytes.view/ViewContents { // com.splendo.kaluga.bytes.view/ViewContents|null[0]
+    constructor <init>() // com.splendo.kaluga.bytes.view/ViewContents.<init>|<init>(){}[0]
+
+    final fun add(kotlin/ByteArray) // com.splendo.kaluga.bytes.view/ViewContents.add|add(kotlin.ByteArray){}[0]
+    final fun take(): kotlin/ByteArray? // com.splendo.kaluga.bytes.view/ViewContents.take|take(){}[0]
+}
+
+sealed class <#A: kotlin/Any?> com.splendo.kaluga.bytes.view/DeltaCodedList : kotlin.collections/AbstractList<#A> { // com.splendo.kaluga.bytes.view/DeltaCodedList|null[0]
+    final val b // com.splendo.kaluga.bytes.view/DeltaCodedList.b|{}b[0]
+        final fun <get-b>(): kotlin/ByteArray // com.splendo.kaluga.bytes.view/DeltaCodedList.b.<get-b>|<get-b>(){}[0]
+    final val first // com.splendo.kaluga.bytes.view/DeltaCodedList.first|{}first[0]
+        final fun <get-first>(): kotlin/Int // com.splendo.kaluga.bytes.view/DeltaCodedList.first.<get-first>|<get-first>(){}[0]
+    final val order // com.splendo.kaluga.bytes.view/DeltaCodedList.order|{}order[0]
+        final fun <get-order>(): com.splendo.kaluga.bytes/ByteOrder // com.splendo.kaluga.bytes.view/DeltaCodedList.order.<get-order>|<get-order>(){}[0]
+    final val signed // com.splendo.kaluga.bytes.view/DeltaCodedList.signed|{}signed[0]
+        final fun <get-signed>(): kotlin/Boolean // com.splendo.kaluga.bytes.view/DeltaCodedList.signed.<get-signed>|<get-signed>(){}[0]
+    final val size // com.splendo.kaluga.bytes.view/DeltaCodedList.size|{}size[0]
+        final fun <get-size>(): kotlin/Int // com.splendo.kaluga.bytes.view/DeltaCodedList.size.<get-size>|<get-size>(){}[0]
+    final val step // com.splendo.kaluga.bytes.view/DeltaCodedList.step|{}step[0]
+        final fun <get-step>(): com.splendo.kaluga.bytes.annotations/Length // com.splendo.kaluga.bytes.view/DeltaCodedList.step.<get-step>|<get-step>(){}[0]
+    final val width // com.splendo.kaluga.bytes.view/DeltaCodedList.width|{}width[0]
+        final fun <get-width>(): com.splendo.kaluga.bytes.annotations/Length // com.splendo.kaluga.bytes.view/DeltaCodedList.width.<get-width>|<get-width>(){}[0]
+
+    abstract fun item(kotlin/Long): #A // com.splendo.kaluga.bytes.view/DeltaCodedList.item|item(kotlin.Long){}[0]
+    final fun next(kotlin/Int, kotlin/Long): kotlin/Long // com.splendo.kaluga.bytes.view/DeltaCodedList.next|next(kotlin.Int;kotlin.Long){}[0]
+    open fun get(kotlin/Int): #A // com.splendo.kaluga.bytes.view/DeltaCodedList.get|get(kotlin.Int){}[0]
+    open fun iterator(): kotlin.collections/Iterator<#A> // com.splendo.kaluga.bytes.view/DeltaCodedList.iterator|iterator(){}[0]
+    open fun lastIndexOf(#A): kotlin/Int // com.splendo.kaluga.bytes.view/DeltaCodedList.lastIndexOf|lastIndexOf(1:0){}[0]
+    open fun listIterator(): kotlin.collections/ListIterator<#A> // com.splendo.kaluga.bytes.view/DeltaCodedList.listIterator|listIterator(){}[0]
+    open fun listIterator(kotlin/Int): kotlin.collections/ListIterator<#A> // com.splendo.kaluga.bytes.view/DeltaCodedList.listIterator|listIterator(kotlin.Int){}[0]
+    open fun subList(kotlin/Int, kotlin/Int): kotlin.collections/List<#A> // com.splendo.kaluga.bytes.view/DeltaCodedList.subList|subList(kotlin.Int;kotlin.Int){}[0]
+}
+
+final object com.splendo.kaluga.bytes.view/ViewBatch : com.splendo.kaluga.bytes.view/ViewParent { // com.splendo.kaluga.bytes.view/ViewBatch|null[0]
+    final fun changed() // com.splendo.kaluga.bytes.view/ViewBatch.changed|changed(){}[0]
+}
+
+final object com.splendo.kaluga.bytes.view/ViewBytes { // com.splendo.kaluga.bytes.view/ViewBytes|null[0]
+    final fun <#A1: kotlin/Enum<#A1>> entry(kotlin.collections/List<#A1>, kotlin/Int, kotlin/String): #A1 // com.splendo.kaluga.bytes.view/ViewBytes.entry|entry(kotlin.collections.List<0:0>;kotlin.Int;kotlin.String){0§<kotlin.Enum<0:0>>}[0]
+    final fun alignBits(kotlin/Int): kotlin/Int // com.splendo.kaluga.bytes.view/ViewBytes.alignBits|alignBits(kotlin.Int){}[0]
+    final fun bit(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int): kotlin/Boolean // com.splendo.kaluga.bytes.view/ViewBytes.bit|bit(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun bits(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int): kotlin/Long // com.splendo.kaluga.bytes.view/ViewBytes.bits|bits(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun checkNoItemAfterUnconstrained(kotlin/Boolean) // com.splendo.kaluga.bytes.view/ViewBytes.checkNoItemAfterUnconstrained|checkNoItemAfterUnconstrained(kotlin.Boolean){}[0]
+    final fun checkNothingAfterUnconstrained(kotlin/Boolean) // com.splendo.kaluga.bytes.view/ViewBytes.checkNothingAfterUnconstrained|checkNothingAfterUnconstrained(kotlin.Boolean){}[0]
+    final fun checkRange(kotlin/Int, kotlin/Int, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.checkRange|checkRange(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun checkWrapRange(kotlin/ByteArray, kotlin/Int, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.checkWrapRange|checkWrapRange(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final fun clear(kotlin/ByteArray, kotlin/Int, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.clear|clear(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final fun findIndex(kotlin/ByteArray, kotlin/Int, kotlin/Array<kotlin/ByteArray>, kotlin/Int): kotlin/Int // com.splendo.kaluga.bytes.view/ViewBytes.findIndex|findIndex(kotlin.ByteArray;kotlin.Int;kotlin.Array<kotlin.ByteArray>;kotlin.Int){}[0]
+    final fun hex(kotlin/ByteArray, kotlin/Int, kotlin/Int): kotlin/String // com.splendo.kaluga.bytes.view/ViewBytes.hex|hex(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final fun matchIndex(kotlin/ByteArray, kotlin/Int, kotlin/Array<kotlin/ByteArray>, kotlin/Int): kotlin/Int // com.splendo.kaluga.bytes.view/ViewBytes.matchIndex|matchIndex(kotlin.ByteArray;kotlin.Int;kotlin.Array<kotlin.ByteArray>;kotlin.Int){}[0]
+    final fun matches(kotlin/ByteArray, kotlin/Int, kotlin/ByteArray, kotlin/Int): kotlin/Boolean // com.splendo.kaluga.bytes.view/ViewBytes.matches|matches(kotlin.ByteArray;kotlin.Int;kotlin.ByteArray;kotlin.Int){}[0]
+    final fun mirror(kotlin/ByteArray, kotlin/Int, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.mirror|mirror(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final fun otherBits(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Long, kotlin/Int): kotlin/Long // com.splendo.kaluga.bytes.view/ViewBytes.otherBits|otherBits(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Int){}[0]
+    final fun packedNatural(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Boolean, kotlin/Int): kotlin/Long // com.splendo.kaluga.bytes.view/ViewBytes.packedNatural|packedNatural(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Boolean;kotlin.Int){}[0]
+    final fun rangeEquals(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/ByteArray, kotlin/Int, kotlin/Int): kotlin/Boolean // com.splendo.kaluga.bytes.view/ViewBytes.rangeEquals|rangeEquals(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final fun rangeHashCode(kotlin/ByteArray, kotlin/Int, kotlin/Int): kotlin/Int // com.splendo.kaluga.bytes.view/ViewBytes.rangeHashCode|rangeHashCode(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final fun readChar(kotlin/ByteArray, kotlin/Int, com.splendo.kaluga.bytes.strings/Encoding, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int): kotlin/Char // com.splendo.kaluga.bytes.view/ViewBytes.readChar|readChar(kotlin.ByteArray;kotlin.Int;com.splendo.kaluga.bytes.strings.Encoding;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int){}[0]
+    final fun readDouble(kotlin/ByteArray, kotlin/Int, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int): kotlin/Double // com.splendo.kaluga.bytes.view/ViewBytes.readDouble|readDouble(kotlin.ByteArray;kotlin.Int;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int){}[0]
+    final fun readFloat(kotlin/ByteArray, kotlin/Int, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int): kotlin/Float // com.splendo.kaluga.bytes.view/ViewBytes.readFloat|readFloat(kotlin.ByteArray;kotlin.Int;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int){}[0]
+    final fun readMedFloat16(kotlin/ByteArray, kotlin/Int, kotlin/Int): kotlin/Double // com.splendo.kaluga.bytes.view/ViewBytes.readMedFloat16|readMedFloat16(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final fun readMedFloat32(kotlin/ByteArray, kotlin/Int, kotlin/Int): kotlin/Double // com.splendo.kaluga.bytes.view/ViewBytes.readMedFloat32|readMedFloat32(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final fun readNatural(kotlin/ByteArray, kotlin/Int, com.splendo.kaluga.bytes.annotations/Length, kotlin/Boolean, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int): kotlin/Long // com.splendo.kaluga.bytes.view/ViewBytes.readNatural|readNatural(kotlin.ByteArray;kotlin.Int;com.splendo.kaluga.bytes.annotations.Length;kotlin.Boolean;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int){}[0]
+    final fun readSigned(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int): kotlin/Long // com.splendo.kaluga.bytes.view/ViewBytes.readSigned|readSigned(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int){}[0]
+    final fun readUnsigned(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int): kotlin/Long // com.splendo.kaluga.bytes.view/ViewBytes.readUnsigned|readUnsigned(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int){}[0]
+    final fun s8(kotlin/ByteArray, kotlin/Int, kotlin/Int): kotlin/Int // com.splendo.kaluga.bytes.view/ViewBytes.s8|s8(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final fun selectedLength(kotlin/Array<com.splendo.kaluga.bytes.annotations/Length>, kotlin/Int): com.splendo.kaluga.bytes.annotations/Length // com.splendo.kaluga.bytes.view/ViewBytes.selectedLength|selectedLength(kotlin.Array<com.splendo.kaluga.bytes.annotations.Length>;kotlin.Int){}[0]
+    final fun setBit(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Boolean, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.setBit|setBit(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Boolean;kotlin.Int){}[0]
+    final fun setBits(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Long, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.setBits|setBits(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Int){}[0]
+    final fun setOtherBits(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Long, kotlin/Long, kotlin/String, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.setOtherBits|setOtherBits(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Long;kotlin.String;kotlin.Int){}[0]
+    final fun setPackedNatural(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Long, kotlin/Boolean, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.setPackedNatural|setPackedNatural(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Boolean;kotlin.Int){}[0]
+    final fun u8(kotlin/ByteArray, kotlin/Int, kotlin/Int): kotlin/Int // com.splendo.kaluga.bytes.view/ViewBytes.u8|u8(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
+    final fun write(kotlin/ByteArray, kotlin/Int, kotlin/ByteArray, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.write|write(kotlin.ByteArray;kotlin.Int;kotlin.ByteArray;kotlin.Int){}[0]
+    final fun writeChar(kotlin/ByteArray, kotlin/Int, kotlin/Char, com.splendo.kaluga.bytes.strings/Encoding, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.writeChar|writeChar(kotlin.ByteArray;kotlin.Int;kotlin.Char;com.splendo.kaluga.bytes.strings.Encoding;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int){}[0]
+    final fun writeDouble(kotlin/ByteArray, kotlin/Int, kotlin/Double, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.writeDouble|writeDouble(kotlin.ByteArray;kotlin.Int;kotlin.Double;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int){}[0]
+    final fun writeFloat(kotlin/ByteArray, kotlin/Int, kotlin/Float, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.writeFloat|writeFloat(kotlin.ByteArray;kotlin.Int;kotlin.Float;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int){}[0]
+    final fun writeMedFloat16(kotlin/ByteArray, kotlin/Int, kotlin/Double, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.writeMedFloat16|writeMedFloat16(kotlin.ByteArray;kotlin.Int;kotlin.Double;kotlin.Int){}[0]
+    final fun writeMedFloat32(kotlin/ByteArray, kotlin/Int, kotlin/Double, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.writeMedFloat32|writeMedFloat32(kotlin.ByteArray;kotlin.Int;kotlin.Double;kotlin.Int){}[0]
+    final fun writeNatural(kotlin/ByteArray, kotlin/Int, kotlin/Double, com.splendo.kaluga.bytes.annotations/Length, kotlin/Boolean, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.writeNatural|writeNatural(kotlin.ByteArray;kotlin.Int;kotlin.Double;com.splendo.kaluga.bytes.annotations.Length;kotlin.Boolean;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int){}[0]
+    final fun writeNatural(kotlin/ByteArray, kotlin/Int, kotlin/Long, com.splendo.kaluga.bytes.annotations/Length, kotlin/Boolean, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewBytes.writeNatural|writeNatural(kotlin.ByteArray;kotlin.Int;kotlin.Long;com.splendo.kaluga.bytes.annotations.Length;kotlin.Boolean;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int){}[0]
+}
+
+final object com.splendo.kaluga.bytes.view/ViewChecksum { // com.splendo.kaluga.bytes.view/ViewChecksum|null[0]
+    final fun check(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.layout/ChecksumSpec, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int, kotlin/Int = ...) // com.splendo.kaluga.bytes.view/ViewChecksum.check|check(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.layout.ChecksumSpec;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int;kotlin.Int){}[0]
+    final fun checkPostfix(kotlin/ByteArray, kotlin/Int, kotlin/ByteArray, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewChecksum.checkPostfix|checkPostfix(kotlin.ByteArray;kotlin.Int;kotlin.ByteArray;kotlin.Int){}[0]
+    final fun checkPrefix(kotlin/ByteArray, kotlin/Int, kotlin/ByteArray, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewChecksum.checkPrefix|checkPrefix(kotlin.ByteArray;kotlin.Int;kotlin.ByteArray;kotlin.Int){}[0]
+    final fun compute(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.layout/ChecksumSpec): kotlin/ULong // com.splendo.kaluga.bytes.view/ViewChecksum.compute|compute(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.layout.ChecksumSpec){}[0]
+    final fun read(kotlin/ByteArray, kotlin/Int, com.splendo.kaluga.bytes.layout/ChecksumSpec, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int): kotlin/ULong // com.splendo.kaluga.bytes.view/ViewChecksum.read|read(kotlin.ByteArray;kotlin.Int;com.splendo.kaluga.bytes.layout.ChecksumSpec;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int){}[0]
+    final fun update(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.layout/ChecksumSpec, com.splendo.kaluga.bytes/ByteOrder, kotlin/Int, kotlin/Int = ...) // com.splendo.kaluga.bytes.view/ViewChecksum.update|update(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.layout.ChecksumSpec;com.splendo.kaluga.bytes.ByteOrder;kotlin.Int;kotlin.Int){}[0]
+}
+
+final object com.splendo.kaluga.bytes.view/ViewCollections { // com.splendo.kaluga.bytes.view/ViewCollections|null[0]
+    final const val UNBOUNDED // com.splendo.kaluga.bytes.view/ViewCollections.UNBOUNDED|{}UNBOUNDED[0]
+        final fun <get-UNBOUNDED>(): kotlin/Int // com.splendo.kaluga.bytes.view/ViewCollections.UNBOUNDED.<get-UNBOUNDED>|<get-UNBOUNDED>(){}[0]
+
+    final fun <#A1: kotlin/Any?, #B1: kotlin/Any?> map(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Byte?, com.splendo.kaluga.bytes.view/ItemEnd, com.splendo.kaluga.bytes.view/ItemRead<#A1>, com.splendo.kaluga.bytes.view/ItemEnd, com.splendo.kaluga.bytes.view/ItemRead<#B1>, kotlin/Boolean = ...): kotlin.collections/Map<#A1, #B1> // com.splendo.kaluga.bytes.view/ViewCollections.map|map(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Byte?;com.splendo.kaluga.bytes.view.ItemEnd;com.splendo.kaluga.bytes.view.ItemRead<0:0>;com.splendo.kaluga.bytes.view.ItemEnd;com.splendo.kaluga.bytes.view.ItemRead<0:1>;kotlin.Boolean){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> list(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Byte?, com.splendo.kaluga.bytes.view/ItemEnd, com.splendo.kaluga.bytes.view/ItemRead<#A1>, kotlin/Boolean = ...): kotlin.collections/List<#A1> // com.splendo.kaluga.bytes.view/ViewCollections.list|list(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Byte?;com.splendo.kaluga.bytes.view.ItemEnd;com.splendo.kaluga.bytes.view.ItemRead<0:0>;kotlin.Boolean){0§<kotlin.Any?>}[0]
+    final fun checkCount(kotlin/Int, kotlin/Int, kotlin/String) // com.splendo.kaluga.bytes.view/ViewCollections.checkCount|checkCount(kotlin.Int;kotlin.Int;kotlin.String){}[0]
+    final fun checkMaxLength(kotlin/Int, kotlin/Int, kotlin/String) // com.splendo.kaluga.bytes.view/ViewCollections.checkMaxLength|checkMaxLength(kotlin.Int;kotlin.Int;kotlin.String){}[0]
+    final fun checkNotTerminator(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Byte, kotlin/Int) // com.splendo.kaluga.bytes.view/ViewCollections.checkNotTerminator|checkNotTerminator(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Byte;kotlin.Int){}[0]
+    final fun end(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Byte?, com.splendo.kaluga.bytes.view/ItemEnd, com.splendo.kaluga.bytes.view/ItemEnd? = ...): kotlin/Int // com.splendo.kaluga.bytes.view/ViewCollections.end|end(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Byte?;com.splendo.kaluga.bytes.view.ItemEnd;com.splendo.kaluga.bytes.view.ItemEnd?){}[0]
+    final fun endDown(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Byte?, com.splendo.kaluga.bytes.view/ItemEnd, com.splendo.kaluga.bytes.view/ItemEnd? = ...): kotlin/Int // com.splendo.kaluga.bytes.view/ViewCollections.endDown|endDown(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Byte?;com.splendo.kaluga.bytes.view.ItemEnd;com.splendo.kaluga.bytes.view.ItemEnd?){}[0]
+    final fun forEach(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Byte?, com.splendo.kaluga.bytes.view/ItemEnd, com.splendo.kaluga.bytes.view/ItemEnd?, kotlin/Boolean, com.splendo.kaluga.bytes.view/ItemVisit) // com.splendo.kaluga.bytes.view/ViewCollections.forEach|forEach(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Byte?;com.splendo.kaluga.bytes.view.ItemEnd;com.splendo.kaluga.bytes.view.ItemEnd?;kotlin.Boolean;com.splendo.kaluga.bytes.view.ItemVisit){}[0]
+    final fun lengthPrefixCount(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.strings/StringEncodingSettings.LengthPrefix, com.splendo.kaluga.bytes/ByteOrder): kotlin/Int // com.splendo.kaluga.bytes.view/ViewCollections.lengthPrefixCount|lengthPrefixCount(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.strings.StringEncodingSettings.LengthPrefix;com.splendo.kaluga.bytes.ByteOrder){}[0]
+    final fun lengthPrefixCountDown(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.strings/StringEncodingSettings.LengthPrefix, com.splendo.kaluga.bytes/ByteOrder): kotlin/Int // com.splendo.kaluga.bytes.view/ViewCollections.lengthPrefixCountDown|lengthPrefixCountDown(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.strings.StringEncodingSettings.LengthPrefix;com.splendo.kaluga.bytes.ByteOrder){}[0]
+    final fun lengthPrefixSize(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.strings/StringEncodingSettings.LengthPrefix): kotlin/Int // com.splendo.kaluga.bytes.view/ViewCollections.lengthPrefixSize|lengthPrefixSize(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.strings.StringEncodingSettings.LengthPrefix){}[0]
+    final fun lengthPrefixSizeDown(kotlin/ByteArray, kotlin/Int, com.splendo.kaluga.bytes.strings/StringEncodingSettings.LengthPrefix): kotlin/Int // com.splendo.kaluga.bytes.view/ViewCollections.lengthPrefixSizeDown|lengthPrefixSizeDown(kotlin.ByteArray;kotlin.Int;com.splendo.kaluga.bytes.strings.StringEncodingSettings.LengthPrefix){}[0]
+    final fun writeLengthPrefix(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.strings/StringEncodingSettings.LengthPrefix, com.splendo.kaluga.bytes/ByteOrder): kotlin/Int // com.splendo.kaluga.bytes.view/ViewCollections.writeLengthPrefix|writeLengthPrefix(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.strings.StringEncodingSettings.LengthPrefix;com.splendo.kaluga.bytes.ByteOrder){}[0]
+    final fun writeLengthPrefixDown(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.strings/StringEncodingSettings.LengthPrefix, com.splendo.kaluga.bytes/ByteOrder): kotlin/Int // com.splendo.kaluga.bytes.view/ViewCollections.writeLengthPrefixDown|writeLengthPrefixDown(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.strings.StringEncodingSettings.LengthPrefix;com.splendo.kaluga.bytes.ByteOrder){}[0]
+}
+
+final object com.splendo.kaluga.bytes.view/ViewDeltas { // com.splendo.kaluga.bytes.view/ViewDeltas|null[0]
+    final fun count(kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.annotations/Length, com.splendo.kaluga.bytes.annotations/Length): kotlin/Int // com.splendo.kaluga.bytes.view/ViewDeltas.count|count(kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.annotations.Length;com.splendo.kaluga.bytes.annotations.Length){}[0]
+    final fun end(kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.annotations/Length, com.splendo.kaluga.bytes.annotations/Length): kotlin/Int // com.splendo.kaluga.bytes.view/ViewDeltas.end|end(kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.annotations.Length;com.splendo.kaluga.bytes.annotations.Length){}[0]
+    final fun ints(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.annotations/Length, kotlin/Boolean, com.splendo.kaluga.bytes.annotations/Length, com.splendo.kaluga.bytes/ByteOrder): com.splendo.kaluga.bytes.view/DeltaCodedIntList // com.splendo.kaluga.bytes.view/ViewDeltas.ints|ints(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.annotations.Length;kotlin.Boolean;com.splendo.kaluga.bytes.annotations.Length;com.splendo.kaluga.bytes.ByteOrder){}[0]
+    final fun longs(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.annotations/Length, kotlin/Boolean, com.splendo.kaluga.bytes.annotations/Length, com.splendo.kaluga.bytes/ByteOrder): com.splendo.kaluga.bytes.view/DeltaCodedLongList // com.splendo.kaluga.bytes.view/ViewDeltas.longs|longs(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.annotations.Length;kotlin.Boolean;com.splendo.kaluga.bytes.annotations.Length;com.splendo.kaluga.bytes.ByteOrder){}[0]
+    final fun shorts(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.annotations/Length, kotlin/Boolean, com.splendo.kaluga.bytes.annotations/Length, com.splendo.kaluga.bytes/ByteOrder): com.splendo.kaluga.bytes.view/DeltaCodedShortList // com.splendo.kaluga.bytes.view/ViewDeltas.shorts|shorts(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.annotations.Length;kotlin.Boolean;com.splendo.kaluga.bytes.annotations.Length;com.splendo.kaluga.bytes.ByteOrder){}[0]
+    final fun sizeOf(kotlin/Int, com.splendo.kaluga.bytes.annotations/Length, com.splendo.kaluga.bytes.annotations/Length): kotlin/Int // com.splendo.kaluga.bytes.view/ViewDeltas.sizeOf|sizeOf(kotlin.Int;com.splendo.kaluga.bytes.annotations.Length;com.splendo.kaluga.bytes.annotations.Length){}[0]
+    final fun write(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Long, kotlin/Long, com.splendo.kaluga.bytes.annotations/Length, kotlin/Boolean, com.splendo.kaluga.bytes.annotations/Length, com.splendo.kaluga.bytes/ByteOrder): kotlin/Int // com.splendo.kaluga.bytes.view/ViewDeltas.write|write(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Long;com.splendo.kaluga.bytes.annotations.Length;kotlin.Boolean;com.splendo.kaluga.bytes.annotations.Length;com.splendo.kaluga.bytes.ByteOrder){}[0]
+}
+
+final object com.splendo.kaluga.bytes.view/ViewStrings { // com.splendo.kaluga.bytes.view/ViewStrings|null[0]
+    final fun check(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.strings/StringEncodingSettings) // com.splendo.kaluga.bytes.view/ViewStrings.check|check(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.strings.StringEncodingSettings){}[0]
+    final fun checkMaxLength(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.strings/StringEncodingSettings, kotlin/Int, kotlin/String) // com.splendo.kaluga.bytes.view/ViewStrings.checkMaxLength|checkMaxLength(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.strings.StringEncodingSettings;kotlin.Int;kotlin.String){}[0]
+    final fun checkMaxLength(kotlin/String, com.splendo.kaluga.bytes.strings/Encoding, kotlin/Int, kotlin/String) // com.splendo.kaluga.bytes.view/ViewStrings.checkMaxLength|checkMaxLength(kotlin.String;com.splendo.kaluga.bytes.strings.Encoding;kotlin.Int;kotlin.String){}[0]
+    final fun read(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.strings/StringEncodingSettings): kotlin/String // com.splendo.kaluga.bytes.view/ViewStrings.read|read(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.strings.StringEncodingSettings){}[0]
+    final fun readDown(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.strings/StringEncodingSettings): kotlin/String // com.splendo.kaluga.bytes.view/ViewStrings.readDown|readDown(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.strings.StringEncodingSettings){}[0]
+    final fun size(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.strings/StringEncodingSettings): kotlin/Int // com.splendo.kaluga.bytes.view/ViewStrings.size|size(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.strings.StringEncodingSettings){}[0]
+    final fun sizeDown(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.strings/StringEncodingSettings): kotlin/Int // com.splendo.kaluga.bytes.view/ViewStrings.sizeDown|sizeDown(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.strings.StringEncodingSettings){}[0]
+    final fun sizeOf(kotlin/String, com.splendo.kaluga.bytes.strings/StringEncodingSettings): kotlin/Int // com.splendo.kaluga.bytes.view/ViewStrings.sizeOf|sizeOf(kotlin.String;com.splendo.kaluga.bytes.strings.StringEncodingSettings){}[0]
+    final fun write(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/String, com.splendo.kaluga.bytes.strings/StringEncodingSettings, com.splendo.kaluga.bytes/ByteOrder) // com.splendo.kaluga.bytes.view/ViewStrings.write|write(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.String;com.splendo.kaluga.bytes.strings.StringEncodingSettings;com.splendo.kaluga.bytes.ByteOrder){}[0]
+    final fun writeDown(kotlin/ByteArray, kotlin/Int, kotlin/String, com.splendo.kaluga.bytes.strings/StringEncodingSettings, com.splendo.kaluga.bytes/ByteOrder) // com.splendo.kaluga.bytes.view/ViewStrings.writeDown|writeDown(kotlin.ByteArray;kotlin.Int;kotlin.String;com.splendo.kaluga.bytes.strings.StringEncodingSettings;com.splendo.kaluga.bytes.ByteOrder){}[0]
+}
+
+final object com.splendo.kaluga.bytes.view/ViewStuffing { // com.splendo.kaluga.bytes.view/ViewStuffing|null[0]
+    final fun end(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.stuffing/ByteStuffingScheme, kotlin/Byte): kotlin/Int // com.splendo.kaluga.bytes.view/ViewStuffing.end|end(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.stuffing.ByteStuffingScheme;kotlin.Byte){}[0]
+    final fun fromWire(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.stuffing/ByteStuffingScheme): kotlin/ByteArray // com.splendo.kaluga.bytes.view/ViewStuffing.fromWire|fromWire(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.stuffing.ByteStuffingScheme){}[0]
+    final fun sizeOf(kotlin/ByteArray, com.splendo.kaluga.bytes.stuffing/ByteStuffingScheme): kotlin/Int // com.splendo.kaluga.bytes.view/ViewStuffing.sizeOf|sizeOf(kotlin.ByteArray;com.splendo.kaluga.bytes.stuffing.ByteStuffingScheme){}[0]
+    final fun toWire(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.stuffing/ByteStuffingScheme): kotlin/ByteArray // com.splendo.kaluga.bytes.view/ViewStuffing.toWire|toWire(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.stuffing.ByteStuffingScheme){}[0]
+    final fun unstuff(kotlin/ByteArray, kotlin/Int, kotlin/Int, com.splendo.kaluga.bytes.stuffing/ByteStuffingScheme, kotlin/Byte): kotlin/ByteArray // com.splendo.kaluga.bytes.view/ViewStuffing.unstuff|unstuff(kotlin.ByteArray;kotlin.Int;kotlin.Int;com.splendo.kaluga.bytes.stuffing.ByteStuffingScheme;kotlin.Byte){}[0]
+    final fun write(kotlin/ByteArray, kotlin/Int, kotlin/Int, kotlin/ByteArray, com.splendo.kaluga.bytes.stuffing/ByteStuffingScheme, kotlin/Byte): kotlin/Int // com.splendo.kaluga.bytes.view/ViewStuffing.write|write(kotlin.ByteArray;kotlin.Int;kotlin.Int;kotlin.ByteArray;com.splendo.kaluga.bytes.stuffing.ByteStuffingScheme;kotlin.Byte){}[0]
+}

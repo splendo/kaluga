@@ -41,6 +41,7 @@ jetbrains-navigation = "2.10.0"
 jetbrains-lifecycle = "2.11.0"
 ksp="2.3.14"
 kotlinpoet="2.4.0"
+kctfork = "0.15.0"
 bytebuddy = "1.18.17"
 junit = "4.13.2"
 koin = "4.2.2"
@@ -58,8 +59,6 @@ kaluga-architecture = { module = "com.splendo.kaluga.architecture:architecture",
 kaluga-architecture-compose = { module = "com.splendo.kaluga.architecture:compose", version.ref = "kaluga" }
 kaluga-architecture-testutils = { module = "com.splendo.kaluga.architecture:test", version.ref = "kaluga" }
 kaluga-base = { module = "com.splendo.kaluga.base:core", version.ref = "kaluga" }
-kaluga-base-bytes = { module = "com.splendo.kaluga.base:bytes", version.ref = "kaluga" }
-kaluga-base-crc = { module = "com.splendo.kaluga.base:crc", version.ref = "kaluga" }
 kaluga-base-decimal = { module = "com.splendo.kaluga.base:decimal", version.ref = "kaluga" }
 kaluga-base-formatting = { module = "com.splendo.kaluga.base:formatting", version.ref = "kaluga" }
 kaluga-base-i18n = { module = "com.splendo.kaluga.base:i18n", version.ref = "kaluga" }
@@ -74,6 +73,19 @@ kaluga-bluetooth-core-testutils = { module = "com.splendo.kaluga.bluetooth:test-
 kaluga-bluetooth-ksp = { module = "com.splendo.kaluga.bluetooth:ksp", version.ref = "kaluga" }
 kaluga-bluetooth-server = { module = "com.splendo.kaluga.bluetooth:server", version.ref = "kaluga" }
 kaluga-bluetooth-server-testutils = { module = "com.splendo.kaluga.bluetooth:test-server", version.ref = "kaluga" }
+kaluga-bytes-annotations = { module = "com.splendo.kaluga.bytes:annotations", version.ref = "kaluga" }
+kaluga-bytes-core = { module = "com.splendo.kaluga.bytes:core", version.ref = "kaluga" }
+kaluga-bytes-crc = { module = "com.splendo.kaluga.bytes:crc", version.ref = "kaluga" }
+kaluga-bytes-hash = { module = "com.splendo.kaluga.bytes:hash", version.ref = "kaluga" }
+kaluga-bytes-integer = { module = "com.splendo.kaluga.bytes:integer", version.ref = "kaluga" }
+kaluga-bytes-ksp = { module = "com.splendo.kaluga.bytes:ksp", version.ref = "kaluga" }
+kaluga-bytes-layout = { module = "com.splendo.kaluga.bytes:layout", version.ref = "kaluga" }
+kaluga-bytes-medfloat = { module = "com.splendo.kaluga.bytes:medfloat", version.ref = "kaluga" }
+kaluga-bytes-schema = { module = "com.splendo.kaluga.bytes:schema", version.ref = "kaluga" }
+kaluga-bytes-serialization = { module = "com.splendo.kaluga.bytes:serialization", version.ref = "kaluga" }
+kaluga-bytes-strings = { module = "com.splendo.kaluga.bytes:strings", version.ref = "kaluga" }
+kaluga-bytes-stuffing = { module = "com.splendo.kaluga.bytes:stuffing", version.ref = "kaluga" }
+kaluga-bytes-view = { module = "com.splendo.kaluga.bytes:view", version.ref = "kaluga" }
 kaluga-datetime = { module = "com.splendo.kaluga.date-time:date-time", version.ref = "kaluga" }
 kaluga-datetime-timer = { module = "com.splendo.kaluga.date-time:timer", version.ref = "kaluga" }
 kaluga-datetimepicker = { module = "com.splendo.kaluga.date-time-picker:date-time-picker", version.ref = "kaluga" }
@@ -84,6 +96,8 @@ kaluga-keyboard = { module = "com.splendo.kaluga.keyboard:keyboard", version.ref
 kaluga-keyboard-compose = { module = "com.splendo.kaluga.keyboard:compose", version.ref = "kaluga" }
 kaluga-keyboard-testutils = { module = "com.splendo.kaluga.keyboard:test", version.ref = "kaluga" }
 kaluga-koin-testutils = { module = "com.splendo.kaluga.architecture:test-koin", version.ref = "kaluga" }
+kaluga-ksp-plugin-support = { module = "com.splendo.kaluga.ksp:plugin-support", version.ref = "kaluga" }
+kaluga-ksp-processor-support = { module = "com.splendo.kaluga.ksp:processor-support", version.ref = "kaluga" }
 kaluga-lifecycle = { module = "com.splendo.kaluga.lifecycle:lifecycle", version.ref = "kaluga" }
 kaluga-lifecycle-compose = { module = "com.splendo.kaluga.lifecycle:compose", version.ref = "kaluga" }
 kaluga-lifecycle-testutils = { module = "com.splendo.kaluga.lifecycle:test", version.ref = "kaluga" }
@@ -178,9 +192,12 @@ google-devtools-ksp-gradle = { module = "com.google.devtools.ksp:com.google.devt
 google-devtools-ksp-symbolProcessingAPI = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
 kotlinpoet = { module = "com.squareup:kotlinpoet", version.ref = "kotlinpoet" }
 kotlinpoet-ksp = { module = "com.squareup:kotlinpoet-ksp", version.ref = "kotlinpoet" }
+kotlin-serialization-compiler-plugin-embeddable = { module = "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable", version.ref = "kotlin" }
 
 ## Test
 junit = { module = "junit:junit", version.ref = "junit" }
+kctfork-core = { module = "dev.zacsweers.kctfork:core", version.ref = "kctfork" }
+kctfork-ksp = { module = "dev.zacsweers.kctfork:ksp", version.ref = "kctfork" }
 
 # Koin
 # The BoM governs the version of every Koin artifact, so the entries below carry none.
@@ -210,6 +227,7 @@ kotlinter = { id = "org.jmailen.kotlinter", version.ref = "kotlinter" }
 dependencycheck = { id = "org.owasp.dependencycheck", version.ref = "dependencycheck" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 plugin-publish = { id = "com.gradle.plugin-publish", version.ref = "plugin-publish" }
+vanniktech-maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktechMavenPublish" }
 
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlinx-atomicfu = { id = "org.jetbrains.kotlinx.atomicfu", version.ref = "kotlinx-atomicfu" }
@@ -221,5 +239,6 @@ foojay-resolver = { id = "org.gradle.toolchains.foojay-resolver-convention", ver
 palantir-git-version = { id = "com.palantir.git-version", version.ref = "palantir-git-version" }
 
 kaluga-bluetooth = { id = "com.splendo.kaluga.bluetooth.plugin", version.ref = "kaluga" }
+kaluga-bytes = { id = "com.splendo.kaluga.bytes.plugin", version.ref = "kaluga" }
 
 [bundles]

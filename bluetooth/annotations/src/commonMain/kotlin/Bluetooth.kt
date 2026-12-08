@@ -17,6 +17,8 @@
 
 package com.splendo.kaluga.bluetooth.annotations
 
+import com.splendo.kaluga.bytes.annotations.Generate
+
 /**
  * Marks a class as the definition of a Bluetooth device. The `com.splendo.kaluga.bluetooth.plugin` generates a typed
  * client and/or server (and their `Bluetooth` and `Simulated` implementations) from it, derived from the
@@ -48,7 +50,7 @@ annotation class BluetoothServerName(val name: String)
  * @property uuid the service UUID, either 16-bit shorthand (e.g. `"180a"`) or the full 128-bit form.
  */
 @Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.BINARY)
 annotation class BluetoothService(val uuid: String)
 
 /**
@@ -58,7 +60,7 @@ annotation class BluetoothService(val uuid: String)
  * @property uuid the characteristic UUID, either 16-bit shorthand or the full 128-bit form.
  */
 @Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.BINARY)
 annotation class BluetoothCharacteristic(val uuid: String)
 
 /**
@@ -70,7 +72,7 @@ annotation class BluetoothCharacteristic(val uuid: String)
  * @property uuid the descriptor UUID, either 16-bit shorthand or the full 128-bit form.
  */
 @Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.BINARY)
 annotation class BluetoothDescriptor(val uuid: String)
 
 /**
@@ -92,28 +94,28 @@ annotation class Advertising
  * Marks a characteristic or descriptor property as readable, generating a GATT read for it.
  */
 @Target(AnnotationTarget.PROPERTY)
-@Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.BINARY)
 annotation class Readable
 
 /**
  * Marks a characteristic or descriptor property as writable with a response, generating a GATT write for it.
  */
 @Target(AnnotationTarget.PROPERTY)
-@Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.BINARY)
 annotation class Writable
 
 /**
  * Marks a characteristic or descriptor property as writable without a response, generating a GATT write-without-response for it.
  */
 @Target(AnnotationTarget.PROPERTY)
-@Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.BINARY)
 annotation class WritableWithoutResponse
 
 /**
  * Marks a characteristic or descriptor property as writable with an authenticated signed write.
  */
 @Target(AnnotationTarget.PROPERTY)
-@Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.BINARY)
 annotation class WritableSigned
 
 /**
@@ -121,19 +123,37 @@ annotation class WritableSigned
  * acknowledgement, and the client can observe them.
  */
 @Target(AnnotationTarget.PROPERTY)
-@Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.BINARY)
 annotation class Notifiable
 
 /**
  * Marks a characteristic property as indicatable: like [Notifiable], but each pushed value change is acknowledged by the client.
  */
 @Target(AnnotationTarget.PROPERTY)
-@Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.BINARY)
 annotation class Indicatable
 
 /**
  * Marks a characteristic or descriptor property as requiring an encrypted (bonded) connection to access.
  */
 @Target(AnnotationTarget.PROPERTY)
-@Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.BINARY)
 annotation class Encrypted
+
+/**
+ * Chooses what a characteristic or descriptor property typed by a `@BytesLayout` interface is read, written and
+ * notified as: [Generate.VIEW], the zero-copy view the bytes processor generates for the layout (`XFrame` for a sealed
+ * one), or [Generate.DATA], the layout interface itself, serialized through `XData.InterfaceSerializer`.
+ *
+ * A generation can be used when it was successfully generated for the layout. A view also has to read the
+ * attribute's bytes in place, which rules out the view of a layout that is byte-stuffed as a whole.
+ *
+ * With one generation, the value is handled as that one, and it is an error if it cannot be used. With several, the
+ * value is handled as the first that can be used. Without this annotation a value is handled as
+ * `@LayoutAs(Generate.VIEW, Generate.DATA)`.
+ *
+ * @property generations the generations of the layout to handle the value as, in order of preference, each named once.
+ */
+@Target(AnnotationTarget.PROPERTY)
+@Retention(AnnotationRetention.BINARY)
+annotation class LayoutAs(vararg val generations: Generate)

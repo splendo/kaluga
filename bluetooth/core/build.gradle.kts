@@ -25,15 +25,16 @@ kaluga {
         common {
             main {
                 api(project(":base:core"))
-                api(project(":base:bytes"))
-                implementation(project(":base:crc"))
+                api(project(":bytes:core"))
+                api(project(":bytes:serialization"))
+                implementation(project(":bytes:hash"))
                 implementation(project(":base:formatting"))
                 api(project(":service:service"))
                 api(libs.kotlinx.serialization.core)
+                api(libs.kotlinx.coroutines.core)
             }
             test {
                 implementation(project(":bluetooth:test-core", ""))
-                implementation(project(":scientific:scientific"))
             }
         }
     }

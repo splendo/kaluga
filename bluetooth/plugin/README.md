@@ -88,6 +88,7 @@ See the [annotations](../annotations/src/commonMain/kotlin/Bluetooth.kt) for the
 - **Advertising:** `@AdvertisingName(name)` (the server's local name), `@Advertising` (include a service's UUID in the advertisement)
 - **Access:** `@Readable`, `@Writable`, `@WritableWithoutResponse`, `@WritableSigned`, `@Notifiable`, `@Indicatable`, `@Encrypted`
 - **Naming:** `@BluetoothClientName(name)`, `@BluetoothServerName(name)` (override the generated type names)
+- **Values:** `@LayoutAs(generations)` (handle a value typed by a `@BytesLayout` through its view or as its DATA; see [below](#values-typed-by-a-byteslayout))
 
 ## Configuring generation
 
@@ -148,6 +149,119 @@ reading.readValueMock.verifyWithin()           // assert it was called
 The generated client and server APIs are implementation-agnostic: the same `DemoDeviceClient` code works against the
 real `Bluetooth*` implementation, the `Simulated*` one (useful for previews), or the `Mock*` one (useful for stubbing and
 verifying interactions in tests of code that *consumes* the generated API).
+
+## Values typed by a `@BytesLayout`
+
+A value can be typed by a [`@BytesLayout`](../../bytes/plugin/) interface instead of a `@Serializable` class. Apply the
+bytes plugin next to this one, and a layout that generates a view is read, notified and written as that view: the
+zero-copy `XView` (`XFrame` for a sealed layout) over the very array the Bluetooth stack holds, so nothing is decoded,
+copied or serialized.
+
+```kotlin
+plugins {
+    id("com.splendo.kaluga.bytes.plugin")
+    id("com.splendo.kaluga.bluetooth.plugin")
+}
+```
+
+```kotlin
+@BytesLayout
+interface HeartRate {
+    @Size(Length.`8_BIT`)
+    @Unsigned
+    val bpm: Int
+}
+
+@BluetoothCharacteristic("2a37")
+interface MeasurementCharacteristic {
+    @Readable
+    @Writable
+    @Notifiable
+    val heartRate: HeartRate
+}
+```
+
+```kotlin
+measurement.heartRate.collect { view -> show(view.bpm) } // Flow<HeartRateView>
+val view = measurement.readHeartRate().valueOrNull      // HeartRateView?
+measurement.writeHeartRate(HeartRateView(bpm = 72))     // writes view.bytes
+```
+
+Every collector of a notification is handed the same array, which the characteristic also keeps as the last value for
+a later subscriber, so these views are the read-only `XView`. To change a value, edit a copy and write that:
+
+```kotlin
+val edited = view.toMutable().apply { bpm = 80 }        // MutableHeartRateView over a copy
+measurement.writeHeartRate(edited.asView())             // asView() does not copy
+```
+
+A write is queued until the device takes it, and sends the array it was given, so change a `MutableXView` again only
+after its write returns.
+
+A view is a value class, so a `Flow` of views boxes each one it emits. To collect notifications without that, the
+client also has the undecoded notifications as `heartRateBytes`, and `collectHeartRate` wraps each one inside its
+inlined action:
+
+```kotlin
+measurement.collectHeartRate { view -> show(view.bpm) } // no allocation per notification
+```
+
+`heartRateBytes` is the one notification flow an implementation provides; `heartRate` is derived from it by the API, so
+the two cannot drift apart and `collectHeartRate` stays allocation-free over any implementation. The Bluetooth
+implementation hands out the characteristic's value flow, the mock is driven through its `heartRateBytes`
+`MutableSharedFlow`, and the simulator is still given a `Flow<HeartRateView>`, from which it derives the bytes while
+keeping `isNotifying` in step with its collector. A hand-written implementation overrides `heartRateBytes` only. One
+that delegates to another with `by` forwards `heartRate` to the delegate as well, so it has to override `heartRate` too
+if its `heartRateBytes` differ from the delegate's.
+
+On the server the delegate is given a `HeartRateView` to write and answers reads with one. A write split over several
+offsets reaches it once `HeartRateView.wrap` accepts the bytes written so far, and one `wrap` rejects goes to
+`onFailedToWriteHeartRate`. A view the client reads or is notified of is not checked; call its `validate()` where a
+malformed value has to be caught before it is read.
+
+A layout with a [`@Trailing`](../../bytes/annotations/#optional-tails) tail reads a value that a peripheral sends
+without its trailing fields, for example on a protocol version that did not have them yet: the client's view returns
+`null` for the trailing properties the bytes do not reach, without reading past them. On the server a written value
+that ends inside its tail is not complete yet, and reaches the delegate once a long write has delivered the rest.
+
+Whether a layout is read through its view follows what the bytes plugin generated of it: which of its classes exist,
+and what a view records it cannot do with `@Lacks` (see
+[what a generated class cannot do](../../bytes/plugin/#what-a-generated-class-cannot-do)). A view is used when it was
+generated and reads the attribute's bytes in place; otherwise the layout's DATA is, keeping
+the interface type and serializing through its `XData.InterfaceSerializer`. So a layout that generates only DATA, a
+layout byte-stuffed as a whole (whose view holds the frame unstuffed), and one whose view `skipUnsupportedViews` skipped
+are all serialized, and one with neither a usable view nor DATA is reported, with why each was passed over; for a
+skipped view, the bytes processor's warning in the same build and the `<Prefix>BytesLayouts` it generates in the
+layout's package say why.
+
+`@LayoutAs` chooses this for one value. A layout that generates both is then serialized for that value, while its other
+values keep the view:
+
+```kotlin
+@BluetoothCharacteristic("2ad9")
+interface ZoneCharacteristic {
+    @Readable
+    @Notifiable
+    @LayoutAs(Generate.DATA)
+    val zone: HeartRate       // Flow<HeartRate>, readZone(), notifyAllZoneChanged(zone: HeartRate)
+
+    @Writable
+    val target: HeartRate     // writeTarget(target: HeartRateView)
+}
+```
+
+A value handled as DATA gets what a value of a DATA-only layout gets: its notifications are a `Flow<HeartRate>` of
+decoded values, with no `zoneBytes` or `collectZone`. One generation is strict and fails the build, saying why, when it
+cannot be used; several, such as `@LayoutAs(Generate.DATA, Generate.VIEW)`, are tried in order and only fail when none
+of them can. A value without `@LayoutAs` is handled as `@LayoutAs(Generate.VIEW, Generate.DATA)`.
+
+The generations of a layout of another module are read from its classes on the classpath. Those of a layout of this module
+are read from the classes the bytes processor generates in the same KSP run, so this processor waits a round for them;
+the bytes processor writes at least its registry in a round in which it has layouts, so that round comes.
+
+A type alias of a layout is read as the layout itself. A layout-typed value cannot be nullable, as the layout is the
+attribute's bytes and they hold no null, so `val heartRate: HeartRate?` is reported. A read that fails already yields null
+as its `valueOrNull`, and a part of the value that may be absent belongs in the layout.
 
 ## Sharing definitions across modules
 
