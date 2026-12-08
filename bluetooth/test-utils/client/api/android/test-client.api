@@ -1,28 +1,16 @@
-public final class com/splendo/kaluga/bluetooth/test/AndroidMockCharacteristicWrapper : com/splendo/kaluga/bluetooth/test/MockCharacteristicWrapper {
-	public fun <init> (Ljava/util/UUID;Ljava/util/List;Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;Ljava/util/Set;)V
-	public synthetic fun <init> (Ljava/util/UUID;Ljava/util/List;Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun getDescriptor (Ljava/util/UUID;)Lcom/splendo/kaluga/bluetooth/RemoteDescriptorWrapper;
-	public fun getDescriptors ()Ljava/util/List;
-	public fun getPermissions ()I
-	public fun getProperties ()Ljava/util/Set;
-	public fun getService ()Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;
-	public fun getUuid ()Ljava/util/UUID;
-	public fun getValue ()[B
-	public fun getWriteType ()Lcom/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper$WriteType;
-	public fun setValue ([B)V
-	public fun setWriteType (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper$WriteType;)V
-	public fun updateValue ([B)V
-}
-
-public final class com/splendo/kaluga/bluetooth/test/AndroidMockDescriptorWrapper : com/splendo/kaluga/bluetooth/test/MockDescriptorWrapper {
-	public fun <init> (Ljava/util/UUID;Lcom/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper;)V
-	public synthetic fun <init> (Ljava/util/UUID;Lcom/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun getCharacteristic ()Lcom/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper;
-	public fun getPermissions ()I
-	public fun getUuid ()Ljava/util/UUID;
-	public fun getValue ()[B
-	public fun setValue ([B)V
-	public fun updateValue ([B)V
+public final class com/splendo/kaluga/bluetooth/test/AndroidMockDeviceWrapper : com/splendo/kaluga/bluetooth/device/DeviceWrapper {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/splendo/kaluga/bluetooth/device/DeviceWrapper$BondState;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/splendo/kaluga/bluetooth/device/DeviceWrapper$BondState;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun connectGatt (Landroid/content/Context;ZLandroid/bluetooth/BluetoothGattCallback;)Lcom/splendo/kaluga/bluetooth/device/BluetoothGattWrapper;
+	public fun createBond ()V
+	public fun getBondState ()Lcom/splendo/kaluga/bluetooth/device/DeviceWrapper$BondState;
+	public final fun getConnectGattMock ()Lcom/splendo/kaluga/base/test/mock/MethodMock;
+	public final fun getCreateBondMock ()Lcom/splendo/kaluga/base/test/mock/MethodMock;
+	public final fun getGattWrappers ()Lcom/splendo/kaluga/base/collections/ConcurrentMutableList;
+	public fun getIdentifier ()Ljava/lang/String;
+	public fun getName ()Ljava/lang/String;
+	public final fun getRemoveBondMock ()Lcom/splendo/kaluga/base/test/mock/MethodMock;
+	public fun removeBond ()V
 }
 
 public final class com/splendo/kaluga/bluetooth/test/ConnectedMockClient {
@@ -127,6 +115,19 @@ public final class com/splendo/kaluga/bluetooth/test/MockCharacteristicWrapper$D
 	public static fun updateValue (Lcom/splendo/kaluga/bluetooth/test/MockCharacteristicWrapper;[B)V
 }
 
+public final class com/splendo/kaluga/bluetooth/test/MockCharacteristicWrapperImpl : com/splendo/kaluga/bluetooth/PortableRemoteCharacteristicWrapper, com/splendo/kaluga/bluetooth/test/MockCharacteristicWrapper {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/UUID;Ljava/util/Set;Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/UUID;Ljava/util/Set;Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getDescriptors ()Ljava/util/List;
+	public fun getProperties ()Ljava/util/Set;
+	public fun getService ()Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;
+	public fun getUuid ()Ljava/util/UUID;
+	public fun getValue ()[B
+	public fun setValue ([B)V
+	public fun updateValue ([B)V
+}
+
 public final class com/splendo/kaluga/bluetooth/test/MockDescriptor : com/splendo/kaluga/bluetooth/RemoteDescriptor {
 	public fun <init> (Lcom/splendo/kaluga/bluetooth/RemoteDescriptorWrapper;Lkotlin/jvm/functions/Function1;)V
 }
@@ -136,6 +137,17 @@ public abstract interface class com/splendo/kaluga/bluetooth/test/MockDescriptor
 
 public final class com/splendo/kaluga/bluetooth/test/MockDescriptorWrapper$DefaultImpls {
 	public static fun updateValue (Lcom/splendo/kaluga/bluetooth/test/MockDescriptorWrapper;[B)V
+}
+
+public final class com/splendo/kaluga/bluetooth/test/MockDescriptorWrapperImpl : com/splendo/kaluga/bluetooth/PortableRemoteDescriptorWrapper, com/splendo/kaluga/bluetooth/test/MockDescriptorWrapper {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/UUID;Lcom/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper;)V
+	public synthetic fun <init> (Ljava/util/UUID;Lcom/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getCharacteristic ()Lcom/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper;
+	public fun getUuid ()Ljava/util/UUID;
+	public fun getValue ()[B
+	public fun setValue ([B)V
+	public fun updateValue ([B)V
 }
 
 public final class com/splendo/kaluga/bluetooth/test/MockDeviceBuilder {
@@ -194,46 +206,35 @@ public final class com/splendo/kaluga/bluetooth/test/MockDeviceInfoBuilderKt {
 	public static final fun uuid (Ljava/util/ArrayList;Ljava/lang/String;)Z
 }
 
-public final class com/splendo/kaluga/bluetooth/test/MockDeviceWrapper : com/splendo/kaluga/bluetooth/device/DeviceWrapper {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/splendo/kaluga/bluetooth/device/DeviceWrapper$BondState;Z)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/splendo/kaluga/bluetooth/device/DeviceWrapper$BondState;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun connectGatt (Landroid/content/Context;ZLandroid/bluetooth/BluetoothGattCallback;)Lcom/splendo/kaluga/bluetooth/device/BluetoothGattWrapper;
-	public fun createBond ()V
-	public fun getBondState ()Lcom/splendo/kaluga/bluetooth/device/DeviceWrapper$BondState;
-	public final fun getConnectGattMock ()Lcom/splendo/kaluga/base/test/mock/MethodMock;
-	public final fun getCreateBondMock ()Lcom/splendo/kaluga/base/test/mock/MethodMock;
-	public final fun getGattWrappers ()Lcom/splendo/kaluga/base/collections/ConcurrentMutableList;
+public final class com/splendo/kaluga/bluetooth/test/MockDeviceWrapper : com/splendo/kaluga/bluetooth/device/PortableDeviceWrapper {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/splendo/kaluga/bluetooth/test/MockDeviceWrapper;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bluetooth/test/MockDeviceWrapper;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bluetooth/test/MockDeviceWrapper;
+	public fun equals (Ljava/lang/Object;)Z
 	public fun getIdentifier ()Ljava/lang/String;
 	public fun getName ()Ljava/lang/String;
-	public final fun getRemoveBondMock ()Lcom/splendo/kaluga/base/test/mock/MethodMock;
-	public fun removeBond ()V
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
-public final class com/splendo/kaluga/bluetooth/test/MockDeviceWrapperKt {
-	public static final fun createDeviceWrapper (Ljava/lang/String;Ljava/lang/String;)Lcom/splendo/kaluga/bluetooth/device/DeviceWrapper;
-	public static synthetic fun createDeviceWrapper$default (Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bluetooth/device/DeviceWrapper;
-}
-
-public final class com/splendo/kaluga/bluetooth/test/MockRemoteServiceWrapper : com/splendo/kaluga/bluetooth/RemoteServiceWrapper {
+public final class com/splendo/kaluga/bluetooth/test/MockServiceWrapper : com/splendo/kaluga/bluetooth/PortableRemoteServiceWrapper {
 	public fun <init> ()V
 	public fun <init> (Lcom/splendo/kaluga/bluetooth/test/ServiceWrapperBuilder;)V
-	public fun <init> (Ljava/util/UUID;Ljava/util/List;)V
-	public synthetic fun <init> (Ljava/util/UUID;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun addCharacteristic (Landroid/bluetooth/BluetoothGattCharacteristic;)Z
-	public fun addService (Landroid/bluetooth/BluetoothGattService;)Z
-	public fun getCharacteristic (Ljava/util/UUID;)Lcom/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper;
+	public fun <init> (Ljava/util/UUID;Ljava/util/List;Lcom/splendo/kaluga/bluetooth/Service$Type;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/UUID;Ljava/util/List;Lcom/splendo/kaluga/bluetooth/Service$Type;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun getCharacteristics ()Ljava/util/List;
 	public fun getIncludedServices ()Ljava/util/List;
-	public fun getInstanceId ()I
 	public fun getType ()Lcom/splendo/kaluga/bluetooth/Service$Type;
 	public fun getUuid ()Ljava/util/UUID;
 }
 
-public final class com/splendo/kaluga/bluetooth/test/MockRemoteServiceWrapperKt {
-	public static final fun build (Lcom/splendo/kaluga/bluetooth/test/ServiceWrapperBuilder;)Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;
-}
-
 public final class com/splendo/kaluga/bluetooth/test/MocksKt {
+	public static final fun createDeviceWrapper (Ljava/lang/String;Ljava/lang/String;)Lcom/splendo/kaluga/bluetooth/device/DeviceWrapper;
+	public static synthetic fun createDeviceWrapper$default (Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bluetooth/device/DeviceWrapper;
 	public static final fun createServiceWrapper (Lkotlin/jvm/functions/Function1;)Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;
 }
 
@@ -290,6 +291,7 @@ public final class com/splendo/kaluga/bluetooth/test/ServiceWrapperBuilder$Descr
 }
 
 public final class com/splendo/kaluga/bluetooth/test/ServiceWrapperBuilderKt {
+	public static final fun build (Lcom/splendo/kaluga/bluetooth/test/ServiceWrapperBuilder;)Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;
 	public static final fun characteristic (Ljava/util/ArrayList;Lkotlin/jvm/functions/Function1;)Z
 	public static final fun descriptor (Ljava/util/ArrayList;Ljava/util/UUID;)Z
 }
@@ -379,7 +381,6 @@ public final class com/splendo/kaluga/bluetooth/test/device/MockDeviceConnection
 	public synthetic fun <init> (ZLcom/splendo/kaluga/bluetooth/device/DeviceWrapper;Lcom/splendo/kaluga/bluetooth/device/ConnectionSettings;Lkotlinx/coroutines/CoroutineScope;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun connect ()V
 	public final fun create (Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;)Lcom/splendo/kaluga/bluetooth/RemoteService;
-	public fun disconnect ()V
 	public final fun discover (Ljava/util/List;)V
 	public fun discoverServices (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getConnectMock ()Lcom/splendo/kaluga/base/test/mock/MethodMock;

@@ -54,6 +54,8 @@ public final class com/splendo/kaluga/bluetooth/BluetoothClientKt {
 	public static final fun disconnect (Lkotlinx/coroutines/flow/Flow;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun discoveredServices (Lcom/splendo/kaluga/bluetooth/device/ConnectableDevice;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun discoveredServices (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun discoveredServicesOrNull (Lcom/splendo/kaluga/bluetooth/device/ConnectableDevice;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun discoveredServicesOrNull (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun distance (Lcom/splendo/kaluga/bluetooth/device/ConnectableDevice;DI)Lkotlinx/coroutines/flow/Flow;
 	public static final fun distance (Lkotlinx/coroutines/flow/Flow;DI)Lkotlinx/coroutines/flow/Flow;
 	public static synthetic fun distance$default (Lcom/splendo/kaluga/bluetooth/device/ConnectableDevice;DIILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
@@ -75,14 +77,14 @@ public final class com/splendo/kaluga/bluetooth/BluetoothClientKt {
 	public static final fun updateRssi (Lcom/splendo/kaluga/bluetooth/device/ConnectableDevice;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun updateRssi (Lkotlinx/coroutines/flow/Flow;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun value (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristic;)Lkotlinx/coroutines/flow/Flow;
-	public static final fun value (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristic;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun value (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristic;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun value (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
-	public static final fun value (Lkotlinx/coroutines/flow/Flow;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;)Lkotlinx/coroutines/flow/Flow;
-	public static synthetic fun value$default (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristic;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
-	public static synthetic fun value$default (Lkotlinx/coroutines/flow/Flow;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun value (Lkotlinx/coroutines/flow/Flow;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun value$default (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristic;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun value$default (Lkotlinx/coroutines/flow/Flow;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun valueOrEmpty (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
-	public static final fun valueOrNull (Lkotlinx/coroutines/flow/Flow;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;)Lkotlinx/coroutines/flow/Flow;
-	public static synthetic fun valueOrNull$default (Lkotlinx/coroutines/flow/Flow;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun valueOrNull (Lkotlinx/coroutines/flow/Flow;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun valueOrNull$default (Lkotlinx/coroutines/flow/Flow;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 }
 
 public final class com/splendo/kaluga/bluetooth/DefaultBluetoothClient : com/splendo/kaluga/bluetooth/BluetoothClient, kotlinx/coroutines/CoroutineScope {
@@ -135,21 +137,42 @@ public final class com/splendo/kaluga/bluetooth/PairingUtilsKt {
 	public static final fun unpair (Lkotlinx/coroutines/flow/Flow;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public abstract class com/splendo/kaluga/bluetooth/PortableRemoteCharacteristicWrapper : com/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper {
+	public fun <init> ()V
+	public fun getDescriptor (Ljava/util/UUID;)Lcom/splendo/kaluga/bluetooth/RemoteDescriptorWrapper;
+	public fun getPermissions ()I
+	public fun getWriteType ()Lcom/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper$WriteType;
+	public fun setWriteType (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper$WriteType;)V
+}
+
+public abstract class com/splendo/kaluga/bluetooth/PortableRemoteDescriptorWrapper : com/splendo/kaluga/bluetooth/RemoteDescriptorWrapper {
+	public fun <init> ()V
+	public fun getPermissions ()I
+}
+
+public abstract class com/splendo/kaluga/bluetooth/PortableRemoteServiceWrapper : com/splendo/kaluga/bluetooth/RemoteServiceWrapper {
+	public fun <init> ()V
+	public fun addCharacteristic (Landroid/bluetooth/BluetoothGattCharacteristic;)Z
+	public fun addService (Landroid/bluetooth/BluetoothGattService;)Z
+	public fun getCharacteristic (Ljava/util/UUID;)Lcom/splendo/kaluga/bluetooth/RemoteCharacteristicWrapper;
+	public fun getInstanceId ()I
+}
+
 public abstract class com/splendo/kaluga/bluetooth/RemoteAttribute : com/splendo/kaluga/bluetooth/Attribute {
 	public fun <init> (Lkotlin/jvm/functions/Function1;Lcom/splendo/kaluga/logging/Logger;)V
 	protected final fun addAction (Lcom/splendo/kaluga/bluetooth/device/DeviceAction;)V
 	public final fun read (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun read (Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun read$default (Lcom/splendo/kaluga/bluetooth/RemoteAttribute;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
-	public final fun readOrNull (Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun readOrNull$default (Lcom/splendo/kaluga/bluetooth/RemoteAttribute;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun read (Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun read$default (Lcom/splendo/kaluga/bluetooth/RemoteAttribute;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun readOrNull (Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun readOrNull$default (Lcom/splendo/kaluga/bluetooth/RemoteAttribute;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun startRead ()Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Read;
-	public final fun startWrite (Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Ljava/lang/Object;)Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Write;
+	public final fun startWrite (Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Ljava/lang/Object;)Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Write;
 	public final fun startWrite ([B)Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Write;
-	public static synthetic fun startWrite$default (Lcom/splendo/kaluga/bluetooth/RemoteAttribute;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Ljava/lang/Object;ILjava/lang/Object;)Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Write;
-	public final fun write (Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun startWrite$default (Lcom/splendo/kaluga/bluetooth/RemoteAttribute;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Ljava/lang/Object;ILjava/lang/Object;)Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Write;
+	public final fun write (Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun write ([BLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun write$default (Lcom/splendo/kaluga/bluetooth/RemoteAttribute;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Ljava/lang/Object;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun write$default (Lcom/splendo/kaluga/bluetooth/RemoteAttribute;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Ljava/lang/Object;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public class com/splendo/kaluga/bluetooth/RemoteCharacteristic : com/splendo/kaluga/bluetooth/RemoteAttribute, com/splendo/kaluga/bluetooth/Characteristic {
@@ -168,15 +191,15 @@ public class com/splendo/kaluga/bluetooth/RemoteCharacteristic : com/splendo/kal
 	public final fun isNotifying ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun startDisableNotification ()Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Notification$Disable;
 	public final fun startEnableNotification ()Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Notification$Enable;
-	public final fun startWrite (Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Ljava/lang/Object;Lcom/splendo/kaluga/bluetooth/WriteType;)Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Write$Characteristic;
+	public final fun startWrite (Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Ljava/lang/Object;Lcom/splendo/kaluga/bluetooth/WriteType;)Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Write$Characteristic;
 	public final fun startWrite ([BLcom/splendo/kaluga/bluetooth/WriteType;)Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Write$Characteristic;
-	public static synthetic fun startWrite$default (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristic;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Ljava/lang/Object;Lcom/splendo/kaluga/bluetooth/WriteType;ILjava/lang/Object;)Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Write$Characteristic;
+	public static synthetic fun startWrite$default (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristic;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Ljava/lang/Object;Lcom/splendo/kaluga/bluetooth/WriteType;ILjava/lang/Object;)Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Write$Characteristic;
 	public final fun subscribe (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun subscribe (Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun subscribe$default (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristic;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
-	public final fun write (Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Ljava/lang/Object;Lcom/splendo/kaluga/bluetooth/WriteType;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun subscribe (Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun subscribe$default (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristic;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun write (Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Ljava/lang/Object;Lcom/splendo/kaluga/bluetooth/WriteType;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun write ([BLcom/splendo/kaluga/bluetooth/WriteType;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun write$default (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristic;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Ljava/lang/Object;Lcom/splendo/kaluga/bluetooth/WriteType;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun write$default (Lcom/splendo/kaluga/bluetooth/RemoteCharacteristic;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Ljava/lang/Object;Lcom/splendo/kaluga/bluetooth/WriteType;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/splendo/kaluga/bluetooth/RemoteCharacteristic$Subscription {
@@ -311,6 +334,7 @@ public abstract class com/splendo/kaluga/bluetooth/device/BaseDeviceConnectionMa
 	public final fun cancelConnecting ()V
 	protected final fun createService (Lcom/splendo/kaluga/bluetooth/RemoteServiceWrapper;)Lcom/splendo/kaluga/bluetooth/RemoteService;
 	protected abstract fun didStartPerformingAction (Lcom/splendo/kaluga/bluetooth/device/DeviceAction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun disconnect ()V
 	public fun getCoroutineContext ()Lkotlin/coroutines/CoroutineContext;
 	protected final fun getCurrentAction ()Lcom/splendo/kaluga/bluetooth/device/DeviceAction;
 	protected final fun getDeviceWrapper ()Lcom/splendo/kaluga/bluetooth/device/DeviceWrapper;
@@ -332,6 +356,7 @@ public abstract class com/splendo/kaluga/bluetooth/device/BaseDeviceConnectionMa
 	protected final fun handleNewMtu (Lcom/splendo/kaluga/bluetooth/GattResponse$MTUResponse;)V
 	protected fun handleNewRssi (I)V
 	protected final fun handleNotificationStateChanged (Lcom/splendo/kaluga/bluetooth/device/DeviceAction$Notification;Lcom/splendo/kaluga/bluetooth/GattResponse$WriteResponse;)V
+	protected abstract fun intentionalDisconnect ()V
 	public final fun pair (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun performAction (Lcom/splendo/kaluga/bluetooth/device/DeviceAction;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun readRssi (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -359,8 +384,8 @@ public final class com/splendo/kaluga/bluetooth/device/BindKt {
 	public static final fun bindService (Ljava/lang/Object;Lkotlinx/coroutines/flow/Flow;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/flow/StateFlow;
 	public static final fun consumeUnitToTriggerRead (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlin/jvm/functions/Function1;)V
 	public static final fun triggerRead (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
-	public static final fun triggerRead (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun triggerRead$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun triggerRead (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun triggerRead$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun triggerWrite (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlin/jvm/functions/Function1;)V
 }
 
@@ -827,13 +852,15 @@ public final class com/splendo/kaluga/bluetooth/device/DeviceConnectionManager$E
 }
 
 public final class com/splendo/kaluga/bluetooth/device/DeviceConnectionManager$Event$Disconnected : com/splendo/kaluga/bluetooth/device/DeviceConnectionManager$Event {
-	public fun <init> (Lkotlin/jvm/functions/Function1;)V
-	public final fun component1 ()Lkotlin/jvm/functions/Function1;
-	public final fun copy (Lkotlin/jvm/functions/Function1;)Lcom/splendo/kaluga/bluetooth/device/DeviceConnectionManager$Event$Disconnected;
-	public static synthetic fun copy$default (Lcom/splendo/kaluga/bluetooth/device/DeviceConnectionManager$Event$Disconnected;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/splendo/kaluga/bluetooth/device/DeviceConnectionManager$Event$Disconnected;
+	public fun <init> (ZLkotlin/jvm/functions/Function1;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Lkotlin/jvm/functions/Function1;
+	public final fun copy (ZLkotlin/jvm/functions/Function1;)Lcom/splendo/kaluga/bluetooth/device/DeviceConnectionManager$Event$Disconnected;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bluetooth/device/DeviceConnectionManager$Event$Disconnected;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/splendo/kaluga/bluetooth/device/DeviceConnectionManager$Event$Disconnected;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getOnDisconnect ()Lkotlin/jvm/functions/Function1;
 	public fun hashCode ()I
+	public final fun isIntentional ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -941,6 +968,14 @@ public final class com/splendo/kaluga/bluetooth/device/PairingResult : java/lang
 	public static fun values ()[Lcom/splendo/kaluga/bluetooth/device/PairingResult;
 }
 
+public abstract class com/splendo/kaluga/bluetooth/device/PortableDeviceWrapper : com/splendo/kaluga/bluetooth/device/DeviceWrapper {
+	public fun <init> ()V
+	public fun connectGatt (Landroid/content/Context;ZLandroid/bluetooth/BluetoothGattCallback;)Lcom/splendo/kaluga/bluetooth/device/BluetoothGattWrapper;
+	public fun createBond ()V
+	public fun getBondState ()Lcom/splendo/kaluga/bluetooth/device/DeviceWrapper$BondState;
+	public fun removeBond ()V
+}
+
 public abstract interface class com/splendo/kaluga/bluetooth/device/RemoteAttributeBinding {
 	public abstract fun collectTo (Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function1;)V
 	public abstract fun consumeTo (Lkotlinx/coroutines/channels/Channel;Lkotlin/jvm/functions/Function1;)V
@@ -961,23 +996,23 @@ public abstract interface class com/splendo/kaluga/bluetooth/device/RemoteAttrib
 public abstract interface class com/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse {
 	public fun triggerRead (Lkotlin/jvm/functions/Function1;)V
 	public abstract fun triggerRead (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
-	public fun triggerRead (Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun triggerRead$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public fun triggerRead (Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun triggerRead$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public abstract fun triggerWrite (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
-	public fun triggerWrite (Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;)V
-	public fun triggerWrite (Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun triggerWrite$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
-	public static synthetic fun triggerWrite$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public fun triggerWrite (Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;)V
+	public fun triggerWrite (Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun triggerWrite$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static synthetic fun triggerWrite$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 }
 
 public final class com/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse$DefaultImpls {
 	public static fun triggerRead (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlin/jvm/functions/Function1;)V
-	public static fun triggerRead (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun triggerRead$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
-	public static fun triggerWrite (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;)V
-	public static fun triggerWrite (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun triggerWrite$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
-	public static synthetic fun triggerWrite$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static fun triggerRead (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun triggerRead$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static fun triggerWrite (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;)V
+	public static fun triggerWrite (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun triggerWrite$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static synthetic fun triggerWrite$default (Lcom/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$TriggerResponse;Lkotlinx/serialization/SerializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 }
 
 public abstract class com/splendo/kaluga/bluetooth/device/RemoteAttributeBinding$UnitReadBuilder {
@@ -1008,14 +1043,14 @@ public abstract interface class com/splendo/kaluga/bluetooth/device/RemoteAttrib
 public abstract interface class com/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding : com/splendo/kaluga/bluetooth/device/RemoteAttributeBinding {
 	public fun observe (Lkotlin/jvm/functions/Function1;)V
 	public abstract fun observe (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
-	public fun observe (Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun observe$default (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public fun observe (Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun observe$default (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 }
 
 public final class com/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$DefaultImpls {
 	public static fun observe (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding;Lkotlin/jvm/functions/Function1;)V
-	public static fun observe (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;)V
-	public static synthetic fun observe$default (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static fun observe (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun observe$default (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 }
 
 public abstract interface class com/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$EnsuresServicesAvailable : com/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding {
@@ -1033,7 +1068,7 @@ public final class com/splendo/kaluga/bluetooth/device/RemoteCharacteristicBindi
 	public static synthetic fun bindDescriptor$default (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$EnsuresServicesAvailable;Ljava/lang/Object;Ljava/util/UUID;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static fun descriptor (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$EnsuresServicesAvailable;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public static fun observe (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$EnsuresServicesAvailable;Lkotlin/jvm/functions/Function1;)V
-	public static fun observe (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$EnsuresServicesAvailable;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;)V
+	public static fun observe (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$EnsuresServicesAvailable;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;)V
 }
 
 public abstract interface class com/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$ObserveBuilder {
@@ -1062,7 +1097,7 @@ public final class com/splendo/kaluga/bluetooth/device/RemoteCharacteristicBindi
 	public static synthetic fun bindDescriptor$default (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$RequiresServicesDiscovered;Ljava/lang/Object;Ljava/util/UUID;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static fun descriptor (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$RequiresServicesDiscovered;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public static fun observe (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$RequiresServicesDiscovered;Lkotlin/jvm/functions/Function1;)V
-	public static fun observe (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$RequiresServicesDiscovered;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bluetooth/serialization/BluetoothFormat;Lkotlin/jvm/functions/Function1;)V
+	public static fun observe (Lcom/splendo/kaluga/bluetooth/device/RemoteCharacteristicBinding$RequiresServicesDiscovered;Lkotlinx/serialization/DeserializationStrategy;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;)V
 }
 
 public abstract interface class com/splendo/kaluga/bluetooth/device/RemoteDescriptorBinding : com/splendo/kaluga/bluetooth/device/RemoteAttributeBinding {
