@@ -94,20 +94,25 @@ annotation class Reserved(val before: Int = 0, val after: Int = 0)
 annotation class FlagIndex(val index: Int)
 
 /**
- * Marks an unsigned integer property (a [UByte], [UShort], [UInt] or [ULong]) as the holder of every bit of its
- * structure's flag header that no other property claims: no [FlagIndex], presence bit, size selector, packed value,
- * count or [PresentWhenAllSet] index. Its type fixes the width of the header, so the header is as wide as the property
- * however few bits the other properties claim, and it must be at least as wide as those bits.
+ * Marks an unsigned integer property (a [UByte], [UShort], [UInt] or [ULong]) that holds the bits of its structure's
+ * flag header that no other property uses.
  *
- * Decoding sets it to the header with the claimed bits cleared, and encoding sets the header bits it holds, so a bit a
- * later version of the other side sets is kept and written back as it was read. Encoding a value with a claimed bit
- * set throws [com.splendo.kaluga.bytes.layout.ClaimedFlagBitsSet]. It takes no bytes of the body.
+ * A property uses a header bit when it is a [FlagIndex] Boolean, has a presence bit, selects one of several [Size]s,
+ * is packed into the header, is a count in it, or is read by a [PresentWhenAllSet]. Every other bit of the header is
+ * held by this property, at the position it has in the header. Decoding sets the property to the header with the used
+ * bits cleared, and encoding writes the bits it holds into the header.
  *
- * A structure with only [FlagIndex] Booleans and an [OtherFlags] property is a word of named bits: held by another
- * structure, its bytes are its flag header alone.
+ * The type of the property fixes the width of the header: the header is as wide as the property however few bits the
+ * other properties use, and they may use no bit beyond it. Encoding a value that has a used bit set throws
+ * [com.splendo.kaluga.bytes.layout.ClaimedFlagBitsSet]. The property takes no bytes of the body, and a structure whose
+ * properties all live in the flag header takes only its header's bytes when another structure holds it.
  *
- * A structure has at most one, and it cannot be nullable, [Reserved] or [Trailing], nor carry [FlagIndex], [FlagWidth],
+ * A structure has at most one. It cannot be nullable, [Reserved] or [Trailing], nor carry [FlagIndex], [FlagWidth],
  * [PresentWhenAllSet] or an annotation that changes how a number is written, such as [Size].
+ *
+ * For example, a field of option bits may gain bits in a later version of a protocol. Without this property a reader
+ * drops the bits it has no property for and writes them back as 0. With it, a value that is read and written back
+ * keeps them.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @SerialInfo

@@ -115,11 +115,11 @@ A view does not involve the twins. A frame reads a hand-written object as the ob
 
 A property whose type compiles to an open enumeration, hand-written or hand-rolled, reads as the number its discriminator holds, mapped to the object it names, allocating nothing, or to the fallback constructed over any other value. The setter of a `MutableXView` or `XSlice` writes the object's value, or the fallback's. It takes the bytes of its `@Discriminator` property, in that property's byte order, so it may be nullable, follow a property of several sizes, or sit in a frame accumulated `MOST_SIGNIFICANT_FIRST` like any number. A sealed layout of sub-layouts without properties is read the same way when it generates DATA, its values the DATA objects; without DATA it is viewed as any sealed layout.
 
-### Words of named bits
+### Flag header bits no property uses
 
-An `@OtherFlags` property holds the flag header bits no other property of its layout claims, so a layout of `@FlagIndex` Booleans and an `@OtherFlags` property is a word of named bits that keeps the bits a later version sets; the [annotations](../annotations/#words-of-named-bits) README has the rules. One that cannot hold the header, such as a type narrower than the bits the other properties claim, is a compile error, as `BytesFormat` refuses it. DATA needs nothing new: the data class carries the annotation, which `BytesFormat` reads.
+An `@OtherFlags` property holds the flag header bits no other property of its layout uses; the [annotations](../annotations/#flag-header-bits-no-property-uses) README has the rules. One that cannot hold the header, such as a type narrower than the bits the other properties use, is a compile error, as `BytesFormat` refuses it. DATA needs nothing new: the data class carries the annotation, which `BytesFormat` reads.
 
-In a view the property reads the header with the claimed bits cleared and the setter of a `MutableXView` or `XSlice` writes the other bits, keeping the claimed ones, both in place and allocating nothing; a value with a claimed bit set throws `ClaimedFlagBitsSet`, as `BytesFormat` does. A word nested in another layout is a nested view of its header alone, as a property, an item or a field of a sealed option. A frame accumulated `MOST_SIGNIFICANT_FIRST` has no flag bits in a view yet, so neither has an `@OtherFlags` property there.
+In a view the property reads the header with the used bits cleared and the setter of a `MutableXView` or `XSlice` writes the other bits, keeping the used ones, both in place and allocating nothing; a value with a used bit set throws `ClaimedFlagBitsSet`, as `BytesFormat` does. A layout whose properties all live in the flag header, nested in another layout, is a nested view of its header alone, as a property, an item or a field of a sealed option. A frame accumulated `MOST_SIGNIFICANT_FIRST` has no flag bits in a view yet, so neither has an `@OtherFlags` property there.
 
 ### Delta-coded lists
 

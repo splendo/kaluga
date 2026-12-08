@@ -25,8 +25,8 @@ import com.splendo.kaluga.bytes.annotations.OtherFlags
 import com.splendo.kaluga.bytes.annotations.Size
 
 /**
- * Words of named bits, a protocol field of option bits that a later version extends: the bits a layout knows are its
- * `@FlagIndex` Booleans, and its `@OtherFlags` property keeps every other bit of the header as it was read.
+ * Layouts with an `@OtherFlags` property, which holds the flag header bits their other properties do not use, as a
+ * field of option bits that a later version extends would have.
  */
 object OtherFlagsFixtures {
 
