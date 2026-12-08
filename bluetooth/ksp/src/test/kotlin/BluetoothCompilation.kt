@@ -62,8 +62,14 @@ internal class BluetoothCompilation(
     /** Every generated source, one after the other. */
     val generatedSources: String get() = compilation.kspSourcesDir.walkTopDown().filter { it.isFile }.joinToString("\n") { it.readText() }
 
-    /** The errors KSP reported. */
-    val kspErrors: List<String> get() = result.messages.lines().filter { it.startsWith("e: [ksp]") }
+    /**
+     * The errors KSP reported on the sources. In a round with an error KSP also reports what it cannot resolve in the code
+     * generated so far, such as the members a compiler plugin adds to it; those are left out.
+     */
+    val kspErrors: List<String> get() {
+        val generated = compilation.kspSourcesDir.walkTopDown().filter { it.isFile }.map { "e: [ksp] ${it.name}:" }.toList()
+        return result.messages.lines().filter { line -> line.startsWith("e: [ksp]") && generated.none { line.startsWith(it) } }
+    }
 
     /** The errors the compiler reported on the sources and what KSP generated. */
     val compilerErrors: List<String> get() = result.messages.lines().filter { it.startsWith("e: ") && !it.startsWith("e: [ksp]") }
