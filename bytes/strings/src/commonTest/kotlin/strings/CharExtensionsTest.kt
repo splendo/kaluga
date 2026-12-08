@@ -101,4 +101,11 @@ class CharExtensionsTest {
         assertEquals("Non-Latin-1 character: 'Ā' (0x100)", error.message)
         assertFailsWith<IllegalArgumentException> { Encoding.ISO_8859_1.copyCharIntoByteArray('€', ByteArray(1), byteOrder = ByteOrder.LEAST_SIGNIFICANT_FIRST) }
     }
+
+    @Test
+    fun decodeAsciiCharRejectsNonAsciiBytes() {
+        assertEquals('\u007F', 0x7F.toByte().decodeAsciiChar())
+        val error = assertFailsWith<IllegalArgumentException> { 0xC3.toByte().decodeAsciiChar() }
+        assertEquals("Non-ASCII byte: 0xc3", error.message)
+    }
 }
