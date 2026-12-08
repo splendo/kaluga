@@ -340,8 +340,10 @@ class LayoutValueTest {
     }
 
     @Test
-    fun `a byte stuffed layout cannot be viewed in place`() {
+    fun `a byte stuffed layout is serialized, as its view cannot read the bytes in place`() {
         val compilation = BluetoothCompilation(definitions(layout = "@BytesLayout\n@ByteStuffed"))
-        assertTrue(compilation.kspErrors.any { "test.Measurement is @ByteStuffed" in it }, compilation.kspErrors.toString())
+        assertEquals(emptyList(), compilation.kspErrors)
+        assertContains(compilation.generatedFile("RemoteMeasurementCharacteristic.kt"), "public val measurement: Flow<Measurement>\n")
+        assertContains(compilation.generatedFile("LocalLabelDescriptor.kt"), "deserializationStrategy = MeasurementData.InterfaceSerializer,")
     }
 }

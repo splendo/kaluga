@@ -17,6 +17,8 @@
 
 package com.splendo.kaluga.bluetooth.annotations
 
+import com.splendo.kaluga.bytes.annotations.Generate
+
 /**
  * Marks a class as the definition of a Bluetooth device. The `com.splendo.kaluga.bluetooth.plugin` generates a typed
  * client and/or server (and their `Bluetooth` and `Simulated` implementations) from it, derived from the
@@ -137,3 +139,21 @@ annotation class Indicatable
 @Target(AnnotationTarget.PROPERTY)
 @Retention(AnnotationRetention.BINARY)
 annotation class Encrypted
+
+/**
+ * Chooses what a characteristic or descriptor property typed by a `@BytesLayout` interface is read, written and
+ * notified as: [Generate.VIEW], the zero-copy view the bytes processor generates for the layout (`XFrame` for a sealed
+ * one), or [Generate.DATA], the layout interface itself, serialized through `XData.InterfaceSerializer`.
+ *
+ * A generation can be used when it was successfully generated for the layout. A view also has to read the
+ * attribute's bytes in place, which rules out the view of a layout that is byte-stuffed as a whole.
+ *
+ * With one generation, the value is handled as that one, and it is an error if it cannot be used. With several, the
+ * value is handled as the first that can be used. Without this annotation a value is handled as
+ * `@LayoutAs(Generate.VIEW, Generate.DATA)`.
+ *
+ * @property generations the generations of the layout to handle the value as, in order of preference, each named once.
+ */
+@Target(AnnotationTarget.PROPERTY)
+@Retention(AnnotationRetention.BINARY)
+annotation class LayoutAs(vararg val generations: Generate)

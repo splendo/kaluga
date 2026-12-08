@@ -68,6 +68,26 @@ bytes {
 
 With `exportSchema`, the module's layouts are also written as a schema a codec generator in another language reads: the `kaluga-bytes-layout` JSON format, described in [ksp](../ksp/#schema-export). The common layouts land in `build/generated/ksp/metadata/commonMain/resources/bytes-layouts.json` after `kspCommonMainKotlinMetadata` (or, with a single target, in that target's pass's resources); a target's own layouts land in its pass's resources. The file is built output, not a source: a consumer copies it from there, for instance with a task that depends on the KSP task and copies the file into its own tree, or takes it from the resources of the published artifact.
 
+## What a generated class cannot do
+
+A generated view or frame that cannot do something a view usually does carries a `@Lacks` for each such
+`MissingFeature`, with the reason; a class without one lacks nothing. Code generated from the layout, such as the
+Bluetooth processor's, reads it to choose between the layout's DATA and its view: from the classpath for a layout of
+another module, and from the generated sources a KSP round later for one of the same module. Which generations exist
+it learns from which classes do: a view skipped by `skipUnsupportedViews` has no class; the warning that skipped it
+says why, and so does the KDoc of the registry `<Prefix>BytesLayouts` of its package.
+
+```kotlin
+@JvmInline
+@Lacks(MissingFeature.IN_PLACE_ENCODING, "it is byte-stuffed as a whole, so its view holds the frame unstuffed")
+public value class FrameView(public val bytes: ByteArray) : Frame { /* … */ }
+```
+
+| `MissingFeature` | The view |
+|---|---|
+| `IN_PLACE_ENCODING` | does not hold the encoded bytes: the view of a layout byte-stuffed as a whole holds its frame unstuffed and converts with `fromWire`/`toWire`. |
+| `ZERO_COPY_READS` | copies bytes to read some of them: it reads the items of a byte-stuffed collection from an unstuffed copy. |
+
 ## Example
 
 Here is a complete example of a layout that encodes heart rate measurements:
@@ -133,8 +153,8 @@ For a stream of type-length-value records, each a type, a length and that many b
 ## Bluetooth values
 
 With the [Bluetooth plugin](../../bluetooth/plugin/) applied to the same module, a characteristic or descriptor value can
-be typed by a layout. When the layout generates a view, the generated client and server read, notify and write that
-view over the attribute's own bytes, and the value needs no `@Serializable` class:
+be typed by a layout. When the layout generates a view that reads the attribute's bytes in place, the generated client
+and server read, notify and write that view over them, and the value needs no `@Serializable` class:
 
 ```kotlin
 @BluetoothCharacteristic("2a37")
@@ -145,8 +165,9 @@ interface MeasurementCharacteristic {
 }
 ```
 
-The Bluetooth processor reads the same `generate` option, so the module-wide default and each interface's own
-`generate` decide there too; see [values typed by a `@BytesLayout`](../../bluetooth/plugin/#values-typed-by-a-byteslayout).
+The Bluetooth processor reads which classes were generated and what a view lacks, and passes over a view that was
+skipped or cannot read the attribute's bytes in place for the DATA; see
+[values typed by a `@BytesLayout`](../../bluetooth/plugin/#values-typed-by-a-byteslayout).
 
 ## SerialName note for sealed/enum class discriminators
 

@@ -32,7 +32,7 @@ Generated views call the runtime helpers of [view](../view/) and [layout](../lay
 
 ### <Prefix>BytesLayouts
 
-One internal object per package, listing every generated DATA serializer with its compile-time layout dump. Used to cross-check each one against `layoutDumpOf` on its runtime descriptor, catching drift between the KSP-computed and runtime layouts. The prefix is the `registryPrefix` processor option, which the Gradle plugin derives from the project path and the source set each KSP pass processes (`ValidationFormatCommonMain` for `:validation:format`'s `commonMain`), so the registries of different modules and source sets never clash; without the option it is `Generated`.
+One internal object per package holding a layout, listing every generated DATA serializer with its compile-time layout dump, empty when the package has none; a pass owning layouts so always writes a file, which code generated from them in the same KSP run can wait a round for. Its KDoc lists the views of the package that `skipUnsupportedViews` skipped, each with the reason the processor warned. Used to cross-check each one against `layoutDumpOf` on its runtime descriptor, catching drift between the KSP-computed and runtime layouts. The prefix is the `registryPrefix` processor option, which the Gradle plugin derives from the project path and the source set each KSP pass processes (`ValidationFormatCommonMain` for `:validation:format`'s `commonMain`), so the registries of different modules and source sets never clash; without the option it is `Generated`.
 
 ## VIEW generation (for zero-copy `@JvmInline value class` views)
 

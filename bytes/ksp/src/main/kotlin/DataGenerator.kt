@@ -54,7 +54,8 @@ internal class DataGenerator(private val layouts: LayoutIndex) {
         .apply { tree(root).forEach { addType(if (it.option != null) twinType(it) else dataType(it, dumps.getValue(it))) } }
         .build()
 
-    fun registry(packageName: String, layouts: List<Layout>, prefix: String): FileSpec {
+    /** The registry of the DATA [layouts] of a package, noting the views of the package that were [skipped] and why. */
+    fun registry(packageName: String, layouts: List<Layout>, skipped: Map<Layout, String>, prefix: String): FileSpec {
         val name = prefix + REGISTRY
         val entries = layouts.sortedBy { it.qualifiedName }.map { CodeBlock.of("%T.serializer() to %T.LAYOUT_DUMP", it.dataClassName, it.dataClassName) }
         val pair = ClassName("kotlin", "Pair").parameterizedBy(KSERIALIZER.parameterizedBy(STAR), STRING)
@@ -64,9 +65,22 @@ internal class DataGenerator(private val layouts: LayoutIndex) {
                 TypeSpec.objectBuilder(name)
                     .addModifiers(KModifier.INTERNAL)
                     .addKdoc("Every DATA layout generated in this package, as its serializer and the layout dump computed at compile time.")
+                    .apply {
+                        if (skipped.isNotEmpty()) {
+                            addKdoc("\n\nViews `skipUnsupportedViews` skipped in this package, as the processor warned:")
+                            skipped.entries.sortedBy { it.key.qualifiedName }.forEach { (layout, reason) -> addKdoc("\n- %L: %L", layout.qualifiedName, reason) }
+                        }
+                    }
                     .addProperty(
                         PropertySpec.builder("dataLayouts", ClassName("kotlin.collections", "List").parameterizedBy(pair))
-                            .initializer(CodeBlock.builder().add("listOf(\n").indent().add(entries.joinToCode(",\n")).unindent().add(",\n)").build())
+                            .initializer(
+                                if (entries.isEmpty()) {
+                                    CodeBlock.of("emptyList()")
+                                } else {
+                                    // A statement closed on its first line, so the entries are indented as a block rather than as its continuation.
+                                    CodeBlock.builder().add("«listOf(»\n").indent().add(entries.joinToCode(",\n")).unindent().add(",\n)").build()
+                                },
+                            )
                             .build(),
                     )
                     .build(),

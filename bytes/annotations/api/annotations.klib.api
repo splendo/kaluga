@@ -246,6 +246,15 @@ open annotation class com.splendo.kaluga.bytes.annotations/KeyUnsigned : kotlin/
     constructor <init>() // com.splendo.kaluga.bytes.annotations/KeyUnsigned.<init>|<init>(){}[0]
 }
 
+open annotation class com.splendo.kaluga.bytes.annotations/Lacks : kotlin/Annotation { // com.splendo.kaluga.bytes.annotations/Lacks|null[0]
+    constructor <init>(com.splendo.kaluga.bytes.annotations/MissingFeature, kotlin/String) // com.splendo.kaluga.bytes.annotations/Lacks.<init>|<init>(com.splendo.kaluga.bytes.annotations.MissingFeature;kotlin.String){}[0]
+
+    final val feature // com.splendo.kaluga.bytes.annotations/Lacks.feature|{}feature[0]
+        final fun <get-feature>(): com.splendo.kaluga.bytes.annotations/MissingFeature // com.splendo.kaluga.bytes.annotations/Lacks.feature.<get-feature>|<get-feature>(){}[0]
+    final val reason // com.splendo.kaluga.bytes.annotations/Lacks.reason|{}reason[0]
+        final fun <get-reason>(): kotlin/String // com.splendo.kaluga.bytes.annotations/Lacks.reason.<get-reason>|<get-reason>(){}[0]
+}
+
 open annotation class com.splendo.kaluga.bytes.annotations/LengthPrefix : kotlin/Annotation { // com.splendo.kaluga.bytes.annotations/LengthPrefix|null[0]
     constructor <init>(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Byte = ...) // com.splendo.kaluga.bytes.annotations/LengthPrefix.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Byte){}[0]
 
@@ -457,6 +466,17 @@ final enum class com.splendo.kaluga.bytes.annotations/Length : kotlin/Enum<com.s
 
     final fun valueOf(kotlin/String): com.splendo.kaluga.bytes.annotations/Length // com.splendo.kaluga.bytes.annotations/Length.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<com.splendo.kaluga.bytes.annotations/Length> // com.splendo.kaluga.bytes.annotations/Length.values|values#static(){}[0]
+}
+
+final enum class com.splendo.kaluga.bytes.annotations/MissingFeature : kotlin/Enum<com.splendo.kaluga.bytes.annotations/MissingFeature> { // com.splendo.kaluga.bytes.annotations/MissingFeature|null[0]
+    enum entry IN_PLACE_ENCODING // com.splendo.kaluga.bytes.annotations/MissingFeature.IN_PLACE_ENCODING|null[0]
+    enum entry ZERO_COPY_READS // com.splendo.kaluga.bytes.annotations/MissingFeature.ZERO_COPY_READS|null[0]
+
+    final val entries // com.splendo.kaluga.bytes.annotations/MissingFeature.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.splendo.kaluga.bytes.annotations/MissingFeature> // com.splendo.kaluga.bytes.annotations/MissingFeature.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.splendo.kaluga.bytes.annotations/MissingFeature // com.splendo.kaluga.bytes.annotations/MissingFeature.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.splendo.kaluga.bytes.annotations/MissingFeature> // com.splendo.kaluga.bytes.annotations/MissingFeature.values|values#static(){}[0]
 }
 
 final enum class com.splendo.kaluga.bytes.annotations/ReadOnlySetters : kotlin/Enum<com.splendo.kaluga.bytes.annotations/ReadOnlySetters> { // com.splendo.kaluga.bytes.annotations/ReadOnlySetters|null[0]

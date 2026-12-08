@@ -143,12 +143,15 @@ class BytesSymbolProcessor(private val environment: SymbolProcessorEnvironment) 
             tree.filter { it.option == null }.takeIf { written }
         }.flatten()
 
-        generated.groupBy { it.declaration.packageName.asString() }.forEach { (packageName, packageLayouts) ->
-            generator.registry(packageName, packageLayouts, options.registryPrefix)
+        val skipped = generateViews(layouts.filter { Generate.VIEW in it.generate && it in compiled }, owned, compiled, index, generated.toSet())
+
+        // Every package with a layout this pass owns gets one, even without DATA, so that a pass owning layouts always writes
+        // a file: code generated from them in the same KSP run waits a round for what this pass generates.
+        owned.groupBy { it.declaration.packageName.asString() }.forEach { (packageName, packageLayouts) ->
+            generator.registry(packageName, generated.filter { it in packageLayouts }, skipped.filterKeys { it in packageLayouts }, options.registryPrefix)
                 .writeTo(environment.codeGenerator, Dependencies(true, *packageLayouts.mapNotNull { it.declaration.containingFile }.toTypedArray()))
         }
 
-        generateViews(layouts.filter { Generate.VIEW in it.generate && it in compiled }, owned, compiled, index, generated.toSet())
         if (options.exportSchema) exportSchema(layouts.filter { it in owned && it in compiled && it.sealedParent == null }, compiled, index)
         return emptyList()
     }
@@ -241,7 +244,14 @@ class BytesSymbolProcessor(private val environment: SymbolProcessorEnvironment) 
         else -> listOf(viewClassName, mutableViewClassName)
     }
 
-    private fun generateViews(viewLayouts: List<Layout>, owned: Set<Layout>, compiled: Map<Layout, FieldLayout>, index: LayoutIndex, dataGenerated: Set<Layout>) {
+    /** Generates the views of [viewLayouts] this pass owns, returning the reason each one skipped by `skipUnsupportedViews` was. */
+    private fun generateViews(
+        viewLayouts: List<Layout>,
+        owned: Set<Layout>,
+        compiled: Map<Layout, FieldLayout>,
+        index: LayoutIndex,
+        dataGenerated: Set<Layout>,
+    ): Map<Layout, String> {
         val planner = ViewPlanner(index, AnnotationMaterializer())
         viewLayouts.forEach { planner.registerRoot(it, compiled.getValue(it)) }
         fun plan(layout: Layout): Result<Unit> = try {
@@ -257,6 +267,7 @@ class BytesSymbolProcessor(private val environment: SymbolProcessorEnvironment) 
         others.forEach { plan(it) }
         fun othersContexts() = others.flatMap { planner.plannedContexts(it) + planner.foreignContexts(it) }
         val generatedContexts = othersContexts().toMutableSet()
+        val skipped = mutableMapOf<Layout, String>()
         val viewed = viewLayouts.filter { it in owned }.filter { layout ->
             val result = plan(layout)
             when (val failure = result.exceptionOrNull()) {
@@ -276,6 +287,7 @@ class BytesSymbolProcessor(private val environment: SymbolProcessorEnvironment) 
                 is UnsupportedViewFeature -> {
                     val message = failure.report(layout)
                     if (options.skipUnsupportedViews) {
+                        skipped[layout] = message
                         logger.warn("$message; no view is generated", failure.node ?: layout.declaration)
                     } else {
                         logger.error(message, failure.node ?: layout.declaration)
@@ -309,6 +321,7 @@ class BytesSymbolProcessor(private val environment: SymbolProcessorEnvironment) 
         written.filter { it in dataGenerated }.groupBy { it.declaration.packageName.asString() }.forEach { (packageName, packageLayouts) ->
             generator.registry(packageName, packageLayouts, options.registryPrefix).writeTo(environment.codeGenerator, Dependencies(true, *sources))
         }
+        return skipped
     }
 
     // The DATA class of a layout refers to the DATA classes of the layouts it contains.

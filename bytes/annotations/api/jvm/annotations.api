@@ -154,6 +154,15 @@ public abstract interface annotation class com/splendo/kaluga/bytes/annotations/
 public abstract interface annotation class com/splendo/kaluga/bytes/annotations/KeyUnsigned : java/lang/annotation/Annotation {
 }
 
+public abstract interface annotation class com/splendo/kaluga/bytes/annotations/Lacks : java/lang/annotation/Annotation {
+	public abstract fun feature ()Lcom/splendo/kaluga/bytes/annotations/MissingFeature;
+	public abstract fun reason ()Ljava/lang/String;
+}
+
+public abstract interface annotation class com/splendo/kaluga/bytes/annotations/Lacks$Container : java/lang/annotation/Annotation {
+	public abstract fun value ()[Lcom/splendo/kaluga/bytes/annotations/Lacks;
+}
+
 public final class com/splendo/kaluga/bytes/annotations/Length : java/lang/Enum {
 	public static final field 16_BIT Lcom/splendo/kaluga/bytes/annotations/Length;
 	public static final field 24_BIT Lcom/splendo/kaluga/bytes/annotations/Length;
@@ -179,6 +188,14 @@ public abstract interface annotation class com/splendo/kaluga/bytes/annotations/
 }
 
 public abstract interface annotation class com/splendo/kaluga/bytes/annotations/MedFloat : java/lang/annotation/Annotation {
+}
+
+public final class com/splendo/kaluga/bytes/annotations/MissingFeature : java/lang/Enum {
+	public static final field IN_PLACE_ENCODING Lcom/splendo/kaluga/bytes/annotations/MissingFeature;
+	public static final field ZERO_COPY_READS Lcom/splendo/kaluga/bytes/annotations/MissingFeature;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/splendo/kaluga/bytes/annotations/MissingFeature;
+	public static fun values ()[Lcom/splendo/kaluga/bytes/annotations/MissingFeature;
 }
 
 public abstract interface annotation class com/splendo/kaluga/bytes/annotations/NullIfEmpty : java/lang/annotation/Annotation {

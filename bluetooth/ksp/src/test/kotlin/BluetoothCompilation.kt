@@ -18,6 +18,7 @@
 package com.splendo.kaluga.bluetooth.ksp
 
 import com.google.devtools.ksp.processing.SymbolProcessorProvider
+import com.splendo.kaluga.bytes.ksp.BytesSymbolProcessorProvider
 import com.tschuchort.compiletesting.KotlinCompilation
 import com.tschuchort.compiletesting.SourceFile
 import com.tschuchort.compiletesting.kspProcessorOptions
@@ -49,6 +50,8 @@ internal class BluetoothCompilation(
         symbolProcessorProviders += BluetoothSymbolProcessorProvider()
         symbolProcessorProviders += processors
         kspProcessorOptions += mapOf("target" to "CLIENT,SERVER", "implementFor" to "BLUETOOTH,SIMULATOR,MOCK") + options
+        // The bytes plugin always passes it, which is how the Bluetooth processor knows to wait for the bytes processor.
+        if (processors.any { it is BytesSymbolProcessorProvider }) kspProcessorOptions.putIfAbsent("skipUnsupportedViews", "false")
     }
 
     private val result = compilation.compile()
