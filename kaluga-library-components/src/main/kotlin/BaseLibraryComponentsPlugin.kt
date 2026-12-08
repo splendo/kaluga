@@ -24,6 +24,7 @@ import com.splendo.kaluga.plugin.extensions.KSPSubprojectExtension
 import com.splendo.kaluga.plugin.extensions.KalugaMultiplatformSubprojectExtension
 import com.splendo.kaluga.plugin.extensions.KalugaRootExtension
 import kotlinx.kover.gradle.plugin.KoverGradlePlugin
+import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import org.gradle.api.InvalidUserDataException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -125,6 +126,15 @@ abstract class BaseLibraryComponentsPlugin<SubExtension : BaseKalugaSubprojectEx
         kalugaExtension.beforeProjectEvaluated(this)
         // Must be applied after setup due to https://github.com/Kotlin/kotlinx-kover/issues/772
         pluginManager.apply(KoverGradlePlugin::class)
+        // The processor tests run the Kotlin compiler in the test JVM. Kover's instrumentation adds a static field to
+        // every class it loads, which the compiler's own reflection over the static fields of its token classes trips on.
+        extensions.configure<KoverProjectExtension> {
+            currentProject {
+                instrumentation {
+                    excludedClasses.add("org.jetbrains.kotlin.*")
+                }
+            }
+        }
 
         afterEvaluate {
             kalugaExtension.afterProjectEvaluated(this)
