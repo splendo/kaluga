@@ -17,90 +17,75 @@
 
 package com.splendo.kaluga.bluetooth.beacons
 
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-class BeaconLostTest : BeaconFlowTest(timeout = 2.seconds) {
+class BeaconLostTest {
+
+    private companion object {
+        const val BEACON_1 = "f7826da6bc5b71e0893e4e4161460111"
+        const val BEACON_2 = "f7826da6bc5b71e0893e4e4161460222"
+        val lifetime = 2.seconds
+    }
+
+    private fun TestScope.advance(duration: Duration) {
+        advanceTimeBy(duration)
+        runCurrent()
+    }
+
+    private val BeaconsOnTestScheduler.currentIds get() = current.map { it.beaconID.asString() }.toSet()
 
     @Test
-    fun testLostOnTimeout() = testWithFlow {
-        test {
-            assertTrue(it.isEmpty())
-        }
+    fun testLostOnTimeout() = runTest {
+        val beacons = BeaconsOnTestScheduler(this, lifetime)
+        beacons.start()
+        assertEquals(emptySet(), beacons.currentIds)
 
-        action {
-            start()
-            discoverDevices(
-                BeaconMock.mockBeaconDevice("f7826da6bc5b71e0893e4e4161460111", scope),
-            )
-        }
+        beacons.discover(BEACON_1)
+        assertEquals(setOf(BEACON_1), beacons.currentIds)
 
-        test {
-            // One beacon has been found
-            assertEquals(1, it.size)
-        }
+        advance(lifetime - 1.milliseconds)
+        assertEquals(setOf(BEACON_1), beacons.currentIds, "beacon lost before its lifetime passed")
 
-        action {
-            delay(3_000)
-        }
+        advance(1.milliseconds)
+        assertEquals(emptySet(), beacons.currentIds, "beacon not lost once its lifetime passed")
 
-        test {
-            // None beacons found
-            assertTrue(it.isEmpty())
-        }
+        assertEquals(listOf(emptySet(), setOf(BEACON_1), emptySet()), beacons.history)
     }
 
     @Test
-    fun testLostOneByOneTimeout() = testWithFlow {
-        test {
-            assertTrue(it.isEmpty())
-        }
+    fun testLostOneByOneTimeout() = runTest {
+        val beacons = BeaconsOnTestScheduler(this, lifetime)
+        beacons.start()
+        beacons.discover(BEACON_1)
+        assertEquals(setOf(BEACON_1), beacons.currentIds)
 
-        action {
-            start()
-            discoverDevices(
-                BeaconMock.mockBeaconDevice("f7826da6bc5b71e0893e4e4161460111", scope),
-            )
-        }
+        advance(1.seconds)
+        beacons.discover(BEACON_2)
+        assertEquals(setOf(BEACON_1, BEACON_2), beacons.currentIds)
 
-        test {
-            // One beacon has been found
-            assertEquals(1, it.size)
-        }
+        advance(lifetime - 1.seconds - 1.milliseconds)
+        assertEquals(setOf(BEACON_1, BEACON_2), beacons.currentIds, "first beacon lost before its lifetime passed")
 
-        action {
-            delay(1_000)
-            discoverDevices(
-                BeaconMock.mockBeaconDevice("f7826da6bc5b71e0893e4e4161460222", scope),
-            )
-        }
+        advance(1.milliseconds)
+        assertEquals(setOf(BEACON_2), beacons.currentIds, "first beacon not lost once its lifetime passed")
 
-        test {
-            // Two beacons have been found
-            assertEquals(2, it.size)
-        }
+        advance(1.seconds - 1.milliseconds)
+        assertEquals(setOf(BEACON_2), beacons.currentIds, "second beacon lost before its lifetime passed")
 
-        action {
-            delay(2_500)
-        }
+        advance(1.milliseconds)
+        assertEquals(emptySet(), beacons.currentIds, "second beacon not lost once its lifetime passed")
 
-        test {
-            // One beacon has been found
-            assertEquals(1, it.size)
-            // Last found cached
-            assertEquals("f7826da6bc5b71e0893e4e4161460222", it.first().beaconID.asString())
-        }
-
-        action {
-            delay(2_500)
-        }
-
-        test {
-            // None beacons found
-            assertTrue(it.isEmpty())
-        }
+        assertEquals(
+            listOf(emptySet(), setOf(BEACON_1), setOf(BEACON_1, BEACON_2), setOf(BEACON_2), emptySet()),
+            beacons.history,
+        )
     }
 }

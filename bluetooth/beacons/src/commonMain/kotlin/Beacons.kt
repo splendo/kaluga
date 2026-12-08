@@ -20,6 +20,7 @@ package com.splendo.kaluga.bluetooth.beacons
 import com.splendo.kaluga.base.collections.concurrentMutableMapOf
 import com.splendo.kaluga.base.singleThreadDispatcher
 import com.splendo.kaluga.datetime.DefaultKalugaDate
+import com.splendo.kaluga.datetime.KalugaDate
 import com.splendo.kaluga.datetime.minus
 import com.splendo.kaluga.datetime.plus
 import com.splendo.kaluga.bluetooth.BluetoothClient
@@ -100,12 +101,15 @@ private val defaultBeaconsDispatcher by lazy {
  * @param beaconLifetime the [Duration] during which [BeaconInfo] is valid
  * @param logger the [Logger] to use for logging
  * @param coroutineContext the [CoroutineContext] beacons are monitored on
+ * @param currentDate gives the current time, which [beaconLifetime] is measured against. A test that runs
+ * [coroutineContext] on virtual time has to supply its virtual time here, and in the last seen time of its devices.
  */
 class DefaultBeacons(
     private val bluetooth: BluetoothClient,
     private val beaconLifetime: Duration = 10.seconds,
     private val logger: Logger = RestrictedLogger(RestrictedLogLevel.None),
     coroutineContext: CoroutineContext = defaultBeaconsDispatcher,
+    private val currentDate: () -> KalugaDate = { DefaultKalugaDate.now() },
 ) : Beacons,
     CoroutineScope by CoroutineScope(coroutineContext + CoroutineName("Beacons")) {
 
@@ -158,7 +162,7 @@ class DefaultBeacons(
                 }
                 this[beacon.beaconID] = beacon to cacheScope.launch {
                     logger.debug(TAG, "[Added] $beacon")
-                    delay(beacon.lastSeen + beaconLifetime - DefaultKalugaDate.now())
+                    delay(beacon.lastSeen + beaconLifetime - currentDate())
                     logger.debug(TAG, "[Lost] $beacon")
                     cache.remove(beacon.beaconID)
                     updateList()
@@ -177,7 +181,7 @@ class DefaultBeacons(
         val data = serviceData[Eddystone.SERVICE_UUID] ?: return null
         val frame = Eddystone.unpack(data) ?: return null
         val rssi = device.info.map { it.rssi }.firstOrNull() ?: 0
-        val lastSeen = device.info.map { it.updatedAt }.firstOrNull() ?: DefaultKalugaDate.now()
+        val lastSeen = device.info.map { it.updatedAt }.firstOrNull() ?: currentDate()
         return BeaconInfo(device.identifier, frame.uid, frame.txPower, rssi, lastSeen)
     }
 }

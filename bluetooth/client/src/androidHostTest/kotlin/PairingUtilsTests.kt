@@ -21,6 +21,7 @@ import com.splendo.kaluga.base.test.BaseTest
 import com.splendo.kaluga.base.test.mock.verify
 import com.splendo.kaluga.base.test.testBlockingAndCancelScope
 import com.splendo.kaluga.bluetooth.device.ConnectableDeviceImpl
+import com.splendo.kaluga.bluetooth.device.ConnectableDeviceState
 import com.splendo.kaluga.bluetooth.device.ConnectionSettings
 import com.splendo.kaluga.bluetooth.device.DeviceConnectionManager
 import com.splendo.kaluga.bluetooth.device.DeviceInfoImpl
@@ -32,10 +33,9 @@ import com.splendo.kaluga.bluetooth.test.device.MockDeviceConnectionManager
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Test
-import kotlin.time.Duration.Companion.milliseconds
 
 class PairingUtilsTests : BaseTest() {
 
@@ -94,7 +94,7 @@ class PairingUtilsTests : BaseTest() {
             flow.connect()
         }
 
-        delay(100.milliseconds) // TODO wait for correct state instead
+        device.state.first { it is ConnectableDeviceState.Connecting }
         mockConnectionManager.handleConnect()
         connectingJob.await()
 

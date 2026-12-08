@@ -25,10 +25,16 @@ import com.splendo.kaluga.bluetooth.device.ConnectableDeviceImpl
 import com.splendo.kaluga.bluetooth.device.ConnectionSettings
 import com.splendo.kaluga.bluetooth.device.DeviceInfoImpl
 import com.splendo.kaluga.bluetooth.device.DeviceWrapper
+import com.splendo.kaluga.bluetooth.device.randomIdentifier
 import com.splendo.kaluga.bluetooth.test.createDeviceWrapper
 import com.splendo.kaluga.bluetooth.test.device.MockAdvertisementData
+import com.splendo.kaluga.bluetooth.test.device.MockDevice
 import com.splendo.kaluga.bluetooth.test.device.MockDeviceConnectionManager
+import com.splendo.kaluga.bluetooth.test.device.MockDeviceInfo
+import com.splendo.kaluga.datetime.KalugaDate
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlin.coroutines.CoroutineContext
 
 typealias ServiceData = Map<UUID, ByteArray?>
 
@@ -43,11 +49,32 @@ object BeaconMock {
         coroutineScope = coroutineScope,
     )
 
-    fun mockBeaconDevice(id: String, coroutineScope: CoroutineScope): ConnectableDevice {
-        val beaconId = BeaconID(
-            namespace = id.substring(0..19),
-            instance = id.substring(20),
+    private fun beaconId(id: String) = BeaconID(
+        namespace = id.substring(0..19),
+        instance = id.substring(20),
+    )
+
+    fun mockBeaconDevice(id: String, updatedAt: KalugaDate, coroutineContext: CoroutineContext): ConnectableDevice {
+        val beaconId = beaconId(id)
+        val name = "Beacon:" + beaconId.namespace + beaconId.instance
+        val identifier = randomIdentifier()
+        return MockDevice(
+            identifier = identifier,
+            info = MutableStateFlow(
+                MockDeviceInfo(
+                    identifier = identifier,
+                    advertisementData = MockAdvertisementData(name, serviceData = mapOf(Eddystone.SERVICE_UUID to beaconId.asByteArray())),
+                    name = name,
+                    rssi = -78,
+                    updatedAt = updatedAt,
+                ),
+            ),
+            coroutineContext = coroutineContext,
         )
+    }
+
+    fun mockBeaconDevice(id: String, coroutineScope: CoroutineScope): ConnectableDevice {
+        val beaconId = beaconId(id)
         return makeDevice(
             deviceWrapper = createDeviceWrapper("Beacon:" + beaconId.namespace + beaconId.instance),
             serviceData = mapOf(

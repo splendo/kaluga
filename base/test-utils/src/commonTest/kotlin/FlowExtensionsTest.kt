@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -31,22 +32,22 @@ class FlowExtensionsTest {
     }
 
     @Test
-    fun captureForOnEmpty() = testRunBlocking {
+    fun captureForOnEmpty() = runTest {
         assertEquals(emptyList(), emptyFlow<String>().captureFor(TIMEOUT))
     }
 
     @Test
-    fun captureForFiniteFlow() = testRunBlocking {
+    fun captureForFiniteFlow() = runTest {
         assertEquals(listOf(1, 2, 3), flowOf(1, 2, 3).captureFor(TIMEOUT))
     }
 
     @Test
-    fun captureForInfiniteFlow() = testRunBlocking {
+    fun captureForInfiniteFlow() = runTest {
         assertEquals(listOf(1), MutableStateFlow(1).captureFor(TIMEOUT))
     }
 
     @Test
-    fun flowAwaitFirstFailsOnEmpty() = testRunBlocking {
+    fun flowAwaitFirstFailsOnEmpty() = runTest {
         assertFails {
             emptyFlow<String>().awaitFirst()
         }
@@ -57,7 +58,7 @@ class FlowExtensionsTest {
     }
 
     @Test
-    fun flowAwaitFirstFailsOnNoMatch() = testRunBlocking {
+    fun flowAwaitFirstFailsOnNoMatch() = runTest {
         assertFails {
             flowOf("A", "B", "C")
                 .awaitFirst { it == "D" }
@@ -70,21 +71,21 @@ class FlowExtensionsTest {
     }
 
     @Test
-    fun flowAwaitFirstMatches() = testRunBlocking {
+    fun flowAwaitFirstMatches() = runTest {
         val result = flowOf("A", "B", "C")
             .awaitFirst { it == "B" }
         assertEquals("B", result)
     }
 
     @Test
-    fun flowAwaitFirstMatchesNull() = testRunBlocking {
+    fun flowAwaitFirstMatchesNull() = runTest {
         val result = flowOf("A", "B", "C", null)
             .awaitFirst { it == null }
         assertEquals(null, result)
     }
 
     @Test
-    fun assertEmitsFailsOnEmpty() = testRunBlocking {
+    fun assertEmitsFailsOnEmpty() = runTest {
         assertFails {
             emptyFlow<String>().assertEmits { true }
         }
@@ -95,7 +96,7 @@ class FlowExtensionsTest {
     }
 
     @Test
-    fun assertEmitsFailsOnNoMatch() = testRunBlocking {
+    fun assertEmitsFailsOnNoMatch() = runTest {
         assertFails {
             flowOf("A", "B", "C")
                 .assertEmits { it == "D" }
@@ -108,7 +109,7 @@ class FlowExtensionsTest {
     }
 
     @Test
-    fun assertEmitsMatches() = testRunBlocking {
+    fun assertEmitsMatches() = runTest {
         flowOf("A", "B", "C")
             .assertEmits { it == "B" }
 
@@ -116,7 +117,7 @@ class FlowExtensionsTest {
     }
 
     @Test
-    fun assertEmitsMatchesNull() = testRunBlocking {
+    fun assertEmitsMatchesNull() = runTest {
         flowOf("A", "B", "C", null)
             .assertEmits { it == null }
 
@@ -124,7 +125,7 @@ class FlowExtensionsTest {
     }
 
     @Test
-    fun assertEmitsValueFailsOnEmpty() = testRunBlocking {
+    fun assertEmitsValueFailsOnEmpty() = runTest {
         assertFails {
             emptyFlow<String>().assertEmits(expected = "")
         }
@@ -135,7 +136,7 @@ class FlowExtensionsTest {
     }
 
     @Test
-    fun assertEmitsValueFailsOnNoMatch() = testRunBlocking {
+    fun assertEmitsValueFailsOnNoMatch() = runTest {
         assertFails {
             flowOf("A", "B", "C")
                 .assertEmits(expected = "D")
@@ -148,7 +149,7 @@ class FlowExtensionsTest {
     }
 
     @Test
-    fun assertEmitsValueFirstMatches() = testRunBlocking {
+    fun assertEmitsValueFirstMatches() = runTest {
         flowOf("A", "B", "C")
             .assertEmits(expected = "B")
 
@@ -156,7 +157,7 @@ class FlowExtensionsTest {
     }
 
     @Test
-    fun assertEmitsValueMatchesNull() = testRunBlocking {
+    fun assertEmitsValueMatchesNull() = runTest {
         flowOf("A", "B", "C", null)
             .assertEmits(expected = null)
 

@@ -18,13 +18,17 @@ package com.splendo.kaluga.datetime.timer
 
 import com.splendo.kaluga.base.test.assertEmits
 import com.splendo.kaluga.base.test.captureFor
-import com.splendo.kaluga.base.test.testRunBlocking
 import com.splendo.kaluga.base.utils.EmptyCompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.testTimeSource
 import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,12 +42,15 @@ import kotlin.time.TimeSource
 
 class RecurringTimerTest {
 
+    private fun TestScope.timerScope() = CoroutineScope(backgroundScope.coroutineContext + Job(backgroundScope.coroutineContext.job))
+
     @Test
-    fun stateTransitions() = testRunBlocking {
-        val timerScope = CoroutineScope(Dispatchers.Default)
+    fun stateTransitions() = runTest {
+        val timerScope = timerScope()
         val timer = RecurringTimer(
             duration = 1.seconds,
             interval = 10.milliseconds,
+            timeSource = testTimeSource,
             coroutineScope = timerScope,
         )
         timer.state.assertEmits("timer was not paused after creation") { it is Timer.State.NotRunning.Paused }
@@ -65,26 +72,49 @@ class RecurringTimerTest {
     }
 
     @Test
-    fun awaitFinish() = testRunBlocking {
-        val timerScope = CoroutineScope(Dispatchers.Default)
+    fun pauseMovesTheFinish() = runTest {
         val timer = RecurringTimer(
-            duration = 100.milliseconds,
+            duration = 1.seconds,
             interval = 10.milliseconds,
-            coroutineScope = timerScope,
+            timeSource = testTimeSource,
+            coroutineScope = timerScope(),
         )
+        assertTrue(timer.start())
+        delay(200.milliseconds)
+        assertTrue(timer.pause())
+        delay(500.milliseconds)
+        assertTrue(timer.start())
 
-        withTimeout(500.milliseconds) {
-            timer.start()
-            timer.awaitFinish()
-        }
+        delay(799.milliseconds)
+        assertTrue(timer.currentState is Timer.State.Running, "timer finished before the time it was paused for had passed")
+        delay(1.milliseconds)
+        timer.state.assertEmits("timer was not finished after its duration of running") { it is Timer.State.NotRunning.Finished }
+        assertEquals(1500, currentTime)
     }
 
     @Test
-    fun stop() = testRunBlocking {
-        val timerScope = CoroutineScope(Dispatchers.Default)
+    fun awaitFinish() = runTest {
+        val timerScope = timerScope()
+        val timer = RecurringTimer(
+            duration = 100.milliseconds,
+            interval = 10.milliseconds,
+            timeSource = testTimeSource,
+            coroutineScope = timerScope,
+        )
+
+        val startTime = currentTime
+        timer.start()
+        timer.awaitFinish()
+        assertEquals(100L, currentTime - startTime, "timer did not finish after its duration")
+    }
+
+    @Test
+    fun stop() = runTest {
+        val timerScope = timerScope()
         val timer = RecurringTimer(
             duration = 10000.milliseconds,
             interval = 10.milliseconds,
+            timeSource = testTimeSource,
             coroutineScope = timerScope,
         )
         timer.state.assertEmits("timer was not paused after creation") { it is Timer.State.NotRunning.Paused }
@@ -101,11 +131,12 @@ class RecurringTimerTest {
     }
 
     @Test
-    fun stopBeforeStart() = testRunBlocking {
-        val timerScope = CoroutineScope(Dispatchers.Default)
+    fun stopBeforeStart() = runTest {
+        val timerScope = timerScope()
         val timer = RecurringTimer(
             duration = 1.seconds,
             interval = 10.milliseconds,
+            timeSource = testTimeSource,
             coroutineScope = timerScope,
         )
         timer.state.assertEmits("timer was not paused after creation") { it is Timer.State.NotRunning.Paused }
@@ -114,14 +145,15 @@ class RecurringTimerTest {
     }
 
     @Test
-    fun elapsedFlow() = testRunBlocking {
-        val timerScope = CoroutineScope(Dispatchers.Default)
+    fun elapsedFlow() = runTest {
+        val timerScope = timerScope()
         fun List<Duration>.isAscending(): Boolean = windowed(size = 2).map { it[0] <= it[1] }.all { it }
 
         val duration = 500.milliseconds
         val timer = RecurringTimer(
             duration = duration,
             interval = 50.milliseconds,
+            timeSource = testTimeSource,
             coroutineScope = timerScope,
         )
 
@@ -194,8 +226,8 @@ class RecurringTimerTest {
     }
 
     @Test
-    fun elapsedIrregularFlow() = testRunBlocking {
-        val timerScope = CoroutineScope(Dispatchers.Default)
+    fun elapsedIrregularFlow() = runTest {
+        val timerScope = timerScope()
         val totalDuration = 500.milliseconds
 
         class Timings(emit: Int, afterEmit: Int, correction: Int) {
