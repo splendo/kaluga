@@ -10,7 +10,7 @@ jobs:
   build:
     uses: ./.github/workflows/setup_macos.yaml
     with:
-      gradleTask: compileKotlinIosSimulatorArm64
+      gradleTask: compileKotlinIosSimulatorArm64 compileKotlinMacosArm64 compileKotlinTvosSimulatorArm64 compileKotlinWatchosSimulatorArm64
 
   # The merged klib dump holds every klib target, Apple ones included, so the check needs the
   # host that registers them all.
