@@ -99,7 +99,7 @@ object PeripheralLongValueScenarios : PeripheralScenarios() {
         assertEquals<GattResponse>(GattResponse.ReadSuccess(TestPeripheral.initialValue), within(10.seconds, "read after the write") { attributes.data.read() })
     }
 
-    val notificationOfTheFullPayloadAtTheDefaultMtu by scenarioAt(AttMtu.Default) { attributes ->
+    val notificationOfTheFullPayloadAtTheDefaultMtu by scenarioAt(AttMtu.Default, requires = setOf(Capability.Notify)) { attributes ->
         val notifications = Channel<ByteArray>(Channel.UNLIMITED)
         assertIs<RemoteCharacteristic.SubscriptionResult.DidSubscribe>(within(10.seconds, "subscribe") { attributes.data.subscribe { notifications.trySend(it) } })
         attributes.send(Command.NotifyLength(AttMtu.Default.size - 3))
@@ -108,7 +108,7 @@ object PeripheralLongValueScenarios : PeripheralScenarios() {
 
     // A large MTU leaves room for a notification longer than an attribute can hold. Android drops such a notification
     // without telling the app; CoreBluetooth hands it over whole.
-    val notificationOfTheFullPayloadAtALargeMtu by scenarioAt(AttMtu.Large) { attributes ->
+    val notificationOfTheFullPayloadAtALargeMtu by scenarioAt(AttMtu.Large, requires = setOf(Capability.Notify)) { attributes ->
         val notifications = Channel<ByteArray>(Channel.UNLIMITED)
         assertIs<RemoteCharacteristic.SubscriptionResult.DidSubscribe>(within(10.seconds, "subscribe") { attributes.data.subscribe { notifications.trySend(it) } })
         if (Capability.ExceedAttributeLength in player.capabilities) {

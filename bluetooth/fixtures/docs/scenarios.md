@@ -186,7 +186,8 @@ These are the differences listed under "Platform differences" in the client modu
 
 **Players and capabilities.** `TestPeripheral.Capability` and `TestCentral.Capability` list what a scenario may need
 from its peer beyond the commands or instructions every player carries out. Each `Player` declares the capabilities it
-has: the scripts have all of them, the kaluga players none.
+has: the scripts have all of them, the kaluga test peripheral only `Notify` and `ErrorCodes`, the kaluga test central
+none.
 
 | Capability | Needed for | The kaluga player |
 |---|---|---|
@@ -198,6 +199,8 @@ has: the scripts have all of them, the kaluga players none.
 | `TestPeripheral.CapMtu` | capping the MTU of a connection | the stack answers the MTU exchange, not the server |
 | `TestPeripheral.ExceedAttributeLength` | sending more than 512 bytes in one read response or notification | Android sends at most an attribute's length |
 | `TestPeripheral.Beacon` | advertising a beacon next to itself | logs the commands and leaves them undone |
+| `TestPeripheral.Notify` | notifying or indicating a value | has it |
+| `TestPeripheral.ErrorCodes` | answering with an ATT error code that reaches the client as that code | has it |
 | `TestCentral.PreparedWrites` | prepared writes of the central's own choosing | its stack splits a long write itself; it answers `Prepare` and `Execute` with the failure code |
 | `TestCentral.HoldConfirmations` | holding back the confirmation of an indication | its stack confirms an indication itself; it answers `HoldConfirmation` with the failure code |
 | `TestCentral.ConfigureNotifications` | a Client Characteristic Configuration value of the central's choosing, and telling notifications from indications | a kaluga client cannot ask for indications rather than notifications and does not say which arrived; it answers `Configure` with the failure code |

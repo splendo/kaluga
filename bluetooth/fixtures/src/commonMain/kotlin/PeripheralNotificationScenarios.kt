@@ -20,6 +20,7 @@ package com.splendo.kaluga.bluetooth.fixtures
 import com.splendo.kaluga.bluetooth.CharacteristicProperty
 import com.splendo.kaluga.bluetooth.GattResponse
 import com.splendo.kaluga.bluetooth.RemoteCharacteristic
+import com.splendo.kaluga.bluetooth.fixtures.TestPeripheral.Capability
 import com.splendo.kaluga.bluetooth.fixtures.TestPeripheral.Command
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeoutOrNull
@@ -38,7 +39,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 object PeripheralNotificationScenarios : PeripheralScenarios() {
 
-    val indicateOnlyCharacteristicDeliversIndications by scenario {
+    val indicateOnlyCharacteristicDeliversIndications by scenario(requires = setOf(Capability.Notify)) {
         val attributes = connectAndDiscover()
         assertEquals(setOf(CharacteristicProperty.Indicate), attributes.indicate.properties)
         val indications = Channel<ByteArray>(Channel.UNLIMITED)
@@ -54,7 +55,7 @@ object PeripheralNotificationScenarios : PeripheralScenarios() {
 
     val burstOfNotificationsArrivesInOrderAtALargeMtu by burstOfNotificationsArrivesInOrder(AttMtu.Large)
 
-    private fun burstOfNotificationsArrivesInOrder(mtu: AttMtu) = scenarioAt(mtu) { attributes ->
+    private fun burstOfNotificationsArrivesInOrder(mtu: AttMtu) = scenarioAt(mtu, requires = setOf(Capability.Notify)) { attributes ->
         val notifications = Channel<ByteArray>(Channel.UNLIMITED)
         assertIs<RemoteCharacteristic.SubscriptionResult.DidSubscribe>(within(10.seconds, "subscribe") { attributes.data.subscribe { notifications.trySend(it) } })
         val count = 200
@@ -66,7 +67,7 @@ object PeripheralNotificationScenarios : PeripheralScenarios() {
         assertEquals((0 until count).toList(), received)
     }
 
-    val notificationWhileAReadIsInFlight by scenario {
+    val notificationWhileAReadIsInFlight by scenario(requires = setOf(Capability.Notify)) {
         val attributes = connectAndDiscover()
         val notifications = Channel<ByteArray>(Channel.UNLIMITED)
         assertIs<RemoteCharacteristic.SubscriptionResult.DidSubscribe>(within(10.seconds, "subscribe") { attributes.data.subscribe { notifications.trySend(it) } })
@@ -85,7 +86,7 @@ object PeripheralNotificationScenarios : PeripheralScenarios() {
      * CoreBluetooth reports both through `didUpdateValueFor` with nothing to tell them apart, so the first update after
      * the read request answers the read: the first notification, while the read response reaches the subscriber.
      */
-    val twoNotificationsWhileAReadIsInFlight by scenario {
+    val twoNotificationsWhileAReadIsInFlight by scenario(requires = setOf(Capability.Notify)) {
         val attributes = connectAndDiscover()
         val notifications = Channel<ByteArray>(Channel.UNLIMITED)
         assertIs<RemoteCharacteristic.SubscriptionResult.DidSubscribe>(within(10.seconds, "subscribe") { attributes.data.subscribe { notifications.trySend(it) } })
@@ -112,7 +113,7 @@ object PeripheralNotificationScenarios : PeripheralScenarios() {
         }
     }
 
-    val enableDirectlyFollowedByDisable by scenario {
+    val enableDirectlyFollowedByDisable by scenario(requires = setOf(Capability.Notify)) {
         val attributes = connectAndDiscover()
         val enable = assertNotNull(attributes.data.startEnableNotification())
         val disable = assertNotNull(attributes.data.startDisableNotification())
@@ -126,7 +127,7 @@ object PeripheralNotificationScenarios : PeripheralScenarios() {
         assertContentEquals(byteArrayOf(0x44), within(10.seconds, "notification") { notifications.receive() })
     }
 
-    val disableBetweenTwoEnablesIsSuperseded by scenario {
+    val disableBetweenTwoEnablesIsSuperseded by scenario(requires = setOf(Capability.Notify)) {
         val attributes = connectAndDiscover()
         val enable = assertNotNull(attributes.data.startEnableNotification())
         val disable = assertNotNull(attributes.data.startDisableNotification())

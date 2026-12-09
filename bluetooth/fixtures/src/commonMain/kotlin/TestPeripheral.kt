@@ -69,6 +69,8 @@ object TestPeripheral {
         CapMtu("cap the MTU of a connection"),
         ExceedAttributeLength("send more than an attribute holds in one read response or notification"),
         Beacon("advertise a beacon next to itself"),
+        Notify("notify or indicate"),
+        ErrorCodes("answer with ATT error codes the client can tell apart"),
     }
 
     /** Who plays the peripheral, and what it can do. */
@@ -82,7 +84,7 @@ object TestPeripheral {
          * answers itself after about ten seconds, and Android sends at most an attribute's length in a read response or
          * a notification.
          */
-        Kaluga(emptySet()),
+        Kaluga(setOf(Capability.Notify, Capability.ErrorCodes)),
         ;
 
         companion object {

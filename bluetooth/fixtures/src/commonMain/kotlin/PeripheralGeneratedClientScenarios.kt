@@ -18,6 +18,7 @@
 package com.splendo.kaluga.bluetooth.fixtures
 
 import com.splendo.kaluga.bluetooth.GattResponse
+import com.splendo.kaluga.bluetooth.fixtures.TestPeripheral.Capability
 import com.splendo.kaluga.bluetooth.fixtures.TestPeripheral.Command
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filterNotNull
@@ -33,7 +34,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 object PeripheralGeneratedClientScenarios : PeripheralScenarios() {
 
-    val readsWritesAndNotifiesThroughTheGeneratedClient by scenario {
+    val readsWritesAndNotifiesThroughTheGeneratedClient by scenario(requires = setOf(Capability.Notify)) {
         connectAndDiscover()
         val main = within(10.seconds, "generated client") { TestPeripheralDeviceClient.bluetooth(client, device.identifier).filterNotNull().first() }.main
         assertEquals<GattResponse>(GattResponse.ReadSuccess(TestPeripheral.initialValue), within(10.seconds, "read") { main.data.readValue() })

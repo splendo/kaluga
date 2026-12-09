@@ -36,7 +36,7 @@ object PeripheralErrorResponseScenarios : PeripheralScenarios() {
 
     // Both stacks answer this by pairing to encrypt the link, which the peripheral refuses. Android then fails the read
     // with its own GATT_AUTH_FAIL, CoreBluetooth with insufficient encryption, instead of the code the peripheral sent.
-    val insufficientAuthenticationOnARead by scenario(requires = setOf(Capability.RefusePairing)) {
+    val insufficientAuthenticationOnARead by scenario(requires = setOf(Capability.RefusePairing, Capability.ErrorCodes)) {
         val attributes = connectAndDiscover()
         attributes.send(Command.AnswerWithError(0x05))
         val expected = when (platform.stack) {
@@ -50,7 +50,7 @@ object PeripheralErrorResponseScenarios : PeripheralScenarios() {
     // On a write Android tries to pair the same way, but after the refusal it never answers the write: it drops the
     // idle link about three seconds later, and the disconnect answers the write. CoreBluetooth answers the write as it
     // answers a read and keeps the link.
-    val insufficientAuthenticationOnAWrite by scenario(requires = setOf(Capability.RefusePairing)) {
+    val insufficientAuthenticationOnAWrite by scenario(requires = setOf(Capability.RefusePairing, Capability.ErrorCodes)) {
         val attributes = connectAndDiscover()
         attributes.send(Command.AnswerWithError(0x05))
         val response = within(20.seconds, "write") { attributes.error.write(byteArrayOf(1)) }
@@ -76,7 +76,7 @@ object PeripheralErrorResponseScenarios : PeripheralScenarios() {
     // disconnect has passed.
     val applicationErrorWithTheCodeOfAnAndroidGattError by answersWith(0x85, GattResponse.ApplicationError(0x85))
 
-    private fun answersWith(code: Int, expected: GattResponse.Error) = scenario {
+    private fun answersWith(code: Int, expected: GattResponse.Error) = scenario(requires = setOf(Capability.ErrorCodes)) {
         val attributes = connectAndDiscover()
         attributes.send(Command.AnswerWithError(code))
         assertEquals<GattResponse>(expected, within(40.seconds, "read") { attributes.error.read() })

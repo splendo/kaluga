@@ -209,8 +209,12 @@ abstract class PeripheralScenarios : ScenarioGroup<PeripheralScenario>() {
         Entry { PeripheralScenario(this, it, timeout, requires, mtu = null, body) }
 
     /** A scenario connected at [mtu], see [PeripheralSession.connectAndDiscover]. */
-    protected fun scenarioAt(mtu: AttMtu, timeout: Duration = Scenario.DEFAULT_TIMEOUT, body: suspend PeripheralSession.(PeripheralSession.Attributes) -> Unit) =
-        Entry { PeripheralScenario(this, it, timeout, emptySet(), mtu) { body(connectAndDiscover(mtu)) } }
+    protected fun scenarioAt(
+        mtu: AttMtu,
+        timeout: Duration = Scenario.DEFAULT_TIMEOUT,
+        requires: Set<TestPeripheral.Capability> = emptySet(),
+        body: suspend PeripheralSession.(PeripheralSession.Attributes) -> Unit,
+    ) = Entry { PeripheralScenario(this, it, timeout, requires, mtu) { body(connectAndDiscover(mtu)) } }
 }
 
 /** A scenario of the client against the [TestPeripheral], connected at [mtu] when it has one. */

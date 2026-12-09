@@ -19,6 +19,7 @@ package com.splendo.kaluga.bluetooth.fixtures
 
 import com.splendo.kaluga.bluetooth.GattResponse
 import com.splendo.kaluga.bluetooth.RemoteCharacteristic
+import com.splendo.kaluga.bluetooth.fixtures.TestPeripheral.Capability
 import com.splendo.kaluga.bluetooth.fixtures.TestPeripheral.Command
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.withTimeoutOrNull
@@ -57,7 +58,7 @@ object PeripheralDuplicateUuidScenarios : PeripheralScenarios() {
 
     // The client routes a notification by the UUID of its characteristic, to the twin whose notifications were enabled
     // last, whichever twin sent it.
-    val notificationsOfBothTwinsReachTheTwinEnabledLast by scenario {
+    val notificationsOfBothTwinsReachTheTwinEnabledLast by scenario(requires = setOf(Capability.Notify)) {
         val attributes = connectAndDiscover()
         val notifications = List(2) { Channel<ByteArray>(Channel.UNLIMITED) }
         attributes.twins.forEachIndexed { index, twin ->

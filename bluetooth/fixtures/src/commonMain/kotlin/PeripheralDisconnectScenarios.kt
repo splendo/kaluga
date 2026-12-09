@@ -40,7 +40,7 @@ import kotlin.time.TimeSource
  */
 object PeripheralDisconnectScenarios : PeripheralScenarios() {
 
-    val readsWritesAndNotifies by scenario {
+    val readsWritesAndNotifies by scenario(requires = setOf(Capability.Notify)) {
         val attributes = connectAndDiscover()
         assertEquals<GattResponse>(GattResponse.ReadSuccess(TestPeripheral.initialValue), within(10.seconds, "read") { attributes.data.read() })
         assertEquals<GattResponse>(GattResponse.WriteSuccess.Acknowledged, within(10.seconds, "write") { attributes.data.write(byteArrayOf(4, 5)) })
@@ -104,7 +104,7 @@ object PeripheralDisconnectScenarios : PeripheralScenarios() {
         )
     }
 
-    val reconnectAfterADropGivesNewObjects by scenario(requires = setOf(Capability.EndLink)) {
+    val reconnectAfterADropGivesNewObjects by scenario(requires = setOf(Capability.EndLink, Capability.Notify)) {
         val old = connectAndDiscover()
         old.send(Command.Drop(200.milliseconds))
         awaitDisconnected()
