@@ -85,6 +85,8 @@ include(":bluetooth:ksp")
 include(":bluetooth:server")
 include(":bluetooth:beacons")
 include(":bluetooth:fixtures")
+include(":bluetooth:web-fixtures")
+project(":bluetooth:web-fixtures").projectDir = file("bluetooth/fixtures/web")
 include(":architecture:architecture")
 include(":architecture:compose")
 // Published as `com.splendo.kaluga.architecture:test`; the directory stays `test-utils` for clarity.
