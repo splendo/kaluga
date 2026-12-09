@@ -1,0 +1,31 @@
+name: Kotlin lint
+on: pull_request
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  ktlint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - name: Setup tools
+        uses: ./.github/workflows/setup_tools_linux/
+        with:
+          restore-workspace-cache: 'false'
+
+      - name: ktLint
+        run: ./gradlew lintKotlin
+
+      - name: ktLint the build logic
+        run: ./gradlew -p kaluga-library-components lintKotlin
+
+      - name: ktLint report
+        uses: actions/upload-artifact@v7
+        with:
+          name: ktLint report
+          path: build/reports/ktlint
+        if: ${{ failure() }}

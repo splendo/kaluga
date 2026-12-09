@@ -26,16 +26,6 @@ jobs:
         with:
           kotlinVersion: ${{ needs.build.outputs.kotlinVersion }}
 
-      - name: ktLint
-        run: ./gradlew lintKotlin
-
-      - name: ktLint report
-        uses: actions/upload-artifact@v7
-        with:
-          name: ktLint report
-          path: build/reports/ktlint
-        if: ${{ failure() }}
-
       - name: run checkKotlinAbi
         run: ./gradlew checkKotlinAbi
 
