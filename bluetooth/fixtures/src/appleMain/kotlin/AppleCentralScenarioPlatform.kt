@@ -41,7 +41,7 @@ object AppleCentralScenarioPlatform : CentralScenarioPlatform {
     const val VARIABLE = "KALUGA_BLUETOOTH_TEST_CENTRAL"
     const val PLAY_PERIPHERAL_VARIABLE = "KALUGA_BLUETOOTH_PLAY_TEST_PERIPHERAL"
 
-    override val stack = PeripheralScenarioPlatform.Stack.CoreBluetooth
+    override val stack = CentralScenarioPlatform.Stack.CoreBluetooth
 
     @OptIn(ExperimentalForeignApi::class)
     override val player get() = TestCentral.Player.named(getenv(VARIABLE)?.toKString())

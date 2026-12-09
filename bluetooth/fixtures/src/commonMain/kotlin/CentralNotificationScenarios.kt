@@ -128,10 +128,10 @@ object CentralNotificationScenarios : CentralScenarios() {
         assertSent(true, byteArrayOf(0x41))
         val confirmedAtAnswer = confirming.tryReceive().isSuccess
         when (platform.stack) {
-            PeripheralScenarioPlatform.Stack.Android -> assertTrue(confirmedAtAnswer, "answered before the central confirmed")
+            CentralScenarioPlatform.Stack.Android -> assertTrue(confirmedAtAnswer, "answered before the central confirmed")
 
             // CoreBluetooth reports no confirmation: the value is sent once it is queued.
-            PeripheralScenarioPlatform.Stack.CoreBluetooth -> {
+            CentralScenarioPlatform.Stack.CoreBluetooth -> {
                 assertFalse(confirmedAtAnswer, "answered once the central confirmed")
                 within(10.seconds, "the central confirmed") { confirming.receive() }
             }
@@ -166,9 +166,9 @@ object CentralNotificationScenarios : CentralScenarios() {
         assertEquals(0, status(Instruction.HoldConfirmation(1000, Instruction.HoldConfirmation.DISCONNECT)))
         when (platform.stack) {
             // The link drop ends the subscription, which answers the notify.
-            PeripheralScenarioPlatform.Stack.Android -> assertSent(false, byteArrayOf(0x45))
+            CentralScenarioPlatform.Stack.Android -> assertSent(false, byteArrayOf(0x45))
 
-            PeripheralScenarioPlatform.Stack.CoreBluetooth -> assertSent(true, byteArrayOf(0x45))
+            CentralScenarioPlatform.Stack.CoreBluetooth -> assertSent(true, byteArrayOf(0x45))
         }
         awaitCentralDisconnected()
     }
@@ -182,7 +182,7 @@ object CentralNotificationScenarios : CentralScenarios() {
         when (platform.stack) {
             // Android sends nothing more to the central until the confirmation: the notify fails after the ATT transaction
             // timeout. Some Android stacks end the link themselves then; others keep it until the central ends it.
-            PeripheralScenarioPlatform.Stack.Android -> {
+            CentralScenarioPlatform.Stack.Android -> {
                 assertEquals(false, within(TIMED_OUT, "the notify") { both.notifyAll(byteArrayOf(0x46)) })
                 val took = Clock.System.now() - start
                 assertTrue(took >= NOT_AT_ONCE, "answered after $took")
@@ -190,7 +190,7 @@ object CentralNotificationScenarios : CentralScenarios() {
             }
 
             // CoreBluetooth sends the value once it is queued, and ends the link itself after the ATT transaction timeout.
-            PeripheralScenarioPlatform.Stack.CoreBluetooth -> {
+            CentralScenarioPlatform.Stack.CoreBluetooth -> {
                 assertTrue(both.notifyAll(byteArrayOf(0x46)))
                 within(TIMED_OUT, "the link ended") { while (isCentralConnected()) delay(100) }
                 val ended = Clock.System.now() - start
@@ -220,10 +220,10 @@ object CentralNotificationScenarios : CentralScenarios() {
 
     private suspend fun CentralSession.assertRefused(target: Int, value: Int) {
         val expected = when (platform.stack) {
-            PeripheralScenarioPlatform.Stack.Android -> GattResponse.ClientCharacteristicConfigurationDescriptorImproperlyConfigured.statusCode
+            CentralScenarioPlatform.Stack.Android -> GattResponse.ClientCharacteristicConfigurationDescriptorImproperlyConfigured.statusCode
 
             // CoreBluetooth answers the descriptor itself, with a code of its own outside the ATT errors.
-            PeripheralScenarioPlatform.Stack.CoreBluetooth -> 0xF5
+            CentralScenarioPlatform.Stack.CoreBluetooth -> 0xF5
         }
         assertEquals(expected, status(Instruction.Configure(target, value)), "status of the refused configuration")
         assertNull(withTimeoutOrNull(1.seconds) { subscriptions.receive() }, "the refused configuration subscribed the central")

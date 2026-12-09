@@ -25,8 +25,13 @@ internal expect val centralScenarioPlatform: CentralScenarioPlatform
 /** What the scenarios against the [TestCentral] need from the platform they run on. */
 interface CentralScenarioPlatform {
 
-    /** The Bluetooth stack the server runs on, for the scenarios where the stacks answer differently. */
-    val stack: PeripheralScenarioPlatform.Stack
+    /** The Bluetooth stacks a server runs on, for the scenarios where they answer differently. */
+    enum class Stack {
+        Android,
+        CoreBluetooth,
+    }
+
+    val stack: Stack
 
     /** Who plays the [TestCentral] next to this test run, or `null` when nobody does: the scenarios are skipped then. */
     val player: TestCentral.Player?

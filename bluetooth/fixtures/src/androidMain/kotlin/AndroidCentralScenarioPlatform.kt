@@ -44,7 +44,7 @@ object AndroidCentralScenarioPlatform : CentralScenarioPlatform {
     private val context get() = instrumentation.targetContext
     private val bluetoothManager by lazy { context.getSystemService(BluetoothManager::class.java) }
 
-    override val stack = PeripheralScenarioPlatform.Stack.Android
+    override val stack = CentralScenarioPlatform.Stack.Android
 
     override val player get() = TestCentral.Player.named(InstrumentationRegistry.getArguments().getString(ARGUMENT))
 
