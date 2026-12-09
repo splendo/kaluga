@@ -267,6 +267,23 @@ open class KalugaMultiplatformSubprojectExtension @Inject constructor(
             reports.set(mapOf("plain" to rootProject.layout.buildDirectory.get().asFile.resolve("reports/ktlint/${project.path}-${this.name}.txt")))
         }
 
+        // Kotlinter lints per source set, and the Apple source sets only exist on a macOS host, where the Apple targets are
+        // registered. Linting the source directories that no registered source set covers makes every host lint the same files.
+        val lintUnregisteredSourceSets = tasks.register<LintTask>("lintKotlinUnregisteredSourceSets") {
+            source(
+                provider {
+                    val registered = multiplatformExtension.sourceSets.names
+                    layout.projectDirectory.dir("src").asFile.listFiles().orEmpty()
+                        .filter { it.isDirectory && it.name !in registered }
+                        .map { it.resolve("kotlin") }
+                },
+            )
+            include("**/*.kt", "**/*.kts")
+        }
+        tasks.named { it == "lintKotlin" }.configureEach {
+            dependsOn(lintUnregisteredSourceSets)
+        }
+
         iosTargets.forEach { target ->
             val targetName = target.sourceSetName
             if (tasks.names.contains("linkDebugTest${targetName.replaceFirstChar { it.titlecase() }}")) {
