@@ -85,13 +85,24 @@ object TestPeripheral {
          * a notification.
          */
         Kaluga(setOf(Capability.Notify, Capability.ErrorCodes)),
+
+        /**
+         * A peripheral of Chrome's simulated adapter, which the debugging connection of the browser plays. The adapter
+         * has no command to notify, gives the page one failure for every ATT error code, and leaves a request it holds
+         * unanswered for good when it ends the link, after which no connection gets through.
+         */
+        Simulated(setOf(Capability.HoldCccdWrite, Capability.ExceedAttributeLength)),
         ;
 
         companion object {
-            /** The player a test run's switch names: `true` for the script, `kaluga` for kaluga, anything else for none. */
+            /**
+             * The player a test run's switch names: `true` for the script, `kaluga` for kaluga, `simulated` for Chrome's
+             * simulated peripheral, anything else for none.
+             */
             fun named(switch: String?): Player? = when (switch) {
                 "true" -> Script
                 "kaluga" -> Kaluga
+                "simulated" -> Simulated
                 else -> null
             }
         }

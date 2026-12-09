@@ -61,13 +61,15 @@ object PeripheralLongValueScenarios : PeripheralScenarios() {
 
     // The stack stops reading at the maximum length of an attribute and reports what it has as the whole value. Android
     // cuts the value at that length; CoreBluetooth keeps every response it read, so the last one reaches past it when
-    // the peripheral answers with MTU - 1 bytes each.
+    // the peripheral answers with MTU - 1 bytes each. Chrome's simulated adapter reads no parts: it hands over the
+    // value the peripheral answered with.
     private fun readLongerThanTheMaximumAttributeLength(mtu: AttMtu) = scenarioAt(mtu) { attributes ->
         attributes.send(Command.SetLongValue(600))
         val response = if (Capability.ExceedAttributeLength in player.capabilities) mtu.size - 1 else minOf(mtu.size - 1, MAX_ATTRIBUTE_LENGTH)
         val length = when (platform.stack) {
             Stack.Android -> MAX_ATTRIBUTE_LENGTH
             Stack.CoreBluetooth -> (MAX_ATTRIBUTE_LENGTH + response - 1) / response * response
+            Stack.ChromeSimulated -> 600
         }
         assertEquals<GattResponse>(GattResponse.ReadSuccess(counting(length)), within(10.seconds, "long read") { attributes.long.read() })
     }
@@ -126,14 +128,15 @@ object PeripheralLongValueScenarios : PeripheralScenarios() {
 
     val writesWithoutResponseInQuickSuccessionAtALargeMtu by writesWithoutResponseInQuickSuccession(AttMtu.Large)
 
-    // Android confirms a write without response once the stack has taken it, so it answers as acknowledged. CoreBluetooth
-    // confirms nothing, so the answer tells that the peripheral was ready to take the write.
+    // Android confirms a write without response once the stack has taken it, so it answers as acknowledged, as Web
+    // Bluetooth does once the browser has. CoreBluetooth confirms nothing, so the answer tells that the peripheral was
+    // ready to take the write.
     private fun writesWithoutResponseInQuickSuccession(mtu: AttMtu) = scenarioAt(mtu) { attributes ->
         val count = 100
         val writes = List(count) { attributes.sink.startWrite(byteArrayOf(it.toByte()), WriteType.WithoutResponse) }
         val responses = writes.mapIndexed { index, write -> write.response.answer("write without response $index") }
         val expected = when (platform.stack) {
-            Stack.Android -> GattResponse.WriteSuccess.Acknowledged
+            Stack.Android, Stack.ChromeSimulated -> GattResponse.WriteSuccess.Acknowledged
             Stack.CoreBluetooth -> GattResponse.WriteSuccess.Ready
         }
         assertEquals(List<GattResponse>(count) { expected }, responses)

@@ -24,6 +24,7 @@ import com.splendo.kaluga.bluetooth.fixtures.TestPeripheral.Command
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.test.fail
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
@@ -49,6 +50,7 @@ object PeripheralUnansweredReadScenarios : PeripheralScenarios() {
         when (platform.stack) {
             Stack.Android -> assertTrue(unavailable.cause == null || unavailable.cause == GattResponse.ApplicationError(0x85), "cause ${unavailable.cause}")
             Stack.CoreBluetooth -> assertEquals(null, unavailable.cause)
+            Stack.ChromeSimulated -> fail("the simulated peripheral cannot hold a read until the link ends")
         }
         assertIs<GattResponse.DeviceUnavailable>(queued.response.answer("queued read"))
         awaitDisconnected()

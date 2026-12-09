@@ -23,6 +23,7 @@ import com.splendo.kaluga.bluetooth.fixtures.PeripheralScenarioPlatform.Stack
 import com.splendo.kaluga.bluetooth.fixtures.TestPeripheral.Command
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.fail
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -42,6 +43,7 @@ object PeripheralErrorResponseScenarios : PeripheralScenarios() {
         val expected = when (platform.stack) {
             Stack.Android -> GattResponse.ApplicationError(0x89)
             Stack.CoreBluetooth -> GattResponse.InsufficientEncryption
+            Stack.ChromeSimulated -> fail("the simulated peripheral cannot refuse to pair")
         }
         assertEquals<GattResponse>(expected, within(20.seconds, "read") { attributes.error.read() })
         assertEquals<GattResponse>(GattResponse.ReadSuccess(TestPeripheral.initialValue), within(10.seconds, "read after the error") { attributes.data.read() })
@@ -64,6 +66,8 @@ object PeripheralErrorResponseScenarios : PeripheralScenarios() {
                 assertEquals<GattResponse>(GattResponse.InsufficientEncryption, response)
                 assertEquals<GattResponse>(GattResponse.ReadSuccess(TestPeripheral.initialValue), within(10.seconds, "read after the error") { attributes.data.read() })
             }
+
+            Stack.ChromeSimulated -> fail("the simulated peripheral cannot refuse to pair")
         }
     }
 

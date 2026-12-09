@@ -31,6 +31,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.test.fail
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -110,6 +111,8 @@ object PeripheralNotificationScenarios : PeripheralScenarios() {
                 assertEquals<GattResponse>(GattResponse.ReadSuccess(byteArrayOf(0x33)), answer)
                 assertEquals(listOf(listOf<Byte>(0x44), listOf<Byte>(0x44)), received)
             }
+
+            PeripheralScenarioPlatform.Stack.ChromeSimulated -> fail("the simulated peripheral cannot notify")
         }
     }
 

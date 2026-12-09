@@ -26,10 +26,16 @@ internal expect val peripheralScenarioPlatform: PeripheralScenarioPlatform
 /** What the scenarios against the [TestPeripheral] need from the platform they run on. */
 interface PeripheralScenarioPlatform {
 
-    /** The Bluetooth stacks the scenarios run on, for the scenarios where they answer differently. */
-    enum class Stack {
-        Android,
-        CoreBluetooth,
+    /**
+     * The Bluetooth stacks the scenarios run on, for the scenarios where they answer differently, and whether the client
+     * can request an MTU on them.
+     */
+    enum class Stack(val canRequestMtu: Boolean) {
+        Android(canRequestMtu = true),
+        CoreBluetooth(canRequestMtu = true),
+
+        /** Web Bluetooth in Chrome on its simulated adapter, which has no ATT bearer: no MTU, and each value whole. */
+        ChromeSimulated(canRequestMtu = false),
     }
 
     val stack: Stack

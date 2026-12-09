@@ -145,7 +145,8 @@ class PeripheralSession(val platform: PeripheralScenarioPlatform) {
     /**
      * Connects at [mtu]. Android exchanges no MTU until the client requests one, so the default takes nothing and a
      * large one a request. CoreBluetooth negotiates the largest on its own, so for the default the peripheral caps the
-     * next connection, and this connects again.
+     * next connection, and this connects again. Where the client cannot request an MTU only the default runs, at
+     * whatever the stack uses.
      */
     suspend fun connectAndDiscover(mtu: AttMtu): Attributes = when (platform.stack) {
         PeripheralScenarioPlatform.Stack.Android -> connectAndDiscover().also {
@@ -164,6 +165,8 @@ class PeripheralSession(val platform: PeripheralScenarioPlatform) {
                 assertEquals<GattResponse>(GattResponse.MTUSuccess(reported), device.requestMtu(mtu.size).response.answer("MTU request"))
             }
         }
+
+        PeripheralScenarioPlatform.Stack.ChromeSimulated -> connectAndDiscover()
     }
 
     /** Connects and discovers, and resets the peripheral, which not every player can do on a link of its own. */
@@ -235,6 +238,7 @@ class PeripheralScenario internal constructor(
         val platform = peripheralScenarioPlatform
         val player = platform.player ?: skip("the test peripheral is not running")
         (requirements(platform.stack) - player.capabilities).firstOrNull()?.let { skip("the test peripheral played by $player cannot ${it.description}") }
+        if (mtu == AttMtu.Large && !platform.stack.canRequestMtu) skip("the client cannot request an MTU on ${platform.stack}")
         platform.setUp()
         val session = PeripheralSession.shared
         try {

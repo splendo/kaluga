@@ -147,7 +147,8 @@ object PeripheralDisconnectScenarios : PeripheralScenarios() {
         connectAndDiscover()
         val first = device.requestMtu(185)
         val second = device.requestMtu(185)
-        assertIs<GattResponse.MTUSuccess>(first.response.answer("first MTU request"))
-        assertIs<GattResponse.MTUSuccess>(second.response.answer("second MTU request"))
+        listOf(first.response.answer("first MTU request"), second.response.answer("second MTU request")).forEach {
+            if (platform.stack.canRequestMtu) assertIs<GattResponse.MTUSuccess>(it) else assertIs<GattResponse.MTUNotPermitted>(it)
+        }
     }
 }
