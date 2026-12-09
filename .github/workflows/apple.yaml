@@ -12,7 +12,9 @@ jobs:
     with:
       gradleTask: compileKotlinIosSimulatorArm64
 
-  validation:
+  # The merged klib dump holds every klib target, Apple ones included, so the check needs the
+  # host that registers them all.
+  abi-check:
     needs: build
     runs-on: xcode-27
     steps:
@@ -154,7 +156,7 @@ jobs:
   # The per-run workspace cache is only useful within this run; delete it so it doesn't
   # pile up against the repo's 10GB cache quota.
   cleanup-caches:
-    needs: [build, validation, test, example-ios, example-macos, bluetooth-plugin, bytes-plugin]
+    needs: [build, abi-check, test, example-ios, example-macos, bluetooth-plugin, bytes-plugin]
     if: always()
     runs-on: ubuntu-latest
     permissions:
