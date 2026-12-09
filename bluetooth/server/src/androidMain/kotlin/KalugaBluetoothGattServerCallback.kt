@@ -52,6 +52,7 @@ internal class KalugaBluetoothGattServerCallback(private val logger: Logger, han
     companion object Companion {
         const val TAG = "KalugaBluetoothGattServerCallback"
         const val MTU_HEADER_SIZE = 3
+        const val READ_RESPONSE_HEADER_SIZE = 1
         const val DEFAULT_MTU_SIZE = 23
         const val MAX_ATTRIBUTE_LENGTH = 512
         val ATT_TRANSACTION_TIMEOUT = 30.seconds
@@ -266,8 +267,7 @@ internal class KalugaBluetoothGattServerCallback(private val logger: Logger, han
                         if (offset == 0 && response.value.size > MAX_ATTRIBUTE_LENGTH) {
                             logger.debug(TAG) { "Read of $identifier answered with ${response.value.size} bytes, longer than the $MAX_ATTRIBUTE_LENGTH bytes an attribute holds" }
                         }
-                        val sizeToSend = (mtu[device.address] ?: DEFAULT_MTU_SIZE) - MTU_HEADER_SIZE
-                        response.value.sliceArray(0..<min(response.value.size, sizeToSend))
+                        readResponsePart(response.value, mtu[device.address] ?: DEFAULT_MTU_SIZE)
                     }
 
                     else -> null
@@ -321,3 +321,9 @@ internal class KalugaBluetoothGattServerCallback(private val logger: Logger, han
         }
     }
 }
+
+/**
+ * The part of [value] a read response carries at [mtu]. A Read Response has only its opcode in front of the value, and a
+ * client goes on with Read Blob Requests only after a response that is full, so it carries up to [mtu] - 1 bytes.
+ */
+internal fun readResponsePart(value: ByteArray, mtu: Int): ByteArray = value.sliceArray(0..<min(value.size, mtu - KalugaBluetoothGattServerCallback.READ_RESPONSE_HEADER_SIZE))
