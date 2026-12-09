@@ -96,6 +96,32 @@ class DefaultBluetoothServerTest : BaseTest() {
     }
 
     @Test
+    fun testAdvertisingRestoredWhenBluetoothComesBackCanBeStopped() = testRunBlocking {
+        val available = MockAvailable()
+        val reEnabled = MockAvailable()
+        val enabledTrigger = CompletableDeferred<ServerState.Available>()
+        val job = Job()
+        val server = DefaultBluetoothServer(settings(), MockAwaitingPermissions { available }, coroutineContext + job)
+        try {
+            withTimeout(TIMEOUT) {
+                server.status.first { it == ServerStatus.AVAILABLE }
+                assertTrue(server.advertise { localName = "Test" })
+                available.onAwaitDisabled.complete(MockAwaitingBluetoothEnabled { enabledTrigger.await() })
+                server.status.first { it == ServerStatus.AWAITING_BLUETOOTH_ENABLED }
+                enabledTrigger.complete(reEnabled)
+                server.isAdvertising.first { it }
+                reEnabled.startAdvertisingMock.verify()
+
+                server.stopAdvertising()
+                reEnabled.stopAdvertisingMock.verify()
+            }
+        } finally {
+            server.close()
+            job.cancelAndJoin()
+        }
+    }
+
+    @Test
     fun testPermissionsRevokedTransition() = testRunBlocking {
         val available = MockAvailable()
         val rePermitted = MockAvailable()

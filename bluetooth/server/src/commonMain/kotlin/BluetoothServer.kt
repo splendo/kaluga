@@ -570,11 +570,12 @@ class DefaultBluetoothServer internal constructor(private val settings: ServerSe
 
     private fun stopAdvertisementForRestoration() {
         currentAdvertiseSettings?.takeIf { advertiseChannel.isEmpty }?.let { advertisementSettings ->
-            advertiseChannel.trySend {
+            // The advertisement restored on the state that comes back stops there.
+            advertiseChannel.trySend { active ->
                 if (advertisementSettings.hasStarted.isCompleted) {
-                    advertisementSettings.copy(hasStarted = CompletableDeferred(), onStop = {})
+                    advertisementSettings.copy(hasStarted = CompletableDeferred(), onStop = { active?.stopAdvertising() })
                 } else {
-                    advertisementSettings.copy(onStop = {})
+                    advertisementSettings.copy(onStop = { active?.stopAdvertising() })
                 }
             }
         }
