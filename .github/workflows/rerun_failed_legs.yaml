@@ -1,0 +1,43 @@
+name: Rerun failed test legs
+permissions:
+  contents: read
+
+on:
+  workflow_run:
+    workflows: ["Apple tests", "Android Emulator tests", "JS and Wasm tests and example"]
+    types:
+      - completed
+
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3 }}
+    env:
+      # Re-running another workflow's run is not possible with the installation-scoped
+      # GITHUB_TOKEN ("Resource not accessible by integration"), so this needs a PAT
+      # with actions read/write on this repository.
+      GH_TOKEN: ${{ secrets.RERUN_PAT }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      # A test leg runs on a simulator, an emulator or a browser, which fail for reasons of their own; its job is named
+      # "<target> · <module>". A failed build is left for a person, also when a test leg failed beside it, as the
+      # failed jobs of a run can only be rerun together.
+      - name: rerun the run when only test legs failed
+        run: |
+          failed=$(gh api "repos/$GH_REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" --paginate \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | .name')
+          if [ -z "$failed" ]; then
+            echo "No failed job in attempt $ATTEMPT of run $RUN"
+            exit 0
+          fi
+          builds=$(echo "$failed" | grep -v ' · ' || true)
+          if [ -n "$builds" ]; then
+            echo "Not rerunning: these failed jobs are not test legs:"
+            echo "$builds"
+            exit 0
+          fi
+          echo "Rerunning the failed test legs of attempt $ATTEMPT:"
+          echo "$failed"
+          gh run rerun "$RUN" --failed

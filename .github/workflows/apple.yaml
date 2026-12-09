@@ -70,6 +70,7 @@ jobs:
           kotlinVersion: ${{ needs.build.outputs.kotlinVersion }}
 
       - name: run ${{ matrix.target.name }} tests for ${{ matrix.module.name }}
+        timeout-minutes: 30
         if: ${{ matrix.module[matrix.target.support] }}
         run: ./gradlew -p ${{ matrix.module.dir }} ${{ matrix.target.test }}
 
