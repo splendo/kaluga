@@ -13,3 +13,8 @@ gradlePlugin {
 dependencies {
     testImplementation(libs.junit)
 }
+
+tasks.test {
+    // The tests check the task table of the module's README.
+    inputs.file("../README.md")
+}

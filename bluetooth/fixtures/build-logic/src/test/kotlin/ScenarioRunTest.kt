@@ -19,10 +19,12 @@ package com.splendo.kaluga.bluetooth.fixtures.scenarios
 
 import org.gradle.api.GradleException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class ScenarioRunTest {
 
@@ -30,32 +32,68 @@ class ScenarioRunTest {
         repository = "/kaluga",
         gradlew = "/kaluga/gradlew",
         adb = "/sdk/adb",
+        emulator = "/sdk/emulator/emulator",
         testBinary = "/kaluga/test.kexe",
         logs = "/logs",
         python = "/venv/python",
         controller = "serial:/dev/cu.usbmodem1",
+        peerController = "serial:/dev/cu.usbmodem2",
+        avd = null,
         scenarioClass = null,
         androidSerial = null,
     )
 
     @Test
     fun namesTheTasks() {
-        assertEquals(
-            listOf(
-                "androidEmulatorClientScenariosWithBumbleVirtual",
-                "androidEmulatorServerScenariosWithBumbleVirtual",
-                "androidEmulatorScenariosWithBumbleVirtual",
-                "androidHardwareClientScenariosWithBumbleOnAir",
-                "androidHardwareServerScenariosWithBumbleOnAir",
-                "macClientScenariosWithBumbleOnAir",
-                "macServerScenariosWithBumbleOnAir",
-                "androidHardwareClientScenariosWithMac",
-                "androidHardwareServerScenariosWithMac",
-                "macClientScenariosWithAndroidHardware",
-                "macServerScenariosWithAndroidHardware",
+        val names = ScenarioRun.all.map { it.taskName }
+        assertEquals(names.size, names.toSet().size)
+        assertTrue(
+            names.containsAll(
+                listOf(
+                    "androidEmulatorClientScenariosWithBumbleVirtual",
+                    "androidEmulatorServerScenariosWithBumbleVirtual",
+                    "androidEmulatorScenariosWithBumbleVirtual",
+                    "androidHardwareClientScenariosWithBumbleOnAir",
+                    "androidHardwareServerScenariosWithBumbleOnAir",
+                    "macClientScenariosWithBumbleOnAir",
+                    "macServerScenariosWithBumbleOnAir",
+                    "androidHardwareClientScenariosWithMac",
+                    "androidHardwareServerScenariosWithMac",
+                    "macClientScenariosWithAndroidHardware",
+                    "macServerScenariosWithAndroidHardware",
+                ),
             ),
-            ScenarioRun.all.map { it.taskName },
         )
+    }
+
+    @Test
+    fun documentsEveryTask() {
+        val readme = File("../README.md").readText()
+        val documented = Regex("""\b(?:androidEmulator|androidEmulatorOnAir|androidHardware|mac)(?:Client|Server)?ScenariosWith[A-Za-z]+""")
+            .findAll(readme).map { it.value }.toSet()
+        assertEquals(ScenarioRun.all.map { it.taskName }.toSet(), documented)
+    }
+
+    @Test
+    fun pairsEachSideWithThePeersThatReachIt() {
+        assertFalse(ScenarioRun.possible(Machine.AndroidEmulator, Peer.Mac))
+        assertFalse(ScenarioRun.possible(Machine.AndroidEmulatorOnAir, Peer.BumbleVirtual))
+        assertFalse(ScenarioRun.possible(Machine.AndroidHardware, Peer.AndroidHardware))
+        assertFalse(ScenarioRun.possible(Machine.AndroidEmulatorOnAir, Peer.AndroidEmulator))
+        assertTrue(ScenarioRun.possible(Machine.AndroidHardware, Peer.AndroidEmulator))
+        assertTrue(ScenarioRun.possible(Machine.AndroidEmulatorOnAir, Peer.BumbleOnAir))
+        assertThrows(IllegalArgumentException::class.java) { ScenarioRun(Machine.Mac, Sides.Both, Peer.BumbleOnAir) }
+        assertEquals(
+            setOf(Need.EmulatorOnAir, Need.Controller, Need.Python, Need.Mac),
+            ScenarioRun(Machine.Mac, Sides.Client, Peer.AndroidEmulator).needs,
+        )
+        assertEquals(
+            setOf(Need.EmulatorOnAir, Need.Controller, Need.PeerController, Need.Python),
+            ScenarioRun(Machine.AndroidEmulatorOnAir, Sides.Server, Peer.BumbleOnAir).needs,
+        )
+        assertEquals(setOf(Need.VirtualEmulator, Need.Python), ScenarioRun(Machine.AndroidEmulator, Sides.Both, Peer.BumbleVirtual).needs)
+        assertEquals(AndroidKind.Hardware, ScenarioRun(Machine.AndroidEmulatorOnAir, Sides.Client, Peer.AndroidHardware).attachedAndroid)
+        assertNull(ScenarioRun(Machine.AndroidEmulatorOnAir, Sides.Client, Peer.Mac).attachedAndroid)
     }
 
     @Test
@@ -117,8 +155,57 @@ class ScenarioRunTest {
         assertEquals(listOf("/kaluga/script/run_bluetooth_kaluga_peer_scenarios.sh", "client", "macos"), command.commandLine)
         assertEquals("/kaluga/test.kexe", command.environment["KEXE"])
         assertEquals("R5", command.environment["ANDROID_SERIAL"])
-        assertEquals(Machine.AndroidHardware, ScenarioRun(Machine.Mac, Sides.Server, Peer.AndroidHardware).android)
-        assertTrue(ScenarioRun(Machine.AndroidHardware, Sides.Server, Peer.Mac).needsMac)
+        assertEquals(AndroidKind.Hardware, ScenarioRun(Machine.Mac, Sides.Server, Peer.AndroidHardware).attachedAndroid)
+        assertTrue(Need.Mac in ScenarioRun(Machine.AndroidHardware, Sides.Server, Peer.Mac).needs)
+    }
+
+    @Test
+    fun bridgesTheEmulatorAroundTheRun() {
+        val command = ScenarioRun(Machine.AndroidEmulatorOnAir, Sides.Client, Peer.Mac).command(settings.copy(avd = "Pixel"))
+        assertEquals(
+            listOf(
+                "/kaluga/script/run_with_bridged_emulator.sh",
+                "--controller",
+                "serial:/dev/cu.usbmodem1",
+                "--logs",
+                "/logs",
+                "--refuse-connection-updates",
+                "--avd",
+                "Pixel",
+                "--",
+                "/kaluga/script/run_bluetooth_kaluga_peer_scenarios.sh",
+                "client",
+                "android",
+            ),
+            command.commandLine,
+        )
+        assertEquals("/sdk/emulator/emulator", command.environment["EMULATOR"])
+        assertEquals("/venv/python", command.environment["PYTHON"])
+        assertNull(command.environment["ANDROID_SERIAL"])
+    }
+
+    @Test
+    fun namesTheAndroidDeviceNextToTheBridgedEmulator() {
+        val scenariosOnHardware = ScenarioRun(Machine.AndroidHardware, Sides.Server, Peer.AndroidEmulator).command(settings.copy(androidSerial = "R5"))
+        assertEquals(
+            listOf("--", "/kaluga/script/run_bluetooth_kaluga_peer_scenarios.sh", "--player", "android", "server", "android"),
+            scenariosOnHardware.commandLine.dropWhile { it != "--" },
+        )
+        assertEquals("R5", scenariosOnHardware.environment["SCENARIOS_SERIAL"])
+        assertNull(scenariosOnHardware.environment["ANDROID_SERIAL"])
+        val playerOnHardware = ScenarioRun(Machine.AndroidEmulatorOnAir, Sides.Client, Peer.AndroidHardware).command(settings.copy(androidSerial = "R5"))
+        assertEquals("R5", playerOnHardware.environment["PLAYER_SERIAL"])
+    }
+
+    @Test
+    fun runsTheScriptPeerOnASecondControllerNextToTheBridgedEmulator() {
+        val run = ScenarioRun(Machine.AndroidEmulatorOnAir, Sides.Client, Peer.BumbleOnAir)
+        val inner = run.command(settings).commandLine.dropWhile { it != "--" }.drop(1)
+        assertEquals(
+            listOf("/kaluga/script/start_netsim_devices.sh", "--only", "peripheral", "--transport", "serial:/dev/cu.usbmodem2", "--"),
+            inner.take(6),
+        )
+        assertEquals("com.splendo.kaluga.bluetooth.fixtures.PeripheralScanTest", run.instrumentationArguments(null)["notClass"])
     }
 
     @Test
@@ -142,16 +229,16 @@ class ScenarioRunTest {
         )
         assertEquals(listOf(AdbDevice("emulator-5554", "device"), AdbDevice("R5CT", "device"), AdbDevice("R9XX", "unauthorized")), devices)
         val isEmulator = { serial: String -> serial.startsWith("emulator-") }
-        assertEquals("emulator-5554", chooseAndroidDevice(Machine.AndroidEmulator, devices, null, isEmulator))
-        assertEquals("R5CT", chooseAndroidDevice(Machine.AndroidHardware, devices, null, isEmulator))
+        assertEquals("emulator-5554", chooseAndroidDevice(AndroidKind.Emulator, devices, null, isEmulator))
+        assertEquals("R5CT", chooseAndroidDevice(AndroidKind.Hardware, devices, null, isEmulator))
         val onlyEmulator = devices.take(1)
-        val missing = assertThrows(GradleException::class.java) { chooseAndroidDevice(Machine.AndroidHardware, onlyEmulator, null, isEmulator) }
-        assertEquals("This task runs on Android hardware, and adb lists emulator-5554 (emulator)", missing.message)
-        val wrongKind = assertThrows(GradleException::class.java) { chooseAndroidDevice(Machine.AndroidHardware, devices, "emulator-5554", isEmulator) }
-        assertEquals("emulator-5554 is an emulator, and this task runs on Android hardware", wrongKind.message)
+        val missing = assertThrows(GradleException::class.java) { chooseAndroidDevice(AndroidKind.Hardware, onlyEmulator, null, isEmulator) }
+        assertEquals("This task needs Android hardware, and adb lists emulator-5554 (emulator)", missing.message)
+        val wrongKind = assertThrows(GradleException::class.java) { chooseAndroidDevice(AndroidKind.Hardware, devices, "emulator-5554", isEmulator) }
+        assertEquals("emulator-5554 is an emulator, and this task needs Android hardware", wrongKind.message)
         val several = devices + AdbDevice("emulator-5556", "device")
-        assertThrows(GradleException::class.java) { chooseAndroidDevice(Machine.AndroidEmulator, several, null, isEmulator) }
-        assertEquals("emulator-5556", chooseAndroidDevice(Machine.AndroidEmulator, several, "emulator-5556", isEmulator))
+        assertThrows(GradleException::class.java) { chooseAndroidDevice(AndroidKind.Emulator, several, null, isEmulator) }
+        assertEquals("emulator-5556", chooseAndroidDevice(AndroidKind.Emulator, several, "emulator-5556", isEmulator))
     }
 
     @Test

@@ -39,6 +39,7 @@ import javax.inject.Inject
 
 abstract class BluetoothScenariosExtension {
     abstract val adb: RegularFileProperty
+    abstract val emulator: RegularFileProperty
 }
 
 class BluetoothScenariosPlugin : Plugin<Project> {
@@ -51,14 +52,17 @@ class BluetoothScenariosPlugin : Plugin<Project> {
                 description = run.description
                 scenarioRun.set(run)
                 controller.set(providers.gradleProperty(ScenarioProperties.CONTROLLER))
+                peerController.set(providers.gradleProperty(ScenarioProperties.PEER_CONTROLLER))
+                avd.set(providers.gradleProperty(ScenarioProperties.AVD))
                 python.set(providers.gradleProperty(ScenarioProperties.PYTHON).orElse("python3"))
                 scenario.set(providers.gradleProperty(ScenarioProperties.SCENARIO))
                 androidSerial.set(providers.gradleProperty(ScenarioProperties.ANDROID_SERIAL))
                 adb.set(extension.adb.map { it.asFile.path }.orElse("adb"))
+                emulator.set(extension.emulator.map { it.asFile.path }.orElse("emulator"))
                 repository.set(isolated.rootProject.projectDirectory)
                 testBinary.set(layout.buildDirectory.file("bin/macosArm64/debugTest/test.kexe"))
                 logs.set(layout.buildDirectory.dir("bluetooth-scenarios/${run.taskName}"))
-                if (run.needsMac) dependsOn(linkTestBinary)
+                if (Need.Mac in run.needs) dependsOn(linkTestBinary)
             }
         }
     }
@@ -71,6 +75,12 @@ abstract class BluetoothScenarios : DefaultTask() {
     @get:Input @get:Optional
     abstract val controller: Property<String>
 
+    @get:Input @get:Optional
+    abstract val peerController: Property<String>
+
+    @get:Input @get:Optional
+    abstract val avd: Property<String>
+
     @get:Input abstract val python: Property<String>
 
     @get:Input @get:Optional
@@ -80,6 +90,8 @@ abstract class BluetoothScenarios : DefaultTask() {
     abstract val androidSerial: Property<String>
 
     @get:Internal abstract val adb: Property<String>
+
+    @get:Internal abstract val emulator: Property<String>
 
     @get:Internal abstract val repository: DirectoryProperty
 
@@ -96,16 +108,24 @@ abstract class BluetoothScenarios : DefaultTask() {
     @TaskAction
     fun runScenarios() {
         val run = scenarioRun.get()
+        val needs = run.needs
         val controller = controller.orNull
-        if (run.peer == Peer.BumbleOnAir) checkController(controller)
-        if (run.peer.kalugaOn == null) checkPython()
-        if (run.needsMac) checkMac()
-        val serial = run.android?.let { android ->
+        val peerController = peerController.orNull
+        if (Need.Controller in needs) checkController(controller, ScenarioProperties.CONTROLLER)
+        if (Need.PeerController in needs) {
+            checkController(peerController, ScenarioProperties.PEER_CONTROLLER)
+            if (peerController == controller) {
+                throw GradleException("-P${ScenarioProperties.PEER_CONTROLLER} names the controller the emulator is bridged to; the peer needs a second one")
+            }
+        }
+        if (Need.Python in needs) checkPython()
+        if (Need.Mac in needs) checkMac()
+        val serial = run.attachedAndroid?.let { android ->
             chooseAndroidDevice(android, parseAdbDevices(adb("devices")), androidSerial.orNull) { serial ->
                 adb("-s", serial, "shell", "getprop ro.kernel.qemu; getprop ro.boot.qemu").lines().any { it.trim() == "1" }
             }
         }
-        if (run.android == Machine.AndroidHardware && adb("-s", serial!!, "shell", "settings get global bluetooth_on").trim() != "1") {
+        if (Need.AndroidHardware in needs && adb("-s", serial!!, "shell", "settings get global bluetooth_on").trim() != "1") {
             throw GradleException("Bluetooth is off on $serial")
         }
 
@@ -119,10 +139,13 @@ abstract class BluetoothScenarios : DefaultTask() {
                 repository = repository.path,
                 gradlew = repository.resolve("gradlew").path,
                 adb = adb.get(),
+                emulator = emulator.get(),
                 testBinary = testBinary.get().asFile.path,
                 logs = logs.path,
                 python = python.get(),
                 controller = controller,
+                peerController = peerController,
+                avd = avd.orNull,
                 scenarioClass = scenario.orNull?.let(::scenarioClass),
                 androidSerial = serial,
             ),
@@ -140,16 +163,20 @@ abstract class BluetoothScenarios : DefaultTask() {
         }
     }
 
-    private fun checkController(controller: String?) {
+    private fun checkController(controller: String?, property: String) {
         if (controller == null) {
-            throw GradleException(
-                "${scenarioRun.get().taskName} runs its peer on a Bluetooth controller of its own: " +
-                    "pass its bumble transport, such as -P${ScenarioProperties.CONTROLLER}=serial:/dev/cu.usbmodem0001",
-            )
+            val what = if (property == ScenarioProperties.PEER_CONTROLLER) {
+                "its peer on a second Bluetooth controller, as the emulator is bridged to the first"
+            } else if (Need.EmulatorOnAir in scenarioRun.get().needs) {
+                "the emulator on a Bluetooth controller next to this machine"
+            } else {
+                "its peer on a Bluetooth controller of its own"
+            }
+            throw GradleException("${scenarioRun.get().taskName} runs $what: pass its bumble transport, such as -P$property=serial:/dev/cu.usbmodem0001")
         }
         val deviceFile = controllerDeviceFile(controller)
         if (deviceFile != null && !File(deviceFile).exists()) {
-            throw GradleException("-P${ScenarioProperties.CONTROLLER}=$controller: $deviceFile does not exist; is the controller attached?")
+            throw GradleException("-P$property=$controller: $deviceFile does not exist; is the controller attached?")
         }
     }
 

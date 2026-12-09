@@ -28,9 +28,8 @@ fun parseAdbDevices(output: String): List<AdbDevice> = output.lineSequence()
     .toList()
 
 /** The serial of the one device of the [wanted] kind among [devices], or of [requested] when it is one. */
-fun chooseAndroidDevice(wanted: Machine, devices: List<AdbDevice>, requested: String?, isEmulator: (String) -> Boolean): String {
-    require(wanted.isAndroid)
-    val wantsEmulator = wanted == Machine.AndroidEmulator
+fun chooseAndroidDevice(wanted: AndroidKind, devices: List<AdbDevice>, requested: String?, isEmulator: (String) -> Boolean): String {
+    val wantsEmulator = wanted == AndroidKind.Emulator
     val listed = devices.joinToString { device ->
         val kind = when {
             device.state != "device" -> device.state
@@ -44,7 +43,7 @@ fun chooseAndroidDevice(wanted: Machine, devices: List<AdbDevice>, requested: St
             ?: throw GradleException("-P${ScenarioProperties.ANDROID_SERIAL}=$requested is not attached; adb lists $listed")
         if (device.state != "device") throw GradleException("$requested is ${device.state}; adb lists $listed")
         if (isEmulator(requested) != wantsEmulator) {
-            throw GradleException("$requested is ${if (wantsEmulator) "hardware" else "an emulator"}, and this task runs on ${wanted.text}")
+            throw GradleException("$requested is ${if (wantsEmulator) "hardware" else "an emulator"}, and this task needs ${wanted.text}")
         }
         return requested
     }
@@ -52,10 +51,10 @@ fun chooseAndroidDevice(wanted: Machine, devices: List<AdbDevice>, requested: St
     return when (matching.size) {
         1 -> matching.single().serial
 
-        0 -> throw GradleException("This task runs on ${wanted.text}, and adb lists $listed")
+        0 -> throw GradleException("This task needs ${wanted.text}, and adb lists $listed")
 
         else -> throw GradleException(
-            "This task runs on ${wanted.text}, and adb lists several: $listed. Pick one with -P${ScenarioProperties.ANDROID_SERIAL}=<serial>",
+            "This task needs ${wanted.text}, and adb lists several: $listed. Pick one with -P${ScenarioProperties.ANDROID_SERIAL}=<serial>",
         )
     }
 }

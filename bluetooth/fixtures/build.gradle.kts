@@ -43,6 +43,7 @@ bluetooth {
 
 bluetoothScenarios {
     adb.set(androidComponents.sdkComponents.adb)
+    emulator.set(androidComponents.sdkComponents.sdkDirectory.map { it.file("emulator/emulator") })
 }
 
 // The Python peers load the schema of the control protocols from python/, so it has to be the one the layouts export.
