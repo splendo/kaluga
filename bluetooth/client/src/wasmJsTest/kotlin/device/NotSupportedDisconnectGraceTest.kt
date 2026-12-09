@@ -34,6 +34,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -126,6 +127,14 @@ class NotSupportedDisconnectGraceTest {
         } finally {
             connection.scope.cancel()
         }
+    }
+
+    // The device state machine performs an action while it holds the device's state, so an answer awaited there would keep
+    // every action queued meanwhile, and a requested disconnect, waiting for it.
+    @Test
+    fun performingAnActionLeavesItsAnswerPending() = testConnection("pending-read", 1.minutes) {
+        assertNotNull(withTimeoutOrNull(5.seconds) { manager.performAction(DeviceAction.Read.Characteristic(characteristic)) }, "performing the read waited for its answer")
+        while (!isRequestPending(identifier)) delay(1)
     }
 
     @Test

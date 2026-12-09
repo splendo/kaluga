@@ -126,8 +126,14 @@ internal actual class DefaultDeviceConnectionManager(
         handleDiscoverCompleted(webDiscoverServices(identifier).map { com.splendo.kaluga.bluetooth.WebServiceWrapper(it) })
     }
 
+    // The device's state machine performs an action while it holds the device's state, so the answer is awaited apart: an
+    // action queued meanwhile, or a disconnect, would otherwise wait for the peripheral to answer.
     actual override suspend fun didStartPerformingAction(action: DeviceAction<*>) {
         currentAction = action
+        launch { perform(action) }
+    }
+
+    private suspend fun perform(action: DeviceAction<*>) {
         when (action) {
             is DeviceAction.Read.Characteristic -> {
                 // The awaited readValue() result is unambiguously the read response. readValue() also echoes
