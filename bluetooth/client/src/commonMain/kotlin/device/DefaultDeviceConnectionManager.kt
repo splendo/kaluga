@@ -264,6 +264,9 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
     protected var currentAction: DeviceAction<*>? = null
     protected val notifyingCharacteristics = concurrentMutableMapOf<String, RemoteCharacteristic>()
 
+    /** The enable [routeNotificationsAhead] routed notifications for, and what notified under that UUID before it. */
+    private var routedAhead: Pair<DeviceAction.Notification.Enable, RemoteCharacteristic?>? = null
+
     // Shared by every RemoteService created on the current connection; see RemoteService.invalidated.
     private var connectionInvalidated = CompletableDeferred<Unit>()
 
@@ -383,6 +386,7 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
         connectionInvalidated = CompletableDeferred()
         currentAction?.completeUnavailable()
         currentAction = null
+        routedAhead = null
         notifyingCharacteristics.clear()
     }
 
@@ -474,13 +478,24 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
 
     protected open fun <R : GattResponse> handleActionCompleted(response: R, deviceAction: DeviceAction<R>) {}
 
+    /**
+     * Routes the notifications of the characteristic this enables to it before the enable is answered, for a platform
+     * that may report a notification sent right after the peripheral acknowledged the enable ahead of that
+     * acknowledgement. [handleNotificationStateChanged] keeps the route when the enable succeeds and undoes it when it fails.
+     */
+    internal fun DeviceAction.Notification.Enable.routeNotificationsAhead() {
+        routedAhead = this to notifyingCharacteristics.put(characteristic.uuid.uuidString, characteristic)
+    }
+
     protected fun DeviceAction.Notification.handleNotificationStateChanged(response: GattResponse.WriteResponse) {
+        val ahead = routedAhead?.takeIf { it.first === this }
+        if (ahead != null) routedAhead = null
+        val uuid = characteristic.uuid.uuidString
         // A failed request leaves the device notifying as it did, as it leaves RemoteCharacteristic.isNotifying.
         if (!this.response.isCompleted && response is GattResponse.WriteSuccess) {
-            val uuid = characteristic.uuid.uuidString
             when (this) {
                 is DeviceAction.Notification.Enable -> {
-                    val previous = notifyingCharacteristics.put(uuid, characteristic)
+                    val previous = if (ahead != null) ahead.second else notifyingCharacteristics.put(uuid, characteristic)
                     if (previous != null && previous !== characteristic) {
                         logger.stateLogger.actionLogger.debug {
                             "Enabled notifications of characteristic $uuid while another characteristic with that UUID notifies; notifications of both now reach this one"
@@ -490,6 +505,8 @@ abstract class BaseDeviceConnectionManager(protected val deviceWrapper: DeviceWr
 
                 is DeviceAction.Notification.Disable -> notifyingCharacteristics.remove(uuid)
             }
+        } else if (ahead != null) {
+            ahead.second?.let { notifyingCharacteristics[uuid] = it } ?: notifyingCharacteristics.remove(uuid)
         }
         handleActionCompleted(response)
     }

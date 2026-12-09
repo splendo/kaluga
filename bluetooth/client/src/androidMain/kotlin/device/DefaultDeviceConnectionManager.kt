@@ -295,8 +295,12 @@ internal actual class DefaultDeviceConnectionManager(
                 action.handleActionCompleted(GattResponse.DeviceUnavailable())
             }
 
-            is DeviceAction.Notification.Enable -> if (!readyGatt.setNotification(action.characteristic, true)) {
-                action.handleActionCompleted(GattResponse.DeviceUnavailable())
+            // Android may report a notification the peripheral sent as it acknowledged the CCCD write before that write.
+            is DeviceAction.Notification.Enable -> {
+                action.routeNotificationsAhead()
+                if (!readyGatt.setNotification(action.characteristic, true)) {
+                    action.handleNotificationStateChanged(GattResponse.DeviceUnavailable())
+                }
             }
 
             is DeviceAction.Notification.Disable -> if (!readyGatt.setNotification(action.characteristic, false)) {
