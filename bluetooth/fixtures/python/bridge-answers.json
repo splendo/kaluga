@@ -1,0 +1,23 @@
+{
+  "doc": "Commands the bridge answers itself with status 0, by opcode, with the return parameters after the status as hex. Android's stack sends them as it brings Bluetooth up and restarts Bluetooth while they fail, and an LE-only controller does not support them. Read Local Supported Features (0x1003) and Read Local Extended Features (0x1004) answer with LE supported and BR/EDR not supported, Read Buffer Size (0x1005) with the controller's LE buffers, Read Local Name (0x0C14) with a name; the others set BR/EDR parameters.",
+  "answers": {
+    "0x080F": "",
+    "0x0C13": "",
+    "0x0C14": "62756d626c652d62726964676500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "0x0C18": "",
+    "0x0C1A": "",
+    "0x0C1C": "",
+    "0x0C1E": "",
+    "0x0C24": "",
+    "0x0C43": "",
+    "0x0C45": "",
+    "0x0C47": "",
+    "0x0C52": "",
+    "0x0C56": "",
+    "0x0C6D": "",
+    "0x0C7A": "",
+    "0x1003": "0000000060000800",
+    "0x1004": "00000000000060000800",
+    "0x1005": "fb000007000000"
+  }
+}
