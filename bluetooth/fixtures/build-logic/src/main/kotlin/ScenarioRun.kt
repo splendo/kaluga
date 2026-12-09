@@ -28,6 +28,12 @@ object ScenarioProperties {
     const val SCENARIO = "bluetooth.scenario"
     const val ANDROID_SERIAL = "bluetooth.androidSerial"
     const val AVD = "bluetooth.avd"
+    const val CHROME = "bluetooth.chrome"
+    const val WEB_TARGET = "bluetooth.webTarget"
+
+    /** Passed by a scenario task to the browser tests it runs, which hand them to Karma. */
+    const val CHROME_DEBUG_PORT = "bluetooth.chromeDebugPort"
+    const val TEST_PERIPHERAL = "bluetooth.testPeripheral"
 }
 
 enum class AndroidKind(val text: String) {
@@ -35,27 +41,43 @@ enum class AndroidKind(val text: String) {
     Hardware("Android hardware"),
 }
 
-/** Where scenarios run or kaluga plays a peer: on netsim's virtual radio, or [onAir]. */
-enum class Machine(val taskWord: String, val text: String, val android: AndroidKind?, val onAir: Boolean) {
-    AndroidEmulator("androidEmulator", "the Android emulator", AndroidKind.Emulator, onAir = false),
-    AndroidEmulatorOnAir("androidEmulatorOnAir", "the Android emulator on the air", AndroidKind.Emulator, onAir = true),
-    AndroidHardware("androidHardware", "Android hardware", AndroidKind.Hardware, onAir = true),
-    Mac("mac", "this Mac", null, onAir = true),
+/** What carries the link between the scenarios and their peer. */
+enum class Radio {
+    /** The virtual radio of netsim, the Android emulator's. */
+    Netsim,
+    Air,
+
+    /** No radio: Chrome's simulated adapter, which the debugging connection of the browser steers. */
+    ChromeSimulated,
+}
+
+/** Where scenarios run or kaluga plays a peer, and on which [radio]. */
+enum class Machine(val taskWord: String, val text: String, val android: AndroidKind?, val radio: Radio) {
+    AndroidEmulator("androidEmulator", "the Android emulator", AndroidKind.Emulator, Radio.Netsim),
+    AndroidEmulatorOnAir("androidEmulatorOnAir", "the Android emulator on the air", AndroidKind.Emulator, Radio.Air),
+    AndroidHardware("androidHardware", "Android hardware", AndroidKind.Hardware, Radio.Air),
+    Mac("mac", "this Mac", null, Radio.Air),
+    Chrome("chrome", "Chrome", null, Radio.ChromeSimulated),
     ;
 
     val isAndroid: Boolean get() = android != null
 }
 
 /**
- * The other end of the link: the Python peers, or kaluga playing their part on [kalugaOn]. The emulator can only play
- * kaluga's part on the air, as nothing else reaches netsim's virtual radio, so as a peer it is just [AndroidEmulator].
+ * The other end of the link: the Python peers, kaluga playing their part on [kalugaOn], or the peripheral Chrome
+ * simulates. The emulator can only play kaluga's part on the air, as nothing else reaches netsim's virtual radio, so as a
+ * peer it is just [AndroidEmulator].
  */
-enum class Peer(val kalugaOn: Machine?) {
-    BumbleVirtual(null),
-    BumbleOnAir(null),
-    Mac(Machine.Mac),
-    AndroidHardware(Machine.AndroidHardware),
-    AndroidEmulator(Machine.AndroidEmulatorOnAir),
+enum class Peer(val kalugaOn: Machine?, val radio: Radio) {
+    BumbleVirtual(null, Radio.Netsim),
+    BumbleOnAir(null, Radio.Air),
+    Mac(Machine.Mac, Radio.Air),
+    AndroidHardware(Machine.AndroidHardware, Radio.Air),
+    AndroidEmulator(Machine.AndroidEmulatorOnAir, Radio.Air),
+    ChromeSimulated(null, Radio.ChromeSimulated),
+    ;
+
+    val isBumble: Boolean get() = this == BumbleVirtual || this == BumbleOnAir
 }
 
 enum class Sides(val taskWord: String, val text: String, val client: Boolean, val server: Boolean) {
@@ -82,6 +104,9 @@ enum class Need {
 
     /** A Python with bumble, for the Python peers or the bridge. */
     Python,
+
+    /** Chrome, which Karma starts for the browser tests, with a web target of the web fixtures to run them on. */
+    Chrome,
 }
 
 /** Runs the [sides] scenarios on [machine] against [peer]. */
@@ -102,7 +127,8 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
         if (Machine.AndroidEmulatorOnAir in machines) addAll(listOf(Need.EmulatorOnAir, Need.Controller, Need.Python))
         if (Machine.AndroidHardware in machines) add(Need.AndroidHardware)
         if (Machine.Mac in machines) add(Need.Mac)
-        if (peer.kalugaOn == null) add(Need.Python)
+        if (Machine.Chrome in machines) add(Need.Chrome)
+        if (peer.isBumble) add(Need.Python)
         if (peer == Peer.BumbleOnAir) add(if (Need.EmulatorOnAir in this) Need.PeerController else Need.Controller)
     }
 
@@ -116,6 +142,7 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
     private val peerText: String get() = when (peer) {
         Peer.BumbleVirtual -> "${pythonPeers.joinToString(" and ")} on its netsim radio"
         Peer.BumbleOnAir -> "${pythonPeers.single()} on the controller -P$peerControllerProperty names"
+        Peer.ChromeSimulated -> "the test peripheral on its simulated adapter, played over its debugging connection"
         else -> "a kaluga test ${if (sides.client) "peripheral" else "central"} on ${peer.kalugaOn!!.text}"
     }
 
@@ -124,8 +151,9 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
     private val pythonPeers get() = listOfNotNull("peripheral.py".takeIf { sides.client }, "central.py".takeIf { sides.server })
 
     fun command(settings: ScenarioSettings): ScenarioCommand {
-        val command = when (peer.kalugaOn) {
-            null -> bumbleCommand(settings)
+        val command = when {
+            peer == Peer.ChromeSimulated -> chromeCommand(settings)
+            peer.kalugaOn == null -> bumbleCommand(settings)
             else -> kalugaPeerCommand(settings)
         }
         val serial = settings.androidSerial
@@ -189,6 +217,20 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
         )
     }
 
+    /** Runs the browser tests of the web fixtures in a Chrome that Karma starts with its debugging port at [ScenarioSettings.chromeDebugPort]. */
+    private fun chromeCommand(settings: ScenarioSettings) = ScenarioCommand(
+        listOfNotNull(
+            settings.gradlew,
+            ":bluetooth:web-fixtures:${webBrowserTestTask(settings.webTarget)}",
+            // Up to date with the last run, the test task would not start Chrome.
+            "--rerun",
+            "-P${ScenarioProperties.CHROME_DEBUG_PORT}=${requireNotNull(settings.chromeDebugPort)}",
+            "-P${ScenarioProperties.TEST_PERIPHERAL}=simulated",
+            settings.chrome?.let { "-P${ScenarioProperties.CHROME}=$it" },
+        ) + listOfNotNull(settings.scenarioClass?.let { listOf("--tests", it) }).flatten(),
+        emptyMap(),
+    )
+
     private fun kalugaPeerCommand(settings: ScenarioSettings) = ScenarioCommand(
         listOfNotNull(
             "${settings.repository}/script/run_bluetooth_kaluga_peer_scenarios.sh",
@@ -221,21 +263,21 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
 
     companion object {
         /**
-         * Whether [peer] can play against scenarios on [machine]: the Python peers on the virtual radio only against
-         * the emulator there, everything else on the air, and kaluga on another machine than the scenarios', as this
-         * Mac, the one emulator and one Android device each run one end.
+         * Whether [peer] can play against scenarios on [machine]: on the same radio, as the Python peers on the virtual
+         * radio reach only the emulator there and Chrome's simulated peripheral only Chrome, and kaluga on another machine
+         * than the scenarios', as this Mac, the one emulator and one Android device each run one end.
          */
-        fun possible(machine: Machine, peer: Peer): Boolean = when (peer) {
-            Peer.BumbleVirtual -> !machine.onAir
-            Peer.BumbleOnAir -> machine.onAir
-            else -> machine.onAir && peer.kalugaOn != machine
-        }
+        fun possible(machine: Machine, peer: Peer): Boolean = machine.radio == peer.radio && peer.kalugaOn != machine
 
         /**
          * Both Python peers run at once only on the virtual radio: on the air a controller carries one, and a kaluga peer
-         * plays one of the two.
+         * plays one of the two. Chrome simulates only a peripheral, as Web Bluetooth has no server.
          */
-        fun sidesAgainst(peer: Peer): List<Sides> = if (peer == Peer.BumbleVirtual) Sides.entries else listOf(Sides.Client, Sides.Server)
+        fun sidesAgainst(peer: Peer): List<Sides> = when (peer) {
+            Peer.BumbleVirtual -> Sides.entries
+            Peer.ChromeSimulated -> listOf(Sides.Client)
+            else -> listOf(Sides.Client, Sides.Server)
+        }
 
         /** Every run the matrix of machines and peers allows: one task each. */
         val all: List<ScenarioRun> = Machine.entries.flatMap { machine ->
@@ -257,11 +299,28 @@ data class ScenarioSettings(
     val avd: String?,
     val scenarioClass: String?,
     val androidSerial: String?,
+    val chrome: String? = null,
+    val chromeDebugPort: Int? = null,
+    val webTarget: String = "js",
 )
 
 data class ScenarioCommand(val commandLine: List<String>, val environment: Map<String, String>) {
     fun withEnvironment(variable: Pair<String, String>) = copy(environment = environment + variable)
 }
+
+/** The browser test task of the web fixtures for [webTarget], as `-P${ScenarioProperties.WEB_TARGET}` gives it. */
+fun webBrowserTestTask(webTarget: String): String {
+    require(webTarget == "js") { "-P${ScenarioProperties.WEB_TARGET}=$webTarget: the web fixtures have a js target only" }
+    return "${webTarget}BrowserTest"
+}
+
+/**
+ * The scenarios the browser tests skipped, by reason, from the console of their page: a browser test that skips a
+ * scenario passes, as the runner has no skipped state, and logs it.
+ */
+fun skippedInBrowser(console: List<String>): Map<String, List<String>> = console
+    .mapNotNull { Regex("""^log: skipped (\S+): (.*)$""").find(it) }
+    .groupBy({ it.groupValues[2] }, { it.groupValues[1] })
 
 /** The test class [name] gives, with or without its package. */
 fun scenarioClass(name: String): String {

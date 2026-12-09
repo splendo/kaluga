@@ -321,21 +321,24 @@ python3 -m venv ~/.venvs/kaluga-bluetooth
 
 Each device run is one task of the group "Bluetooth scenarios", named after where the scenarios run, which side runs
 and what plays the peer. `AndroidEmulator` (on its netsim radio), `AndroidEmulatorOnAir` (bridged to a controller),
-`AndroidHardware` (a physical Android device) or `Mac` run them, and the peer is `BumbleVirtual` (the Python peers on
-the emulator's netsim radio), `BumbleOnAir` (a Python peer on a controller of its own) or kaluga on another device:
-`Mac`, `AndroidHardware`, or `AndroidEmulator`, which can only play kaluga's part on the air. The build logic generates
+`AndroidHardware` (a physical Android device), `Mac` or `Chrome` (the browser tests of the web fixtures) run them, and
+the peer is `BumbleVirtual` (the Python peers on the emulator's netsim radio), `BumbleOnAir` (a Python peer on a
+controller of its own), kaluga on another device: `Mac`, `AndroidHardware`, or `AndroidEmulator`, which can only play
+kaluga's part on the air, or `ChromeSimulated` (the test peripheral on Chrome's simulated adapter). The build logic generates
 the tasks from that matrix, and `./gradlew :bluetooth:fixtures:tasks --group "Bluetooth scenarios"` lists them. None is
 part of `check`, `allTests` or `build`.
 
-| Scenarios on \ peer | `BumbleVirtual` | `BumbleOnAir` | `Mac` | `AndroidHardware` | `AndroidEmulator` |
-|---|---|---|---|---|---|
-| `AndroidEmulator` | `androidEmulatorScenariosWithBumbleVirtual`, `androidEmulatorClientScenariosWithBumbleVirtual`, `androidEmulatorServerScenariosWithBumbleVirtual` | | | | |
-| `AndroidEmulatorOnAir` | | `androidEmulatorOnAirClientScenariosWithBumbleOnAir`, `androidEmulatorOnAirServerScenariosWithBumbleOnAir` | `androidEmulatorOnAirClientScenariosWithMac`, `androidEmulatorOnAirServerScenariosWithMac` | `androidEmulatorOnAirClientScenariosWithAndroidHardware`, `androidEmulatorOnAirServerScenariosWithAndroidHardware` | |
-| `AndroidHardware` | | `androidHardwareClientScenariosWithBumbleOnAir`, `androidHardwareServerScenariosWithBumbleOnAir` | `androidHardwareClientScenariosWithMac`, `androidHardwareServerScenariosWithMac` | | `androidHardwareClientScenariosWithAndroidEmulator`, `androidHardwareServerScenariosWithAndroidEmulator` |
-| `Mac` | | `macClientScenariosWithBumbleOnAir`, `macServerScenariosWithBumbleOnAir` | | `macClientScenariosWithAndroidHardware`, `macServerScenariosWithAndroidHardware` | `macClientScenariosWithAndroidEmulator`, `macServerScenariosWithAndroidEmulator` |
+| Scenarios on \ peer | `BumbleVirtual` | `BumbleOnAir` | `Mac` | `AndroidHardware` | `AndroidEmulator` | `ChromeSimulated` |
+|---|---|---|---|---|---|---|
+| `AndroidEmulator` | `androidEmulatorScenariosWithBumbleVirtual`, `androidEmulatorClientScenariosWithBumbleVirtual`, `androidEmulatorServerScenariosWithBumbleVirtual` | | | | | |
+| `AndroidEmulatorOnAir` | | `androidEmulatorOnAirClientScenariosWithBumbleOnAir`, `androidEmulatorOnAirServerScenariosWithBumbleOnAir` | `androidEmulatorOnAirClientScenariosWithMac`, `androidEmulatorOnAirServerScenariosWithMac` | `androidEmulatorOnAirClientScenariosWithAndroidHardware`, `androidEmulatorOnAirServerScenariosWithAndroidHardware` | | |
+| `AndroidHardware` | | `androidHardwareClientScenariosWithBumbleOnAir`, `androidHardwareServerScenariosWithBumbleOnAir` | `androidHardwareClientScenariosWithMac`, `androidHardwareServerScenariosWithMac` | | `androidHardwareClientScenariosWithAndroidEmulator`, `androidHardwareServerScenariosWithAndroidEmulator` | |
+| `Mac` | | `macClientScenariosWithBumbleOnAir`, `macServerScenariosWithBumbleOnAir` | | `macClientScenariosWithAndroidHardware`, `macServerScenariosWithAndroidHardware` | `macClientScenariosWithAndroidEmulator`, `macServerScenariosWithAndroidEmulator` | |
+| `Chrome` | | | | | | `chromeClientScenariosWithChromeSimulated` |
 
-The empty cells cannot be: the Python peers reach the virtual radio and nothing else does, one machine cannot be both
-ends, and Android hardware against Android hardware would need a second device. A test of the build logic checks that
+The empty cells cannot be: the Python peers reach the virtual radio and nothing else does, Chrome's simulated peripheral
+reaches only that Chrome and nothing else reaches it, one machine cannot be both ends, and Android hardware against
+Android hardware would need a second device. Chrome only runs the client scenarios, as Web Bluetooth has no server. A test of the build logic checks that
 this table names exactly the tasks the build registers.
 
 A task first checks what it needs, and fails with what is missing: the device of the kind it runs on (an emulator is no

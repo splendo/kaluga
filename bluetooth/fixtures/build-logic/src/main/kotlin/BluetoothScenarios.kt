@@ -35,6 +35,7 @@ import org.gradle.process.ExecSpec
 import org.gradle.work.DisableCachingByDefault
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.net.ServerSocket
 import javax.inject.Inject
 
 abstract class BluetoothScenariosExtension {
@@ -57,6 +58,9 @@ class BluetoothScenariosPlugin : Plugin<Project> {
                 python.set(providers.gradleProperty(ScenarioProperties.PYTHON).orElse("python3"))
                 scenario.set(providers.gradleProperty(ScenarioProperties.SCENARIO))
                 androidSerial.set(providers.gradleProperty(ScenarioProperties.ANDROID_SERIAL))
+                chrome.set(providers.gradleProperty(ScenarioProperties.CHROME))
+                webTarget.set(providers.gradleProperty(ScenarioProperties.WEB_TARGET).orElse("js"))
+                schema.set(layout.projectDirectory.file("python/bytes-layouts.json"))
                 adb.set(extension.adb.map { it.asFile.path }.orElse("adb"))
                 emulator.set(extension.emulator.map { it.asFile.path }.orElse("emulator"))
                 repository.set(isolated.rootProject.projectDirectory)
@@ -89,6 +93,13 @@ abstract class BluetoothScenarios : DefaultTask() {
     @get:Input @get:Optional
     abstract val androidSerial: Property<String>
 
+    @get:Input @get:Optional
+    abstract val chrome: Property<String>
+
+    @get:Input abstract val webTarget: Property<String>
+
+    @get:Internal abstract val schema: RegularFileProperty
+
     @get:Internal abstract val adb: Property<String>
 
     @get:Internal abstract val emulator: Property<String>
@@ -120,6 +131,7 @@ abstract class BluetoothScenarios : DefaultTask() {
         }
         if (Need.Python in needs) checkPython()
         if (Need.Mac in needs) checkMac()
+        if (Need.Chrome in needs) checkChrome()
         val serial = run.attachedAndroid?.let { android ->
             chooseAndroidDevice(android, parseAdbDevices(adb("devices")), androidSerial.orNull) { serial ->
                 adb("-s", serial, "shell", "getprop ro.kernel.qemu; getprop ro.boot.qemu").lines().any { it.trim() == "1" }
@@ -129,6 +141,7 @@ abstract class BluetoothScenarios : DefaultTask() {
             throw GradleException("Bluetooth is off on $serial")
         }
 
+        val chromeDebugPort = if (Need.Chrome in needs) ServerSocket(0).use { it.localPort } else null
         val logs = logs.get().asFile.apply {
             deleteRecursively()
             mkdirs()
@@ -148,18 +161,43 @@ abstract class BluetoothScenarios : DefaultTask() {
                 avd = avd.orNull,
                 scenarioClass = scenario.orNull?.let(::scenarioClass),
                 androidSerial = serial,
+                chrome = chrome.orNull,
+                chromeDebugPort = chromeDebugPort,
+                webTarget = webTarget.get(),
             ),
         )
+        // The page server waits for the Chrome that the browser tests start, and serves it while they run.
+        val pageServer = chromeDebugPort?.let { simulatedPeripheralServer(it, logs, LayoutSchema.load(schema.get().asFile)).apply { start() } }
         val adbDirectory = File(adb.get()).parent
-        val result = execOperations.exec {
-            commandLine(command.commandLine)
-            workingDir(repository)
-            environment(command.environment)
-            if (adbDirectory != null) environment("PATH", adbDirectory + File.pathSeparator + System.getenv("PATH"))
-            isIgnoreExitValue = true
+        val result = try {
+            execOperations.exec {
+                commandLine(command.commandLine)
+                workingDir(repository)
+                environment(command.environment)
+                if (adbDirectory != null) environment("PATH", adbDirectory + File.pathSeparator + System.getenv("PATH"))
+                isIgnoreExitValue = true
+            }
+        } finally {
+            pageServer?.close()
+        }
+        if (pageServer != null) {
+            skippedInBrowser(logs.resolve("page.log").readLines()).forEach { (reason, scenarios) ->
+                logger.lifecycle("Skipped ${scenarios.size}, as $reason: ${scenarios.joinToString()}")
+            }
+            pageServer.failure?.let { throw GradleException("Serving Chrome over its debugging connection failed: $it; see ${logs.resolve("chrome.log")}", it) }
         }
         if (result.exitValue != 0) {
             throw GradleException("The ${run.sides.text} failed (exit ${result.exitValue}); the peers' logs are in $logs")
+        }
+    }
+
+    private fun checkChrome() {
+        val chrome = chrome.orNull
+        if (chrome != null && !File(chrome).canExecute()) throw GradleException("-P${ScenarioProperties.CHROME}=$chrome is not an executable")
+        try {
+            webBrowserTestTask(webTarget.get())
+        } catch (e: IllegalArgumentException) {
+            throw GradleException(e.message!!)
         }
     }
 

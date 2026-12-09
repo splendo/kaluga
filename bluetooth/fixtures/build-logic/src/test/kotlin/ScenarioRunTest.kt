@@ -61,6 +61,7 @@ class ScenarioRunTest {
                     "androidHardwareServerScenariosWithMac",
                     "macClientScenariosWithAndroidHardware",
                     "macServerScenariosWithAndroidHardware",
+                    "chromeClientScenariosWithChromeSimulated",
                 ),
             ),
         )
@@ -69,7 +70,7 @@ class ScenarioRunTest {
     @Test
     fun documentsEveryTask() {
         val readme = File("../README.md").readText()
-        val documented = Regex("""\b(?:androidEmulator|androidEmulatorOnAir|androidHardware|mac)(?:Client|Server)?ScenariosWith[A-Za-z]+""")
+        val documented = Regex("""\b(?:androidEmulator|androidEmulatorOnAir|androidHardware|mac|chrome)(?:Client|Server)?ScenariosWith[A-Za-z]+""")
             .findAll(readme).map { it.value }.toSet()
         assertEquals(ScenarioRun.all.map { it.taskName }.toSet(), documented)
     }
@@ -82,6 +83,11 @@ class ScenarioRunTest {
         assertFalse(ScenarioRun.possible(Machine.AndroidEmulatorOnAir, Peer.AndroidEmulator))
         assertTrue(ScenarioRun.possible(Machine.AndroidHardware, Peer.AndroidEmulator))
         assertTrue(ScenarioRun.possible(Machine.AndroidEmulatorOnAir, Peer.BumbleOnAir))
+        assertTrue(ScenarioRun.possible(Machine.Chrome, Peer.ChromeSimulated))
+        assertFalse(ScenarioRun.possible(Machine.Chrome, Peer.BumbleVirtual))
+        assertFalse(ScenarioRun.possible(Machine.Mac, Peer.ChromeSimulated))
+        assertThrows(IllegalArgumentException::class.java) { ScenarioRun(Machine.Chrome, Sides.Server, Peer.ChromeSimulated) }
+        assertEquals(setOf(Need.Chrome), ScenarioRun(Machine.Chrome, Sides.Client, Peer.ChromeSimulated).needs)
         assertThrows(IllegalArgumentException::class.java) { ScenarioRun(Machine.Mac, Sides.Both, Peer.BumbleOnAir) }
         assertEquals(
             setOf(Need.EmulatorOnAir, Need.Controller, Need.Python, Need.Mac),
@@ -206,6 +212,46 @@ class ScenarioRunTest {
             inner.take(6),
         )
         assertEquals("com.splendo.kaluga.bluetooth.fixtures.PeripheralScanTest", run.instrumentationArguments(null)["notClass"])
+    }
+
+    @Test
+    fun runsTheBrowserTestsWithTheDebuggingPort() {
+        val run = ScenarioRun(Machine.Chrome, Sides.Client, Peer.ChromeSimulated)
+        val command = run.command(settings.copy(chromeDebugPort = 9333, chrome = "/chrome", scenarioClass = scenarioClass("PeripheralLongValueTest")))
+        assertEquals(
+            listOf(
+                "/kaluga/gradlew",
+                ":bluetooth:web-fixtures:jsBrowserTest",
+                "--rerun",
+                "-Pbluetooth.chromeDebugPort=9333",
+                "-Pbluetooth.testPeripheral=simulated",
+                "-Pbluetooth.chrome=/chrome",
+                "--tests",
+                "com.splendo.kaluga.bluetooth.fixtures.PeripheralLongValueTest",
+            ),
+            command.commandLine,
+        )
+        assertThrows(IllegalArgumentException::class.java) { webBrowserTestTask("wasmJs") }
+    }
+
+    @Test
+    fun readsTheSkipsOffThePageConsole() {
+        val skipped = skippedInBrowser(
+            listOf(
+                "log: [PeripheralTest] 12 ms: scan",
+                "log: skipped PeripheralScanScenarios.advertisementFields: the test peripheral played by Simulated cannot advertise a beacon next to itself",
+                "log: skipped PeripheralScanScenarios.filterByServiceUuid: the test peripheral played by Simulated cannot advertise a beacon next to itself",
+                "log: skipped PeripheralLongValueScenarios.longReadAtALargeMtu: the client cannot request an MTU on ChromeSimulated",
+            ),
+        )
+        assertEquals(
+            mapOf(
+                "the test peripheral played by Simulated cannot advertise a beacon next to itself" to
+                    listOf("PeripheralScanScenarios.advertisementFields", "PeripheralScanScenarios.filterByServiceUuid"),
+                "the client cannot request an MTU on ChromeSimulated" to listOf("PeripheralLongValueScenarios.longReadAtALargeMtu"),
+            ),
+            skipped,
+        )
     }
 
     @Test
