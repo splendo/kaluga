@@ -107,6 +107,9 @@ internal actual class DefaultDeviceConnectionManager(
         linkDown: (GattResponse.Error) -> R,
         handle: (R) -> Unit,
     ) {
+        // A request of a link that has ended can still be answered, while a request of the next link is in flight on the
+        // same characteristic, which the handlers would take this answer for, as they match an answer by characteristic.
+        if (currentAction !== this) return
         val answer = result.response()
         if (answer !is GattResponse.Error || !result.isNotSupported || notSupportedDisconnectGrace <= Duration.ZERO || this.response.isCompleted) {
             handle(answer)

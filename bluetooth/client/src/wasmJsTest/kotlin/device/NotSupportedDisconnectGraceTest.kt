@@ -35,6 +35,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -44,10 +45,10 @@ import kotlin.time.Duration.Companion.seconds
 // `gattserverdisconnected` listener the test fires, in the order Chrome was seen to use.
 private fun seedDevice(identifier: String): Unit = js(
     """{
-    var test = { reject: null, listener: null };
+    var test = { reject: null, rejects: [], listener: null };
     globalThis.__testGrace = globalThis.__testGrace || {};
     globalThis.__testGrace[identifier] = test;
-    var pending = function () { return new Promise(function (resolve, reject) { test.reject = reject; }); };
+    var pending = function () { return new Promise(function (resolve, reject) { test.reject = reject; test.rejects.push(reject); }); };
     var characteristic = {
         uuid: '6b7a0001-5d1c-4f0e-9a51-2f6f3c1d8e01',
         properties: { read: true, write: true, notify: true },
@@ -76,6 +77,10 @@ private fun seedDevice(identifier: String): Unit = js(
 )
 
 private fun isRequestPending(identifier: String): Boolean = js("globalThis.__testGrace[identifier].reject !== null")
+
+private fun pendingRequests(identifier: String): Int = js("globalThis.__testGrace[identifier].rejects.length")
+
+private fun rejectFirstRequest(identifier: String, name: String): Unit = js("globalThis.__testGrace[identifier].rejects[0]({ name: name })")
 
 private fun rejectRequestAsNotSupported(identifier: String): Unit = js(
     "{ var test = globalThis.__testGrace[identifier]; var reject = test.reject; test.reject = null; reject({ name: 'NotSupportedError' }); }",
@@ -135,6 +140,27 @@ class NotSupportedDisconnectGraceTest {
     fun performingAnActionLeavesItsAnswerPending() = testConnection("pending-read", 1.minutes) {
         assertNotNull(withTimeoutOrNull(5.seconds) { manager.performAction(DeviceAction.Read.Characteristic(characteristic)) }, "performing the read waited for its answer")
         while (!isRequestPending(identifier)) delay(1)
+    }
+
+    // A request of an earlier link can be answered once a request of the next is in flight on the same characteristic.
+    @Test
+    fun aLateAnswerToARequestOfAnEarlierLinkLeavesTheCurrentRequestAlone() = testConnection("late-answer", Duration.ZERO) {
+        start(DeviceAction.Read.Characteristic(characteristic))
+        manager.disconnect()
+        manager.connect()
+        while (events.receive() !is DeviceConnectionManager.Event.Connected) Unit
+        manager.discoverServices()
+        while (true) {
+            val discovered = events.receive() as? DeviceConnectionManager.Event.DiscoveredServices ?: continue
+            characteristic = discovered.services.single().characteristics.single()
+            break
+        }
+        val current = DeviceAction.Read.Characteristic(characteristic)
+        scope.launch { manager.performAction(current) }
+        while (pendingRequests(identifier) < 2) delay(1)
+
+        rejectFirstRequest(identifier, "NetworkError")
+        assertNull(withTimeoutOrNull(500.milliseconds) { events.receive() }, "the earlier request's answer completed the current one")
     }
 
     @Test
