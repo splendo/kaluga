@@ -146,6 +146,7 @@ jobs:
         run: ./gradlew -p ${{ matrix.project.dir }} packageDebugAndroidTest
 
       - name: run tests
+        timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}

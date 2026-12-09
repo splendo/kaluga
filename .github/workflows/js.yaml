@@ -30,6 +30,7 @@ jobs:
         uses: ./.github/workflows/setup_tools_linux/
 
       - name: run ${{ matrix.target.name }} tests for ${{ matrix.module.name }}
+        timeout-minutes: 20
         if: ${{ matrix.module[matrix.target.support] }}
         run: ./gradlew -p ${{ matrix.module.dir }} ${{ matrix.target.test }}
 
