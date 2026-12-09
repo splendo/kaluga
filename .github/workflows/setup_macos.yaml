@@ -20,12 +20,16 @@ on:
       projects:
         description: "Gradle projects that do not dependent on another project or have other projects dependent on them"
         value: ${{ jobs.setup.outputs.projects }}
+      appleLegs:
+        description: "Apple test legs, one per module group and target that has test sources"
+        value: ${{ jobs.setup.outputs.appleLegs }}
 jobs:
   setup:
     runs-on: xcode-27
 
     outputs:
       projects: ${{ steps.envFile.outputs.projects }}
+      appleLegs: ${{ steps.envFile.outputs.appleLegs }}
       kotlinVersion: ${{ steps.kotlinVersion.outputs.value}}
 
     steps:
@@ -50,14 +54,7 @@ jobs:
           project: ${{ inputs.project }}
 
       - name: generate file with projects for build matrix
-        if: inputs.project == ''
-        run: ./gradlew generateNonDependentProjectsFile -PgenerateNonDependentProjectsFile.blacklist=${{ inputs.projectBlacklist }}
-
-      - name: generate file with single requested project for build matrix
-        if: inputs.project != ''
-        run: |
-          PROJECT='${{ inputs.project }}'
-          echo "projects=[{\"dir\":\"$PROJECT\",\"name\":\"${PROJECT//[:\/]/-}\",\"ios\":true,\"supportMacOS\":true,\"supportTvOS\":true,\"supportWatchOS\":true,\"supportJS\":true,\"supportWasmJS\":true}]" > non_dependent_projects.properties
+        run: ./gradlew generateNonDependentProjectsFile -PgenerateNonDependentProjectsFile.blacklist=${{ inputs.projectBlacklist }} -PgenerateNonDependentProjectsFile.project=${{ inputs.project }}
 
       - name: show projects for Matrix
         run: cat non_dependent_projects.properties
