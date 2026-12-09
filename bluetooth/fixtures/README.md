@@ -139,7 +139,8 @@ bluetooth/fixtures/
     bytes-layouts-vectors.json, test_bytes_layout.py, test_bridge.py
   src/
     commonMain/              the peers' protocols (TestPeripheral, TestCentral), the sessions, the platform interfaces,
-                             the registry (Scenario.kt), the scenario groups, the kaluga players, the generated devices
+                             the registry (Scenario.kt, DeviceScenarios.kt), the scenario groups, the kaluga players,
+                             the generated devices
     androidMain/             AndroidPeripheralScenarioPlatform, AndroidCentralScenarioPlatform
     appleMain/               ApplePeripheralScenarioPlatform, AppleCentralScenarioPlatform
     commonTest/              one test per scenario, in a class per group, and the registry's own test

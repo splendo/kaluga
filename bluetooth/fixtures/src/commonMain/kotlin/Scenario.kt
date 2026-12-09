@@ -69,31 +69,3 @@ abstract class ScenarioGroup<S : Scenario> {
         }
     }
 }
-
-/** Every device scenario, by group, for a host that lists and runs them itself rather than through test discovery. */
-object DeviceScenarios {
-
-    val groups: List<ScenarioGroup<*>> by lazy {
-        listOf(
-            PeripheralDisconnectScenarios,
-            PeripheralDuplicateUuidScenarios,
-            PeripheralErrorResponseScenarios,
-            PeripheralLongValueScenarios,
-            PeripheralNotificationScenarios,
-            PeripheralScanScenarios,
-            PeripheralServiceChangedScenarios,
-            PeripheralTrailingLayoutScenarios,
-            PeripheralUnansweredReadScenarios,
-            PeripheralGeneratedClientScenarios,
-            CentralLongWriteScenarios,
-            CentralNotificationScenarios,
-            CentralPreparedWriteScenarios,
-            CentralGeneratedServerScenarios,
-        )
-    }
-
-    val scenarios: List<Scenario> get() = groups.flatMap { it.scenarios }
-
-    /** The scenario with this [Scenario.id]. */
-    operator fun get(id: String): Scenario = scenarios.firstOrNull { it.id == id } ?: throw NoSuchElementException("no scenario $id")
-}
