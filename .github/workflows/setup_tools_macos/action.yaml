@@ -39,15 +39,12 @@ runs:
     - name: route Maven Central through its mirror
       uses: ./.github/workflows/setup_maven_mirror/
 
-    # GitHub macOS runners are arm64-only, so the konan prebuilt path is fixed.
+    # The Kotlin/Native distribution itself comes out of the Gradle cache; only what it downloads on its own is kept here.
     - name: Konan cache
       uses: actions/cache@v5
       id: konan-cache
       with:
-        path: |
-          ~/.konan/cache/*
-          ~/.konan/kotlin-native-prebuilt-macos-arm64-${{ inputs.kotlinVersion }}/*
-          ~/.konan/dependencies/*
+        path: ~/.konan/dependencies/*
         key: konan-${{ inputs.kotlinVersion }}
 
     - name: Make cache of workspace
