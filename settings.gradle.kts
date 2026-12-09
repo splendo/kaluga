@@ -18,6 +18,7 @@ pluginManagement {
     includeBuild("kaluga-library-components")
     // The code generation plugins, for the modules of this build that generate code with them.
     includeBuild("plugins")
+    includeBuild("bluetooth/fixtures/build-logic")
 }
 
 buildscript {

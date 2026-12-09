@@ -4,6 +4,7 @@ plugins {
     id("com.splendo.kaluga.plugin")
     id("com.splendo.kaluga.bytes.plugin")
     id("com.splendo.kaluga.bluetooth.plugin")
+    id("com.splendo.kaluga.bluetooth.fixtures.scenarios")
 }
 
 kaluga {
@@ -38,6 +39,10 @@ bytes {
 
 bluetooth {
     target.set(setOf(BluetoothTarget.CLIENT, BluetoothTarget.SERVER))
+}
+
+bluetoothScenarios {
+    adb.set(androidComponents.sdkComponents.adb)
 }
 
 // The Python peers load the schema of the control protocols from python/, so it has to be the one the layouts export.

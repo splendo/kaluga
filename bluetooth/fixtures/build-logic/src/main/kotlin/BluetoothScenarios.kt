@@ -1,0 +1,188 @@
+/*
+ Copyright 2026 Splendo Consulting B.V. The Netherlands
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+ */
+
+package com.splendo.kaluga.bluetooth.fixtures.scenarios
+
+import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
+import org.gradle.api.tasks.TaskAction
+import org.gradle.kotlin.dsl.create
+import org.gradle.kotlin.dsl.register
+import org.gradle.process.ExecOperations
+import org.gradle.process.ExecSpec
+import org.gradle.work.DisableCachingByDefault
+import java.io.ByteArrayOutputStream
+import java.io.File
+import javax.inject.Inject
+
+abstract class BluetoothScenariosExtension {
+    abstract val adb: RegularFileProperty
+}
+
+class BluetoothScenariosPlugin : Plugin<Project> {
+    override fun apply(project: Project) = with(project) {
+        val extension = extensions.create<BluetoothScenariosExtension>("bluetoothScenarios")
+        val linkTestBinary = tasks.named { it == "linkDebugTestMacosArm64" }
+        ScenarioRun.all.forEach { run ->
+            tasks.register<BluetoothScenarios>(run.taskName) {
+                group = "Bluetooth scenarios"
+                description = run.description
+                scenarioRun.set(run)
+                controller.set(providers.gradleProperty(ScenarioProperties.CONTROLLER))
+                python.set(providers.gradleProperty(ScenarioProperties.PYTHON).orElse("python3"))
+                scenario.set(providers.gradleProperty(ScenarioProperties.SCENARIO))
+                androidSerial.set(providers.gradleProperty(ScenarioProperties.ANDROID_SERIAL))
+                adb.set(extension.adb.map { it.asFile.path }.orElse("adb"))
+                repository.set(isolated.rootProject.projectDirectory)
+                testBinary.set(layout.buildDirectory.file("bin/macosArm64/debugTest/test.kexe"))
+                logs.set(layout.buildDirectory.dir("bluetooth-scenarios/${run.taskName}"))
+                if (run.needsMac) dependsOn(linkTestBinary)
+            }
+        }
+    }
+}
+
+@DisableCachingByDefault(because = "Runs scenarios against attached Bluetooth devices")
+abstract class BluetoothScenarios : DefaultTask() {
+    @get:Input abstract val scenarioRun: Property<ScenarioRun>
+
+    @get:Input @get:Optional
+    abstract val controller: Property<String>
+
+    @get:Input abstract val python: Property<String>
+
+    @get:Input @get:Optional
+    abstract val scenario: Property<String>
+
+    @get:Input @get:Optional
+    abstract val androidSerial: Property<String>
+
+    @get:Internal abstract val adb: Property<String>
+
+    @get:Internal abstract val repository: DirectoryProperty
+
+    @get:Internal abstract val testBinary: RegularFileProperty
+
+    @get:Internal abstract val logs: DirectoryProperty
+
+    @get:Inject abstract val execOperations: ExecOperations
+
+    init {
+        doNotTrackState("Runs scenarios against attached Bluetooth devices")
+    }
+
+    @TaskAction
+    fun runScenarios() {
+        val run = scenarioRun.get()
+        val controller = controller.orNull
+        if (run.peer == Peer.BumbleOnAir) checkController(controller)
+        if (run.peer.kalugaOn == null) checkPython()
+        if (run.needsMac) checkMac()
+        val serial = run.android?.let { android ->
+            chooseAndroidDevice(android, parseAdbDevices(adb("devices")), androidSerial.orNull) { serial ->
+                adb("-s", serial, "shell", "getprop ro.kernel.qemu; getprop ro.boot.qemu").lines().any { it.trim() == "1" }
+            }
+        }
+        if (run.android == Machine.AndroidHardware && adb("-s", serial!!, "shell", "settings get global bluetooth_on").trim() != "1") {
+            throw GradleException("Bluetooth is off on $serial")
+        }
+
+        val logs = logs.get().asFile.apply {
+            deleteRecursively()
+            mkdirs()
+        }
+        val repository = repository.get().asFile
+        val command = run.command(
+            ScenarioSettings(
+                repository = repository.path,
+                gradlew = repository.resolve("gradlew").path,
+                adb = adb.get(),
+                testBinary = testBinary.get().asFile.path,
+                logs = logs.path,
+                python = python.get(),
+                controller = controller,
+                scenarioClass = scenario.orNull?.let(::scenarioClass),
+                androidSerial = serial,
+            ),
+        )
+        val adbDirectory = File(adb.get()).parent
+        val result = execOperations.exec {
+            commandLine(command.commandLine)
+            workingDir(repository)
+            environment(command.environment)
+            if (adbDirectory != null) environment("PATH", adbDirectory + File.pathSeparator + System.getenv("PATH"))
+            isIgnoreExitValue = true
+        }
+        if (result.exitValue != 0) {
+            throw GradleException("The ${run.sides.text} failed (exit ${result.exitValue}); the peers' logs are in $logs")
+        }
+    }
+
+    private fun checkController(controller: String?) {
+        if (controller == null) {
+            throw GradleException(
+                "${scenarioRun.get().taskName} runs its peer on a Bluetooth controller of its own: " +
+                    "pass its bumble transport, such as -P${ScenarioProperties.CONTROLLER}=serial:/dev/cu.usbmodem0001",
+            )
+        }
+        val deviceFile = controllerDeviceFile(controller)
+        if (deviceFile != null && !File(deviceFile).exists()) {
+            throw GradleException("-P${ScenarioProperties.CONTROLLER}=$controller: $deviceFile does not exist; is the controller attached?")
+        }
+    }
+
+    private fun checkPython() {
+        val python = python.get()
+        val imports = runCatching { exec(python, "-c", "import bumble").exitValue == 0 }.getOrDefault(false)
+        if (!imports) {
+            throw GradleException(
+                "$python cannot import bumble: install bluetooth/fixtures/python/requirements.txt in a virtualenv " +
+                    "and pass its python as -P${ScenarioProperties.PYTHON}",
+            )
+        }
+    }
+
+    private fun checkMac() {
+        if (!System.getProperty("os.name").startsWith("Mac") || System.getProperty("os.arch") != "aarch64") {
+            throw GradleException("${scenarioRun.get().taskName} needs an Apple Silicon Mac")
+        }
+        val output = ByteArrayOutputStream()
+        exec("system_profiler", "SPBluetoothDataType") { standardOutput = output }
+        if (macBluetoothOn(output.toString()) == false) throw GradleException("Bluetooth is off on this Mac")
+    }
+
+    private fun adb(vararg arguments: String): String {
+        val output = ByteArrayOutputStream()
+        exec(adb.get(), *arguments) { standardOutput = output }
+        return output.toString()
+    }
+
+    private fun exec(vararg commandLine: String, configure: ExecSpec.() -> Unit = {}) = execOperations.exec {
+        commandLine(*commandLine)
+        isIgnoreExitValue = true
+        errorOutput = ByteArrayOutputStream()
+        configure()
+    }
+}
