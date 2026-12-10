@@ -56,7 +56,7 @@ import kotlin.coroutines.cancellation.CancellationException
 interface BluetoothServerDSL {
 
     /**
-     * Starts advertising with the given [data]
+     * Starts advertising with the given [data], once every service set up here has been added.
      * @param data the [AdvertiseData.Builder] to use to set up the advertising
      */
     fun advertise(data: AdvertiseData.Builder.() -> Unit)
@@ -273,10 +273,11 @@ class DefaultBluetoothServer internal constructor(private val settings: ServerSe
 
         suspend fun build(): BluetoothServer = DefaultBluetoothServer(settings, initialState, coroutineContext).apply {
             try {
-                advertisementBuilder?.let { advertise(it) }
                 for ((uuid, builder) in serviceBuilders) {
                     add(uuid, builder)
                 }
+                // A central may connect and discover as soon as it sees the advertisement, so the services come first.
+                advertisementBuilder?.let { advertise(it) }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 close()
                 throw e
