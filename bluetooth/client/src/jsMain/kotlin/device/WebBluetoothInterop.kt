@@ -213,9 +213,11 @@ internal actual suspend fun webDiscoverServices(identifier: String): List<WebSer
     return services.map { service ->
         val serviceUuid = service.uuid.unsafeCast<String>()
         val characteristicHandles = awaitJs(service.getCharacteristics()).unsafeCast<Array<dynamic>>()
-        val webCharacteristics = characteristicHandles.map { characteristic ->
+        val keys = characteristicKeys(characteristicHandles.map { it.uuid.unsafeCast<String>() })
+        val webCharacteristics = characteristicHandles.mapIndexed { index, characteristic ->
             val characteristicUuid = characteristic.uuid.unsafeCast<String>()
-            characteristics[characteristicKey(identifier, serviceUuid, characteristicUuid)] = characteristic
+            val key = keys[index]
+            characteristics[characteristicKey(identifier, serviceUuid, key)] = characteristic
             val descriptorHandles = try {
                 awaitJs(characteristic.getDescriptors()).unsafeCast<Array<dynamic>>()
             } catch (e: Throwable) {
@@ -223,10 +225,10 @@ internal actual suspend fun webDiscoverServices(identifier: String): List<WebSer
             }
             val descriptorUuids = descriptorHandles.map { descriptor ->
                 val descriptorUuid = descriptor.uuid.unsafeCast<String>()
-                descriptors[descriptorKey(identifier, serviceUuid, characteristicUuid, descriptorUuid)] = descriptor
+                descriptors[descriptorKey(identifier, serviceUuid, key, descriptorUuid)] = descriptor
                 descriptorUuid
             }
-            WebCharacteristic(characteristicUuid, propertiesToInt(characteristic.properties), descriptorUuids)
+            WebCharacteristic(characteristicUuid, propertiesToInt(characteristic.properties), descriptorUuids, key)
         }
         WebService(serviceUuid, service.isPrimary != false, webCharacteristics)
     }

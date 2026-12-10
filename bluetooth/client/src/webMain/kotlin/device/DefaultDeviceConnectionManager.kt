@@ -19,6 +19,8 @@ package com.splendo.kaluga.bluetooth.device
 
 import com.splendo.kaluga.bluetooth.CharacteristicProperty
 import com.splendo.kaluga.bluetooth.GattResponse
+import com.splendo.kaluga.bluetooth.RemoteCharacteristic
+import com.splendo.kaluga.bluetooth.WebCharacteristicWrapper
 import com.splendo.kaluga.bluetooth.WriteType
 import com.splendo.kaluga.bluetooth.uuidFrom
 import com.splendo.kaluga.bluetooth.uuidString
@@ -67,7 +69,7 @@ internal actual class DefaultDeviceConnectionManager(
             if (webGattConnect(identifier) { handleLinkDown() }) {
                 webSetNotificationHandler(identifier) { service, characteristic ->
                     val value = webCachedCharacteristicValue(identifier, service, characteristic) ?: return@webSetNotificationHandler
-                    handleCharacteristicReadOrNotified(uuidFrom(characteristic), GattResponse.ReadSuccess(value))
+                    handleCharacteristicReadOrNotified(uuidFrom(characteristicUuid(characteristic)), GattResponse.ReadSuccess(value))
                 }
                 handleConnect()
             } else {
@@ -141,7 +143,7 @@ internal actual class DefaultDeviceConnectionManager(
             is DeviceAction.Read.Characteristic -> {
                 // The awaited readValue() result is unambiguously the read response. readValue() also echoes
                 // through the characteristicvaluechanged handler, where the heuristic drops it (see connect()).
-                val result = webReadCharacteristic(identifier, action.characteristic.service.uuid.uuidString, action.characteristic.uuid.uuidString)
+                val result = webReadCharacteristic(identifier, action.characteristic.service.uuid.uuidString, action.characteristic.key)
                 action.answer(result, WebGattResult::readResponse, GattResponse::DeviceUnavailable) { handleCharacteristicRead(action.characteristic.uuid, it) }
             }
 
@@ -149,7 +151,7 @@ internal actual class DefaultDeviceConnectionManager(
                 val result = webReadDescriptor(
                     identifier,
                     action.descriptor.characteristic.service.uuid.uuidString,
-                    action.descriptor.characteristic.uuid.uuidString,
+                    action.descriptor.characteristic.key,
                     action.descriptor.uuid.uuidString,
                 )
                 action.answer(result, WebGattResult::readResponse, GattResponse::DeviceUnavailable) { handleDescriptorRead(action.descriptor.uuid, it) }
@@ -162,7 +164,7 @@ internal actual class DefaultDeviceConnectionManager(
                     null -> action.characteristic.hasProperty(CharacteristicProperty.Write)
                 }
                 val result =
-                    webWriteCharacteristic(identifier, action.characteristic.service.uuid.uuidString, action.characteristic.uuid.uuidString, action.newValue, withResponse)
+                    webWriteCharacteristic(identifier, action.characteristic.service.uuid.uuidString, action.characteristic.key, action.newValue, withResponse)
                 action.answer(result, WebGattResult::writeResponse, GattResponse::DeviceUnavailable) { handleCharacteristicWritten(action.characteristic.uuid, it) }
             }
 
@@ -170,7 +172,7 @@ internal actual class DefaultDeviceConnectionManager(
                 val result = webWriteDescriptor(
                     identifier,
                     action.descriptor.characteristic.service.uuid.uuidString,
-                    action.descriptor.characteristic.uuid.uuidString,
+                    action.descriptor.characteristic.key,
                     action.descriptor.uuid.uuidString,
                     action.newValue,
                 )
@@ -178,12 +180,12 @@ internal actual class DefaultDeviceConnectionManager(
             }
 
             is DeviceAction.Notification.Enable -> {
-                val result = webSetNotifying(identifier, action.characteristic.service.uuid.uuidString, action.characteristic.uuid.uuidString, true)
+                val result = webSetNotifying(identifier, action.characteristic.service.uuid.uuidString, action.characteristic.key, true)
                 action.answer(result, WebGattResult::writeResponse, GattResponse::DeviceUnavailable) { action.handleNotificationStateChanged(it) }
             }
 
             is DeviceAction.Notification.Disable -> {
-                val result = webSetNotifying(identifier, action.characteristic.service.uuid.uuidString, action.characteristic.uuid.uuidString, false)
+                val result = webSetNotifying(identifier, action.characteristic.service.uuid.uuidString, action.characteristic.key, false)
                 action.answer(result, WebGattResult::writeResponse, GattResponse::DeviceUnavailable) { action.handleNotificationStateChanged(it) }
             }
 
@@ -193,6 +195,9 @@ internal actual class DefaultDeviceConnectionManager(
             }
         }
     }
+
+    // A wrapper that is not the web one, such as a test's, names its characteristic by its uuid.
+    private val RemoteCharacteristic.key: String get() = (wrapper as? WebCharacteristicWrapper)?.key ?: uuid.uuidString
 
     actual override suspend fun requestReadRssi() {
         // Web Bluetooth has no RSSI support

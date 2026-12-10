@@ -153,10 +153,10 @@ internal actual suspend fun webDiscoverServices(identifier: String): List<WebSer
         val services = LinkedHashMap<String, ServiceAccumulator>()
         jsDiscoverServices(
             identifier,
-            { serviceUuid, isPrimary, characteristicUuid, properties, descriptorCsv ->
+            { serviceUuid, isPrimary, characteristicUuid, key, properties, descriptorCsv ->
                 val accumulator = services.getOrPut(serviceUuid) { ServiceAccumulator(isPrimary) }
                 val descriptors = if (descriptorCsv.isEmpty()) emptyList() else descriptorCsv.split(",")
-                accumulator.characteristics.add(WebCharacteristic(characteristicUuid, properties, descriptors))
+                accumulator.characteristics.add(WebCharacteristic(characteristicUuid, properties, descriptors, key))
             },
             { continuation.resume(services.map { (uuid, accumulator) -> WebService(uuid, accumulator.isPrimary, accumulator.characteristics) }) },
             { continuation.resume(emptyList()) },
@@ -390,7 +390,7 @@ private fun jsIsConnected(identifier: String): Boolean = js("(function () { var 
 
 private fun jsDiscoverServices(
     identifier: String,
-    onCharacteristic: (service: String, isPrimary: Boolean, characteristic: String, properties: Int, descriptorCsv: String) -> Unit,
+    onCharacteristic: (service: String, isPrimary: Boolean, characteristic: String, key: String, properties: Int, descriptorCsv: String) -> Unit,
     onDone: () -> Unit,
     onError: () -> Unit,
 ) {
@@ -403,15 +403,20 @@ private fun jsDiscoverServices(
             return services.reduce(function (servicePromise, service) {
                 return servicePromise.then(function () {
                     return service.getCharacteristics().then(function (characteristics) {
+                        // The keys of characteristicKeys in webMain.
+                        var seen = {};
                         return characteristics.reduce(function (characteristicPromise, characteristic) {
                             return characteristicPromise.then(function () {
-                                reg.chars[identifier + '|' + service.uuid + '|' + characteristic.uuid] = characteristic;
+                                var before = seen[characteristic.uuid] || 0;
+                                seen[characteristic.uuid] = before + 1;
+                                var key = before === 0 ? characteristic.uuid : characteristic.uuid + '#' + before;
+                                reg.chars[identifier + '|' + service.uuid + '|' + key] = characteristic;
                                 return characteristic.getDescriptors().then(function (d) { return d; }, function () { return []; }).then(function (descriptors) {
                                     var uuids = descriptors.map(function (descriptor) {
-                                        reg.descs[identifier + '|' + service.uuid + '|' + characteristic.uuid + '|' + descriptor.uuid] = descriptor;
+                                        reg.descs[identifier + '|' + service.uuid + '|' + key + '|' + descriptor.uuid] = descriptor;
                                         return descriptor.uuid;
                                     });
-                                    onCharacteristic(service.uuid, service.isPrimary !== false, characteristic.uuid, reg.props(characteristic.properties), uuids.join(','));
+                                    onCharacteristic(service.uuid, service.isPrimary !== false, characteristic.uuid, key, reg.props(characteristic.properties), uuids.join(','));
                                 });
                             });
                         }, Promise.resolve());

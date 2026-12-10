@@ -30,8 +30,23 @@ internal expect fun webBluetoothSupported(): Boolean
 /** A device returned by the `navigator.bluetooth.requestDevice` picker. */
 internal data class WebDeviceInfo(val identifier: String, val name: String?)
 
-/** A characteristic discovered on a connected device. [properties] is the GATT property bitmask. */
-internal data class WebCharacteristic(val uuid: String, val properties: Int, val descriptors: List<String>)
+/**
+ * A characteristic discovered on a connected device. [properties] is the GATT property bitmask. [key] names it to the
+ * interop functions, apart from another characteristic of its service with the same [uuid], see [characteristicKeys].
+ */
+internal data class WebCharacteristic(val uuid: String, val properties: Int, val descriptors: List<String>, val key: String = uuid)
+
+/**
+ * The keys of the characteristics of one service with these [uuids], in order: the uuid itself, followed by `#` and the
+ * count of those before it with the same uuid for each but the first of them.
+ */
+internal fun characteristicKeys(uuids: List<String>): List<String> = uuids.mapIndexed { index, uuid ->
+    val before = uuids.subList(0, index).count { it == uuid }
+    if (before == 0) uuid else "$uuid#$before"
+}
+
+/** The uuid of the characteristic a key of [characteristicKeys] names. */
+internal fun characteristicUuid(key: String): String = key.substringBefore('#')
 
 /** A service discovered on a connected device. */
 internal data class WebService(val uuid: String, val isPrimary: Boolean, val characteristics: List<WebCharacteristic>)
@@ -127,7 +142,7 @@ internal expect suspend fun webWriteDescriptor(identifier: String, service: Stri
 
 internal expect suspend fun webSetNotifying(identifier: String, service: String, characteristic: String, enable: Boolean): WebGattResult
 
-/** Registers [handler] (called with service + characteristic uuid) for `characteristicvaluechanged` events. */
+/** Registers [handler] (called with the service uuid and the characteristic's key) for `characteristicvaluechanged` events. */
 internal expect fun webSetNotificationHandler(identifier: String, handler: (service: String, characteristic: String) -> Unit)
 
 /** The last value cached on a characteristic (set after a read or a notification), or `null`. */

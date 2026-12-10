@@ -31,6 +31,7 @@ actual interface RemoteCharacteristicWrapper {
 }
 
 internal class WebCharacteristicWrapper(characteristic: WebCharacteristic, override val service: RemoteServiceWrapper) : RemoteCharacteristicWrapper {
+    val key: String = characteristic.key
     override val uuid: UUID = uuidFrom(characteristic.uuid)
     override val properties: Set<CharacteristicProperty> = CharacteristicProperty.fromInt(characteristic.properties)
     override val descriptors: List<RemoteDescriptorWrapper> = characteristic.descriptors.map { WebDescriptorWrapper(uuidFrom(it), this) }
