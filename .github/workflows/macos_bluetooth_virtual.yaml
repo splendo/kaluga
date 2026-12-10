@@ -62,6 +62,15 @@ jobs:
       - name: Grant Bluetooth TCC to the probe
         run: sudo "$BT/tcc-grant.sh" "$RUNNER_TEMP/cbprobe"
 
+      # macOS 27 ignores the path-keyed system/home grants above: its per-user TCC store moved
+      # into a ProtectedSystem container and keys a bare Mach-O by its signing identifier. Seed
+      # that store directly. The probe already launches via the disclaim wrapper (below), which
+      # makes it its own TCC-responsible process so this grant is the one that applies.
+      - name: Seed Bluetooth TCC in the ProtectedSystem store (macOS 27)
+        if: matrix.runner == 'xcode-27'
+        run: |
+          "$BT/tcc-seed-27.sh" "$RUNNER_TEMP/cbprobe"
+
       - name: Start the Bumble controller + peripheral
         run: |
           rm -f "$PREFIX-in" "$PREFIX-out"
