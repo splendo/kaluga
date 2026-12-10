@@ -30,6 +30,8 @@ object ScenarioProperties {
     const val AVD = "bluetooth.avd"
     const val CHROME = "bluetooth.chrome"
     const val WEB_TARGET = "bluetooth.webTarget"
+    const val IOS_TEAM = "bluetooth.ios.team"
+    const val IOS_BUNDLE_ID = "bluetooth.ios.bundleId"
 
     /** Passed by a scenario task to the browser tests it runs, which hand them to Karma. */
     const val CHROME_DEBUG_PORT = "bluetooth.chromeDebugPort"
@@ -57,10 +59,20 @@ enum class Machine(val taskWord: String, val text: String, val android: AndroidK
     AndroidEmulatorOnAir("androidEmulatorOnAir", "the Android emulator on the air", AndroidKind.Emulator, Radio.Air),
     AndroidHardware("androidHardware", "Android hardware", AndroidKind.Hardware, Radio.Air),
     Mac("mac", "this Mac", null, Radio.Air),
+
+    /** The iOS host app of the fixtures on this Mac, which runs the iOS binary as an iPad app would. */
+    IosOnMac("iosOnMac", "this Mac as an iOS device", null, Radio.Air),
     Chrome("chrome", "Chrome", null, Radio.ChromeSimulated),
     ;
 
     val isAndroid: Boolean get() = android != null
+
+    /** Whether this machine runs on [other]'s Bluetooth controller: this Mac has one for the macOS and the iOS runs. */
+    fun sharesControllerWith(other: Machine?): Boolean = this == other || (this in thisMac && other in thisMac)
+
+    private companion object {
+        val thisMac = setOf(Mac, IosOnMac)
+    }
 }
 
 /**
@@ -74,6 +86,7 @@ enum class Peer(val kalugaOn: Machine?, val radio: Radio) {
     Mac(Machine.Mac, Radio.Air),
     AndroidHardware(Machine.AndroidHardware, Radio.Air),
     AndroidEmulator(Machine.AndroidEmulatorOnAir, Radio.Air),
+    IosOnMac(Machine.IosOnMac, Radio.Air),
     ChromeSimulated(null, Radio.ChromeSimulated),
     ;
 
@@ -95,6 +108,9 @@ enum class Need {
     EmulatorOnAir,
     AndroidHardware,
     Mac,
+
+    /** The iOS host app on this Mac, signed for the team and the bundle id the properties give. */
+    IosOnMac,
 
     /** The controller [ScenarioProperties.CONTROLLER] names: the bridge's, or else the Python peer's. */
     Controller,
@@ -121,12 +137,15 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
 
     val description: String get() = "Runs the ${sides.text} on ${machine.text} against $peerText."
 
+    /** The machine of the scenarios and the one kaluga plays the peer on, if it does. */
+    val machines: List<Machine> get() = listOfNotNull(machine, peer.kalugaOn)
+
     val needs: Set<Need> get() = buildSet {
-        val machines = listOfNotNull(machine, peer.kalugaOn)
         if (Machine.AndroidEmulator in machines) add(Need.VirtualEmulator)
         if (Machine.AndroidEmulatorOnAir in machines) addAll(listOf(Need.EmulatorOnAir, Need.Controller, Need.Python))
         if (Machine.AndroidHardware in machines) add(Need.AndroidHardware)
         if (Machine.Mac in machines) add(Need.Mac)
+        if (Machine.IosOnMac in machines) addAll(listOf(Need.Mac, Need.IosOnMac))
         if (Machine.Chrome in machines) add(Need.Chrome)
         if (peer.isBumble) add(Need.Python)
         if (peer == Peer.BumbleOnAir) add(if (Need.EmulatorOnAir in this) Need.PeerController else Need.Controller)
@@ -157,15 +176,16 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
             else -> kalugaPeerCommand(settings)
         }
         val serial = settings.androidSerial
+        val withIos = if (Need.IosOnMac in needs) command.withEnvironment(requireNotNull(settings.ios).environment) else command
         val named = when {
-            serial == null -> command
+            serial == null -> withIos
 
-            Need.EmulatorOnAir !in needs -> command.withEnvironment("ANDROID_SERIAL" to serial)
+            Need.EmulatorOnAir !in needs -> withIos.withEnvironment("ANDROID_SERIAL" to serial)
 
             // The bridge runner names the emulator in ANDROID_SERIAL, so the other Android device is named apart.
-            machine == Machine.AndroidHardware -> command.withEnvironment("SCENARIOS_SERIAL" to serial)
+            machine == Machine.AndroidHardware -> withIos.withEnvironment("SCENARIOS_SERIAL" to serial)
 
-            else -> command.withEnvironment("PLAYER_SERIAL" to serial)
+            else -> withIos.withEnvironment("PLAYER_SERIAL" to serial)
         }
         return if (Need.EmulatorOnAir in needs) bridged(named, settings) else named
     }
@@ -192,13 +212,16 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
         }
         val controller = if (Need.PeerController in needs) settings.peerController else settings.controller
         val transport = if (peer == Peer.BumbleOnAir) listOf("--transport", requireNotNull(controller)) else emptyList()
-        val scenarios = if (machine == Machine.Mac) {
-            listOf(settings.testBinary, "--ktest_filter=${testBinaryFilter(settings.scenarioClass)}")
-        } else {
-            listOf(settings.gradlew, ":bluetooth:fixtures:connectedAndroidDeviceTest") +
-                instrumentationArguments(settings.scenarioClass).map { (name, value) -> "-Pandroid.testInstrumentationRunnerArguments.$name=$value" }
+        val scenarios = when (machine) {
+            Machine.Mac -> listOf(settings.testBinary, "--ktest_filter=${testBinaryFilter(settings.scenarioClass)}")
+
+            Machine.IosOnMac -> listOf("${settings.repository}/script/run_bluetooth_ios_tests.sh", testBinaryFilter(settings.scenarioClass))
+
+            else ->
+                listOf(settings.gradlew, ":bluetooth:fixtures:connectedAndroidDeviceTest") +
+                    instrumentationArguments(settings.scenarioClass).map { (name, value) -> "-Pandroid.testInstrumentationRunnerArguments.$name=$value" }
         }
-        val switches = if (machine == Machine.Mac) {
+        val switches = if (!machine.isAndroid) {
             listOfNotNull(
                 ("KALUGA_BLUETOOTH_TEST_PERIPHERAL" to "true").takeIf { sides.client },
                 ("KALUGA_BLUETOOTH_TEST_CENTRAL" to "true").takeIf { sides.server },
@@ -234,13 +257,20 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
     private fun kalugaPeerCommand(settings: ScenarioSettings) = ScenarioCommand(
         listOfNotNull(
             "${settings.repository}/script/run_bluetooth_kaluga_peer_scenarios.sh",
-            *(if (machine.isAndroid && peer.kalugaOn!!.isAndroid) arrayOf("--player", "android") else emptyArray()),
+            // Unless told otherwise, the script plays the peer of scenarios on Android in the macOS test binary.
+            *(if (machine.isAndroid && peer.kalugaOn != Machine.Mac) arrayOf("--player", scriptEnd(peer.kalugaOn!!)) else emptyArray()),
             if (sides.client) "client" else "server",
-            if (machine.isAndroid) "android" else "macos",
+            scriptEnd(machine),
             settings.scenarioClass,
         ),
         mapOf("GRADLEW" to settings.gradlew, "ADB" to settings.adb, "OUT" to settings.logs, "KEXE" to settings.testBinary),
     )
+
+    private fun scriptEnd(machine: Machine) = when {
+        machine.isAndroid -> "android"
+        machine == Machine.IosOnMac -> "ios"
+        else -> "macos"
+    }
 
     fun instrumentationArguments(scenarioClass: String?): Map<String, String> = buildMap {
         if (sides.client) put("netsimPeripheral", "true")
@@ -264,10 +294,10 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
     companion object {
         /**
          * Whether [peer] can play against scenarios on [machine]: on the same radio, as the Python peers on the virtual
-         * radio reach only the emulator there and Chrome's simulated peripheral only Chrome, and kaluga on another machine
-         * than the scenarios', as this Mac, the one emulator and one Android device each run one end.
+         * radio reach only the emulator there and Chrome's simulated peripheral only Chrome, and kaluga on another
+         * Bluetooth controller than the scenarios', as this Mac, the one emulator and one Android device each run one end.
          */
-        fun possible(machine: Machine, peer: Peer): Boolean = machine.radio == peer.radio && peer.kalugaOn != machine
+        fun possible(machine: Machine, peer: Peer): Boolean = machine.radio == peer.radio && !machine.sharesControllerWith(peer.kalugaOn)
 
         /**
          * Both Python peers run at once only on the virtual radio: on the air a controller carries one, and a kaluga peer
@@ -302,10 +332,23 @@ data class ScenarioSettings(
     val chrome: String? = null,
     val chromeDebugPort: Int? = null,
     val webTarget: String = "js",
+    val ios: IosSettings? = null,
 )
+
+/** Where and as what the iOS host app runs: [destination] is the UDID of the device, or of this Mac to run it there. */
+data class IosSettings(val destination: String, val team: String, val bundleId: String, val derivedData: String) {
+    val environment: Map<String, String> get() = mapOf(
+        "IOS_DESTINATION" to destination,
+        "IOS_TEAM" to team,
+        "IOS_BUNDLE_ID" to bundleId,
+        "IOS_DERIVED_DATA" to derivedData,
+    )
+}
 
 data class ScenarioCommand(val commandLine: List<String>, val environment: Map<String, String>) {
     fun withEnvironment(variable: Pair<String, String>) = copy(environment = environment + variable)
+
+    fun withEnvironment(variables: Map<String, String>) = copy(environment = environment + variables)
 }
 
 /** The browser test task of the web fixtures for [webTarget], as `-P${ScenarioProperties.WEB_TARGET}` gives it. */

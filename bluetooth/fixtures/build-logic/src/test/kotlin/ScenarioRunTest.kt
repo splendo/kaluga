@@ -62,6 +62,10 @@ class ScenarioRunTest {
                     "macClientScenariosWithAndroidHardware",
                     "macServerScenariosWithAndroidHardware",
                     "chromeClientScenariosWithChromeSimulated",
+                    "iosOnMacClientScenariosWithBumbleOnAir",
+                    "iosOnMacServerScenariosWithBumbleOnAir",
+                    "iosOnMacClientScenariosWithAndroidEmulator",
+                    "androidHardwareServerScenariosWithIosOnMac",
                 ),
             ),
         )
@@ -70,7 +74,7 @@ class ScenarioRunTest {
     @Test
     fun documentsEveryTask() {
         val readme = File("../README.md").readText()
-        val documented = Regex("""\b(?:androidEmulator|androidEmulatorOnAir|androidHardware|mac|chrome)(?:Client|Server)?ScenariosWith[A-Za-z]+""")
+        val documented = Regex("""\b(?:androidEmulator|androidEmulatorOnAir|androidHardware|mac|iosOnMac|chrome)(?:Client|Server)?ScenariosWith[A-Za-z]+""")
             .findAll(readme).map { it.value }.toSet()
         assertEquals(ScenarioRun.all.map { it.taskName }.toSet(), documented)
     }
@@ -100,6 +104,44 @@ class ScenarioRunTest {
         assertEquals(setOf(Need.VirtualEmulator, Need.Python), ScenarioRun(Machine.AndroidEmulator, Sides.Both, Peer.BumbleVirtual).needs)
         assertEquals(AndroidKind.Hardware, ScenarioRun(Machine.AndroidEmulatorOnAir, Sides.Client, Peer.AndroidHardware).attachedAndroid)
         assertNull(ScenarioRun(Machine.AndroidEmulatorOnAir, Sides.Client, Peer.Mac).attachedAndroid)
+    }
+
+    @Test
+    fun keepsTheMacAndTheIosRunsOnItApart() {
+        assertFalse(ScenarioRun.possible(Machine.Mac, Peer.IosOnMac))
+        assertFalse(ScenarioRun.possible(Machine.IosOnMac, Peer.Mac))
+        assertFalse(ScenarioRun.possible(Machine.IosOnMac, Peer.IosOnMac))
+        assertFalse(ScenarioRun.possible(Machine.IosOnMac, Peer.BumbleVirtual))
+        assertTrue(ScenarioRun.possible(Machine.IosOnMac, Peer.AndroidEmulator))
+        assertTrue(ScenarioRun.possible(Machine.AndroidHardware, Peer.IosOnMac))
+        assertEquals(
+            setOf(Need.Mac, Need.IosOnMac, Need.Python, Need.Controller),
+            ScenarioRun(Machine.IosOnMac, Sides.Client, Peer.BumbleOnAir).needs,
+        )
+        assertEquals(listOf(Machine.AndroidEmulatorOnAir, Machine.IosOnMac), ScenarioRun(Machine.AndroidEmulatorOnAir, Sides.Server, Peer.IosOnMac).machines)
+    }
+
+    @Test
+    fun runsTheTestsOfTheIosHostApp() {
+        val ios = IosSettings(destination = "0000-MAC", team = "TEAM", bundleId = "com.example.host", derivedData = "/kaluga/build/ios")
+        val command = ScenarioRun(Machine.IosOnMac, Sides.Client, Peer.BumbleOnAir).command(settings.copy(ios = ios))
+        assertEquals(
+            listOf(
+                "--",
+                "/kaluga/script/run_bluetooth_ios_tests.sh",
+                "com.splendo.kaluga.bluetooth.fixtures.Peripheral*-com.splendo.kaluga.bluetooth.fixtures.PeripheralErrorResponseTest.insufficientAuthenticationOn*",
+            ),
+            command.commandLine.dropWhile { it != "--" },
+        )
+        assertEquals("true", command.environment["KALUGA_BLUETOOTH_TEST_PERIPHERAL"])
+        assertEquals("0000-MAC", command.environment["IOS_DESTINATION"])
+        assertEquals("com.example.host", command.environment["IOS_BUNDLE_ID"])
+        val player = ScenarioRun(Machine.AndroidHardware, Sides.Client, Peer.IosOnMac).command(settings.copy(ios = ios, androidSerial = "R5"))
+        assertEquals(listOf("/kaluga/script/run_bluetooth_kaluga_peer_scenarios.sh", "--player", "ios", "client", "android"), player.commandLine)
+        assertEquals("TEAM", player.environment["IOS_TEAM"])
+        val onAir = ScenarioRun(Machine.IosOnMac, Sides.Server, Peer.AndroidEmulator).command(settings.copy(ios = ios))
+        assertEquals(listOf("--", "/kaluga/script/run_bluetooth_kaluga_peer_scenarios.sh", "server", "ios"), onAir.commandLine.dropWhile { it != "--" })
+        assertEquals("/kaluga/build/ios", onAir.environment["IOS_DERIVED_DATA"])
     }
 
     @Test
@@ -294,5 +336,7 @@ class ScenarioRunTest {
         assertNull(macBluetoothOn(""))
         assertEquals("/dev/cu.usbmodem1", controllerDeviceFile("serial:/dev/cu.usbmodem1,1000000"))
         assertNull(controllerDeviceFile("tcp-client:127.0.0.1:1234"))
+        assertEquals("00008103-000A1B2C3D4E5F60", provisioningUdid("      Chip: Apple M4 Pro\n      Provisioning UDID: 00008103-000A1B2C3D4E5F60\n"))
+        assertNull(provisioningUdid("      Chip: Apple M4 Pro\n"))
     }
 }

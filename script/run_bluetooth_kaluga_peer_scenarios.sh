@@ -1,23 +1,26 @@
 #!/bin/bash
 # Runs the client or the server scenarios of the Bluetooth fixtures over the air between two devices, with kaluga on the
-# other end playing the scenarios' peer in place of the bumble script. Each end is this Mac or an Android device:
+# other end playing the scenarios' peer in place of the bumble script. Each end is this Mac, through the macOS test binary
+# (macos) or the iOS host app (ios), or an Android device:
 #   client android: the client scenarios on Android, this Mac plays the test peripheral (KalugaTestPeripheral)
 #   client macos:   the client scenarios on this Mac, Android plays the test peripheral
 #   server android: the server scenarios on Android, this Mac plays the test central (KalugaTestCentral)
 #   server macos:   the server scenarios on this Mac, Android plays the test central
-# and with --player android and the scenarios on android, a second Android device plays the peer.
+# and the same with ios for macos. With --player android and the scenarios on android, a second Android device plays the
+# peer; with --player ios and the scenarios on android, the iOS host app on this Mac does.
 #
 # Needs the devices in radio range of each other with Bluetooth on, and for this Mac Bluetooth permission for the app
-# this runs in, which the macOS test binary inherits. The player starts first; the scenarios start once it logs that it
-# plays. A player on this Mac is stopped when the scenarios are done, one on Android stops after a minute without
-# requests; both stop when this script is interrupted. Logs go to OUT. Exits non-zero when the scenarios or the Android
-# player failed.
+# this runs in, which the macOS test binary inherits, or for the iOS host app. The player starts first; the scenarios
+# start once it logs that it plays. A player on this Mac is stopped when the scenarios are done, one on Android stops
+# after a minute without requests; both stop when this script is interrupted. Logs go to OUT. Exits non-zero when the
+# scenarios or the Android player failed.
 #
-# Usage: script/run_bluetooth_kaluga_peer_scenarios.sh [--player android|macos] client|server android|macos [scenario test class]
-#   --player  where the peer is played; by default the end the scenarios do not run on
+# Usage: script/run_bluetooth_kaluga_peer_scenarios.sh [--player android|macos|ios] client|server android|macos|ios [scenario test class]
+#   --player  where the peer is played; by default the end the scenarios do not run on, this Mac's macOS test binary for
+#             scenarios on Android
 # Environment: GRADLEW (./gradlew), ADB (adb), OUT (build/bluetooth-kaluga-peer), KEXE (the macOS test binary, which
 # the script links unless KEXE names it), SCENARIOS_SERIAL and PLAYER_SERIAL (the adb serials of the Android devices that
-# run the scenarios and play the peer, by default ANDROID_SERIAL)
+# run the scenarios and play the peer, by default ANDROID_SERIAL), and for ios those of script/run_bluetooth_ios_tests.sh
 set -uo pipefail
 
 PLAYER_ON=""
@@ -31,7 +34,7 @@ CLASS="${3:-}"
 if [ -z "$PLAYER_ON" ]; then
   if [ "$SCENARIOS_ON" = android ]; then PLAYER_ON=macos; else PLAYER_ON=android; fi
 fi
-if [ "$SCENARIOS_ON" = macos ] && [ "$PLAYER_ON" = macos ]; then
+if [ "$SCENARIOS_ON" != android ] && [ "$PLAYER_ON" != android ]; then
   echo "this Mac cannot play the peer of its own scenarios"
   exit 2
 fi
@@ -109,8 +112,14 @@ if [ "$SCENARIOS_ON" = android ]; then
   PIDS+=("$!")
 fi
 
+IOS_TESTS=script/run_bluetooth_ios_tests.sh
 if [ "$PLAYER_ON" = macos ]; then
   env "$PLAYER_VARIABLE=true" "$KEXE" --ktest_filter="$PLAYER_CLASS.*" > "$LOG_PREFIX-player.log" 2>&1 &
+  PLAYER=$!
+  PIDS+=("$PLAYER")
+  await_ready "$LOG_PREFIX-player.log" "$PLAYER" || exit 1
+elif [ "$PLAYER_ON" = ios ]; then
+  env "$PLAYER_VARIABLE=true" "$IOS_TESTS" "$PLAYER_CLASS.*" > "$LOG_PREFIX-player.log" 2>&1 &
   PLAYER=$!
   PIDS+=("$PLAYER")
   await_ready "$LOG_PREFIX-player.log" "$PLAYER" || exit 1
@@ -139,14 +148,18 @@ if [ "$SCENARIOS_ON" = android ]; then
     "-Pandroid.testInstrumentationRunnerArguments.playerOn=$PLAYER_ON" ${FILTER[@]+"${FILTER[@]}"} &
 else
   [ -n "$CLASS" ] && SCENARIO_FILTER="$CLASS.*"
-  env "$SCENARIO_VARIABLE=kaluga" "$KEXE" --ktest_filter="$SCENARIO_FILTER" > >(tee "$LOG_PREFIX-scenarios.log") 2>&1 &
+  if [ "$SCENARIOS_ON" = ios ]; then
+    env "$SCENARIO_VARIABLE=kaluga" "$IOS_TESTS" "$SCENARIO_FILTER" > >(tee "$LOG_PREFIX-scenarios.log") 2>&1 &
+  else
+    env "$SCENARIO_VARIABLE=kaluga" "$KEXE" --ktest_filter="$SCENARIO_FILTER" > >(tee "$LOG_PREFIX-scenarios.log") 2>&1 &
+  fi
 fi
 SCENARIOS=$!
 PIDS+=("$SCENARIOS")
 wait "$SCENARIOS"
 STATUS=$?
 
-if [ "$PLAYER_ON" = macos ]; then
+if [ "$PLAYER_ON" != android ]; then
   kill "$PLAYER" 2>/dev/null
   PLAYER_STATUS=0
 else

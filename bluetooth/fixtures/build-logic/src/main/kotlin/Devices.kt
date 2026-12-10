@@ -68,3 +68,9 @@ fun macBluetoothOn(systemProfiler: String): Boolean? = Regex("""^\s*(?:State|Blu
 fun controllerDeviceFile(controller: String): String? = controller.takeIf { it.startsWith("serial:") }
     ?.removePrefix("serial:")
     ?.substringBefore(',')
+
+/** The UDID by which Xcode knows this Mac as a destination, as `system_profiler SPHardwareDataType` reports it. */
+fun provisioningUdid(systemProfiler: String): String? = Regex("""^\s*Provisioning UDID: (\S+)\s*$""", RegexOption.MULTILINE)
+    .find(systemProfiler)
+    ?.groupValues
+    ?.get(1)

@@ -47,6 +47,7 @@ class BluetoothScenariosPlugin : Plugin<Project> {
     override fun apply(project: Project) = with(project) {
         val extension = extensions.create<BluetoothScenariosExtension>("bluetoothScenarios")
         val linkTestBinary = tasks.named { it == "linkDebugTestMacosArm64" }
+        val linkIosFramework = tasks.named { it == "linkDebugFrameworkIosArm64" }
         ScenarioRun.all.forEach { run ->
             tasks.register<BluetoothScenarios>(run.taskName) {
                 group = "Bluetooth scenarios"
@@ -60,13 +61,17 @@ class BluetoothScenariosPlugin : Plugin<Project> {
                 androidSerial.set(providers.gradleProperty(ScenarioProperties.ANDROID_SERIAL))
                 chrome.set(providers.gradleProperty(ScenarioProperties.CHROME))
                 webTarget.set(providers.gradleProperty(ScenarioProperties.WEB_TARGET).orElse("js"))
+                iosTeam.set(providers.gradleProperty(ScenarioProperties.IOS_TEAM))
+                iosBundleId.set(providers.gradleProperty(ScenarioProperties.IOS_BUNDLE_ID))
+                iosDerivedData.set(layout.buildDirectory.dir("ios"))
                 schema.set(layout.projectDirectory.file("python/bytes-layouts.json"))
                 adb.set(extension.adb.map { it.asFile.path }.orElse("adb"))
                 emulator.set(extension.emulator.map { it.asFile.path }.orElse("emulator"))
                 repository.set(isolated.rootProject.projectDirectory)
                 testBinary.set(layout.buildDirectory.file("bin/macosArm64/debugTest/test.kexe"))
                 logs.set(layout.buildDirectory.dir("bluetooth-scenarios/${run.taskName}"))
-                if (Need.Mac in run.needs) dependsOn(linkTestBinary)
+                if (Machine.Mac in run.machines) dependsOn(linkTestBinary)
+                if (Machine.IosOnMac in run.machines) dependsOn(linkIosFramework)
             }
         }
     }
@@ -97,6 +102,14 @@ abstract class BluetoothScenarios : DefaultTask() {
     abstract val chrome: Property<String>
 
     @get:Input abstract val webTarget: Property<String>
+
+    @get:Input @get:Optional
+    abstract val iosTeam: Property<String>
+
+    @get:Input @get:Optional
+    abstract val iosBundleId: Property<String>
+
+    @get:Internal abstract val iosDerivedData: DirectoryProperty
 
     @get:Internal abstract val schema: RegularFileProperty
 
@@ -131,6 +144,7 @@ abstract class BluetoothScenarios : DefaultTask() {
         }
         if (Need.Python in needs) checkPython()
         if (Need.Mac in needs) checkMac()
+        val ios = if (Need.IosOnMac in needs) iosOnMac() else null
         if (Need.Chrome in needs) checkChrome()
         val serial = run.attachedAndroid?.let { android ->
             chooseAndroidDevice(android, parseAdbDevices(adb("devices")), androidSerial.orNull) { serial ->
@@ -164,6 +178,7 @@ abstract class BluetoothScenarios : DefaultTask() {
                 chrome = chrome.orNull,
                 chromeDebugPort = chromeDebugPort,
                 webTarget = webTarget.get(),
+                ios = ios,
             ),
         )
         // The page server waits for the Chrome that the browser tests start, and serves it while they run.
@@ -236,6 +251,18 @@ abstract class BluetoothScenarios : DefaultTask() {
         val output = ByteArrayOutputStream()
         exec("system_profiler", "SPBluetoothDataType") { standardOutput = output }
         if (macBluetoothOn(output.toString()) == false) throw GradleException("Bluetooth is off on this Mac")
+    }
+
+    private fun iosOnMac(): IosSettings {
+        fun required(property: Property<String>, name: String, what: String) = property.orNull
+            ?: throw GradleException("${scenarioRun.get().taskName} signs the iOS host app for $what: pass -P$name")
+        val team = required(iosTeam, ScenarioProperties.IOS_TEAM, "a development team, the team id Xcode is signed in to")
+        val bundleId = required(iosBundleId, ScenarioProperties.IOS_BUNDLE_ID, "a bundle id of that team, under which its tests get the id <bundle id>.tests")
+        val output = ByteArrayOutputStream()
+        exec("system_profiler", "SPHardwareDataType") { standardOutput = output }
+        val udid = provisioningUdid(output.toString())
+            ?: throw GradleException("system_profiler SPHardwareDataType names no Provisioning UDID, the destination of this Mac as an iOS device")
+        return IosSettings(destination = udid, team = team, bundleId = bundleId, derivedData = iosDerivedData.get().asFile.path)
     }
 
     private fun adb(vararg arguments: String): String {
