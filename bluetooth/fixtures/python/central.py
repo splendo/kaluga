@@ -102,6 +102,10 @@ class Central:
             await Session(connection).serve()
 
 
+class SetupFailed(Exception):
+    """A session that cannot start, for a reason the log gives as it is."""
+
+
 class Session:
     def __init__(self, connection: Connection):
         self.connection = connection
@@ -127,13 +131,16 @@ class Session:
             await self.peer.discover_characteristics()
             self.result = self.characteristic(RESULT)
             control = self.characteristic(CONTROL)
+            missing = [name for name, found in (("control", control), ("result", self.result)) if found is None]
+            if missing:
+                raise SetupFailed(f"found no {' or '.join(missing)} characteristic on the server, which may have advertised before it added its service")
             await self.peer.subscribe(control, lambda value: self.instructions.put_nowait(bytes(value)))
             log("subscribed to the control characteristic")
             await self.client.write_value(self.result, CONTROL_PROTOCOL.encode("Report", {"type": "Ready"}), with_response=True)
             log("ready")
         # A link that fails as it is set up (0x3E) cancels the pending request, which raises CancelledError here.
         except (Exception, asyncio.CancelledError) as error:
-            log(f"setting up the session failed: {error!r}")
+            log(f"setting up the session failed: {error if isinstance(error, SetupFailed) else repr(error)}")
             await self.disconnect()
             await self.ended
             return
