@@ -1,5 +1,7 @@
 name: macOS Bluetooth on a virtual controller
-on: workflow_dispatch
+on:
+  push:
+    branches: ["feature/macos-virtual-push"]
 
 # Brings bluetoothd up on a software HCI transport (Bumble over two FIFOs) on a hosted
 # macOS runner, with no reboot, then runs a CoreBluetooth probe against a Bumble peripheral.
