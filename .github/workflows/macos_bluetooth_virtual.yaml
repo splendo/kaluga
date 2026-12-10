@@ -1,0 +1,109 @@
+name: macOS Bluetooth on a virtual controller
+on: workflow_dispatch
+
+# Brings bluetoothd up on a software HCI transport (Bumble over two FIFOs) on a hosted
+# macOS runner, with no reboot, then runs a CoreBluetooth probe against a Bumble peripheral.
+# The bt-transport-override=10 selection is delivered by a DYLD-inserted poke dylib whose
+# two global addresses are derived per runner from that runner's own /usr/sbin/bluetoothd
+# (derive_offsets.py) -- nothing is baked to one OS build. See .github/bt-virtual/ and the
+# lab notes for the mechanism. Dispatch-only; arm64e runners only.
+
+jobs:
+  virtual-bt:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-latest, xcode-27]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      PREFIX: /tmp/bthci
+      PERIPHERAL: BumbleLab
+      BT: .github/bt-virtual
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Runner posture
+        run: |
+          sw_vers; uname -m; csrutil status || true
+          echo "slices:"; lipo -archs /usr/sbin/bluetoothd || file /usr/sbin/bluetoothd
+          if ! lipo -archs /usr/sbin/bluetoothd | grep -qw arm64e; then
+            echo "::error::bluetoothd has no arm64e slice; the virtual-adapter technique is arm64e-only"
+            exit 1
+          fi
+
+      - name: Python env (bumble + capstone)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" -q install --upgrade pip
+          "$RUNNER_TEMP/venv/bin/pip" -q install 'bumble==0.0.236' capstone
+
+      - name: Derive the poke offsets from this runner's bluetoothd
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" "$BT/derive_offsets.py" /usr/sbin/bluetoothd
+          "$RUNNER_TEMP/venv/bin/python" "$BT/derive_offsets.py" /usr/sbin/bluetoothd --sh \
+            | tee "$RUNNER_TEMP/offsets.sh"
+          grep -q '^CACHED_FA=0x' "$RUNNER_TEMP/offsets.sh"
+          grep -q '^PRED_FA=0x'   "$RUNNER_TEMP/offsets.sh"
+
+      - name: Build poke dylib, probe, disclaim
+        run: |
+          . "$RUNNER_TEMP/offsets.sh"
+          echo "poke with CACHED_FA=$CACHED_FA PRED_FA=$PRED_FA"
+          cc -arch arm64e -dynamiclib "-DCACHED_FA=$CACHED_FA" "-DPRED_FA=$PRED_FA" \
+             -o "$RUNNER_TEMP/poke.dylib" "$BT/btvirt_poke_ci.c"
+          codesign -s - -f "$RUNNER_TEMP/poke.dylib"
+          cc -o "$RUNNER_TEMP/disclaim" "$BT/disclaim.c"
+          swiftc -O -o "$RUNNER_TEMP/cbprobe" "$BT/cbprobe.swift"
+          codesign -s - -f --identifier lab.cbprobe "$RUNNER_TEMP/cbprobe"
+
+      - name: Grant Bluetooth TCC to the probe
+        run: sudo "$BT/tcc-grant.sh" "$RUNNER_TEMP/cbprobe"
+
+      - name: Start the Bumble controller + peripheral
+        run: |
+          rm -f "$PREFIX-in" "$PREFIX-out"
+          nohup "$RUNNER_TEMP/venv/bin/python" -u "$BT/fifo_controller.py" "$PREFIX" \
+            --peripheral "$PERIPHERAL" > "$RUNNER_TEMP/ctrl.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/ctrl.pid"
+          for _ in $(seq 1 20); do [ -p "$PREFIX-in" ] && [ -p "$PREFIX-out" ] && break; sleep 0.5; done
+          if ! { [ -p "$PREFIX-in" ] && [ -p "$PREFIX-out" ]; }; then
+            echo "::error::controller never created the FIFOs"; cat "$RUNNER_TEMP/ctrl.log"; exit 1
+          fi
+
+      - name: Poke bluetoothd onto the virtual transport and probe
+        run: |
+          sudo launchctl setenv BT_HCI_TRANSPORT "VIRT:VIRT:$PREFIX"
+          sudo launchctl setenv DYLD_INSERT_LIBRARIES "$RUNNER_TEMP/poke.dylib"
+          sudo launchctl kickstart -k system/com.apple.bluetoothd
+          sleep 6
+          set +e
+          "$RUNNER_TEMP/disclaim" "$RUNNER_TEMP/cbprobe" 30 "$PERIPHERAL" | tee "$RUNNER_TEMP/probe.log"
+          probe_rc=${PIPESTATUS[0]}
+          echo "probe_rc=$probe_rc"
+          echo "$probe_rc" > "$RUNNER_TEMP/probe.rc"
+
+      - name: Smoke test
+        run: |
+          echo "== bluetoothd log =="
+          sudo log show --last 3m --info --debug --predicate 'process == "bluetoothd"' \
+            | grep -iE 'BTVCPOKE|chipset|skipping chip init|Powering on|VirtualCTRL|transport' \
+            | tee "$RUNNER_TEMP/btd.log" || true
+          fail=0
+          grep -q 'BTVCPOKE' "$RUNNER_TEMP/btd.log" || { echo "::error::poke dylib never ran in bluetoothd (no BTVCPOKE)"; fail=1; }
+          grep -q 'state=poweredOn' "$RUNNER_TEMP/probe.log" || { echo "::error::CoreBluetooth never reached poweredOn"; fail=1; }
+          grep -q '^\[.*\] READ ' "$RUNNER_TEMP/probe.log" || { echo "::error::probe did not read a characteristic"; fail=1; }
+          [ "$(cat "$RUNNER_TEMP/probe.rc")" = "0" ] || { echo "::error::cbprobe exited non-zero"; fail=1; }
+          if [ "$fail" != "0" ]; then
+            echo "---- controller log ----"; cat "$RUNNER_TEMP/ctrl.log" || true
+            echo "---- probe log ----";      cat "$RUNNER_TEMP/probe.log" || true
+            exit 1
+          fi
+          echo "virtual CoreBluetooth round-trip OK"
+
+      - name: Cleanup
+        if: always()
+        run: |
+          sudo launchctl unsetenv DYLD_INSERT_LIBRARIES || true
+          sudo launchctl unsetenv BT_HCI_TRANSPORT || true
+          [ -f "$RUNNER_TEMP/ctrl.pid" ] && kill "$(cat "$RUNNER_TEMP/ctrl.pid")" 2>/dev/null || true
