@@ -31,6 +31,11 @@ kaluga {
             }
         }
     }
+    // Linked into the unit tests of the iOS host app, ios/ScenarioHost.xcodeproj.
+    appleFramework {
+        baseName = "BluetoothFixtures"
+        isStatic = true
+    }
 }
 
 bytes {

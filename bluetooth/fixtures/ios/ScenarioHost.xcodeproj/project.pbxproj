@@ -1,0 +1,218 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		5CE4A0000000000000000006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5CE4A0000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5CE4A0000000000000000010;
+			remoteInfo = ScenarioHost;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		5CE4A0000000000000000003 /* Host.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Host.xcconfig; sourceTree = "<group>"; };
+		5CE4A0000000000000000011 /* ScenarioHost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScenarioHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5CE4A0000000000000000021 /* ScenarioTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ScenarioTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		5CE4A0000000000000000012 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		5CE4A0000000000000000022 /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXGroup section */
+		5CE4A0000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				5CE4A0000000000000000003 /* Host.xcconfig */,
+				5CE4A0000000000000000012 /* App */,
+				5CE4A0000000000000000022 /* Tests */,
+				5CE4A0000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5CE4A0000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5CE4A0000000000000000011 /* ScenarioHost.app */,
+				5CE4A0000000000000000021 /* ScenarioTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		5CE4A0000000000000000010 /* ScenarioHost */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5CE4A0000000000000000013 /* Build configuration list for PBXNativeTarget "ScenarioHost" */;
+			buildPhases = (
+				5CE4A0000000000000000014 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5CE4A0000000000000000012 /* App */,
+			);
+			name = ScenarioHost;
+			productName = ScenarioHost;
+			productReference = 5CE4A0000000000000000011 /* ScenarioHost.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5CE4A0000000000000000020 /* ScenarioTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5CE4A0000000000000000023 /* Build configuration list for PBXNativeTarget "ScenarioTests" */;
+			buildPhases = (
+				5CE4A0000000000000000024 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5CE4A0000000000000000005 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				5CE4A0000000000000000022 /* Tests */,
+			);
+			name = ScenarioTests;
+			productName = ScenarioTests;
+			productReference = 5CE4A0000000000000000021 /* ScenarioTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5CE4A0000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					5CE4A0000000000000000020 = {
+						TestTargetID = 5CE4A0000000000000000010;
+					};
+				};
+			};
+			buildConfigurationList = 5CE4A0000000000000000007 /* Build configuration list for PBXProject "ScenarioHost" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 5CE4A0000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5CE4A0000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5CE4A0000000000000000010 /* ScenarioHost */,
+				5CE4A0000000000000000020 /* ScenarioTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5CE4A0000000000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5CE4A0000000000000000024 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5CE4A0000000000000000005 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5CE4A0000000000000000010 /* ScenarioHost */;
+			targetProxy = 5CE4A0000000000000000006 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		5CE4A0000000000000000008 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5CE4A0000000000000000003 /* Host.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		5CE4A0000000000000000018 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_KEY_CFBundleDisplayName = "Kaluga Bluetooth scenarios";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Runs kaluga's Bluetooth scenarios against a test peer.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KALUGA_SCENARIOS_BUNDLE_ID)";
+			};
+			name = Debug;
+		};
+		5CE4A0000000000000000028 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]" = "$(PROJECT_DIR)/../build/bin/iosArm64/debugFramework";
+				"FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*]" = "$(PROJECT_DIR)/../build/bin/iosSimulatorArm64/debugFramework";
+				INFOPLIST_KEY_NSPrincipalClass = ScenarioRegistrar;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(KALUGA_SCENARIOS_BUNDLE_ID).tests";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ScenarioHost.app/ScenarioHost";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5CE4A0000000000000000007 /* Build configuration list for PBXProject "ScenarioHost" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5CE4A0000000000000000008 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5CE4A0000000000000000013 /* Build configuration list for PBXNativeTarget "ScenarioHost" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5CE4A0000000000000000018 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5CE4A0000000000000000023 /* Build configuration list for PBXNativeTarget "ScenarioTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5CE4A0000000000000000028 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5CE4A0000000000000000001 /* Project object */;
+}
