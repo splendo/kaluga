@@ -1,0 +1,42 @@
+name: Pull bluetoothd from macOS runners
+on: workflow_dispatch
+
+jobs:
+  pull:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-latest, xcode-27]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - name: Record runner version info
+        run: |
+          {
+            echo "runner-label: ${{ matrix.runner }}"
+            echo "ImageVersion: ${ImageVersion:-unknown}"
+            echo "ImageOS: ${ImageOS:-unknown}"
+            echo "uname-m: $(uname -m)"
+            echo
+            echo "## sw_vers"
+            sw_vers
+            echo
+            echo "## csrutil status"
+            csrutil status || true
+            echo
+            echo "## bluetoothd slices"
+            file /usr/sbin/bluetoothd
+            lipo -archs /usr/sbin/bluetoothd || true
+          } | tee version-info.txt
+
+      - name: Copy bluetoothd
+        run: cp /usr/sbin/bluetoothd bluetoothd
+
+      - name: Upload binary and version info
+        uses: actions/upload-artifact@v7
+        with:
+          name: bluetoothd-${{ matrix.runner }}
+          path: |
+            bluetoothd
+            version-info.txt
+          retention-days: 1
