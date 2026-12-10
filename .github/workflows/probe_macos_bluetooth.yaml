@@ -18,18 +18,79 @@ jobs:
           section protection; csrutil status; csrutil authenticated-root status
           section sudo; sudo -n true && echo "passwordless sudo"
           section nvram; nvram boot-args; nvram -p | grep -i bluetooth
-          section "nvram write"
-          sudo nvram boot-args="bt-transport-override=10"
-          nvram boot-args
           section ioreg; ioreg -l | grep -iE 'bluetooth|marconi|BLTH' | head -20
           section "daemon at boot"
           log show --last 2h --info --debug --predicate 'process == "bluetoothd"' \
             | grep -iE 'transport|chipset|Virtual Machine|APPLE_VIRTUAL|VirtualCTRL|power state' | head -30
-          section "daemon with BT_HCI_TRANSPORT"
+          exit 0
+
+      - name: Does an adhoc dylib load into bluetoothd (AMFI enforcement)
+        run: |
+          set +e
+          section() { echo; echo "=== $1"; }
+
+          section "amfi state"
+          nvram boot-args
+          nvram boot-args 2>/dev/null | grep -iq amfi && echo "amfi present in boot-args" || echo "no amfi token in boot-args"
+
+          section "build an adhoc interpose dylib"
+          cat > /tmp/btinject.c <<'SRC'
+          #include <string.h>
+          #include <dlfcn.h>
+          #include <sys/sysctl.h>
+          #include <unistd.h>
+          #include <fcntl.h>
+          #include <os/log.h>
+          static void marker(const char *s){
+            os_log(OS_LOG_DEFAULT, "BTINJECT_MARKER %{public}s", s);
+            int fd=open("/tmp/btinject.log",O_WRONLY|O_CREAT|O_APPEND,0644);
+            if(fd>=0){write(fd,s,strlen(s));write(fd,"\n",1);close(fd);}
+          }
+          typedef int(*fn)(const char*,void*,size_t*,const void*,size_t);
+          static fn g_real=0;
+          __attribute__((constructor)) static void init(void){
+            g_real=(fn)dlsym(RTLD_NEXT,"sysctlbyname");
+            marker("constructor ran");
+          }
+          static int my_scbn(const char*name,void*oldp,size_t*oldlenp,const void*newp,size_t newlen){
+            if(name&&strcmp(name,"kern.bootargs")==0){
+              static const char inj[]="bt-transport-override=10"; size_t ilen=sizeof(inj);
+              marker("intercepted kern.bootargs");
+              if(oldp==0){ if(oldlenp)*oldlenp=ilen; return 0; }
+              size_t c=(*oldlenp<ilen)?*oldlenp:ilen; memcpy(oldp,inj,c); if(oldlenp)*oldlenp=ilen; return 0;
+            }
+            if(!g_real) return -1;
+            return g_real(name,oldp,oldlenp,newp,newlen);
+          }
+          typedef struct{const void*r;const void*o;}it_t;
+          __attribute__((used)) static const it_t it[] __attribute__((section("__DATA,__interpose")))={{(const void*)my_scbn,(const void*)sysctlbyname}};
+          SRC
+          clang -arch arm64e -dynamiclib -o /tmp/btinject.dylib /tmp/btinject.c
+          echo "compiled: $?"
+          codesign -s - -f /tmp/btinject.dylib
+          echo "signed: $?"
+          codesign -dvv /tmp/btinject.dylib 2>&1 | grep -iE 'Signature|flags|Identifier'
+
+          section "inject into bluetoothd and restart it"
+          rm -f /tmp/btinject.log
+          sudo launchctl setenv DYLD_INSERT_LIBRARIES /tmp/btinject.dylib
           sudo launchctl setenv BT_HCI_TRANSPORT VIRT:VIRT:/tmp/bthci
           sudo launchctl kickstart -k system/com.apple.bluetoothd
-          sleep 10
+          sleep 8
+
+          section "VERDICT inputs"
+          echo "-- marker file (constructor ran if present):"
+          cat /tmp/btinject.log 2>/dev/null || echo "(no marker file)"
+          echo "-- bluetoothd log for our marker and the VIRT path:"
           log show --last 1m --info --debug --predicate 'process == "bluetoothd"' \
-            | grep -iE 'transport|driver|chipset|Virtual Machine|VirtualCTRL|open' | head -30
-          section profiler; system_profiler SPBluetoothDataType
+            | grep -iE 'BTINJECT_MARKER|Searching for transport|VirtualCTRL|Transport is set to virtual|Virtual Machine|open\(' | head -20
+          echo "-- amfid log (refusal shows -423 / not valid):"
+          log show --last 1m --info --debug --predicate 'process == "amfid" OR process == "amfid.plugin"' \
+            | grep -iE 'btinject|not valid|-423|Code=' | head -20
+          echo "-- any -423 anywhere in the last minute:"
+          log show --last 1m --info --debug | grep -iE 'btinject.*not valid|Code=-423' | head -10
+
+          section cleanup
+          sudo launchctl unsetenv DYLD_INSERT_LIBRARIES
+          sudo launchctl unsetenv BT_HCI_TRANSPORT
           exit 0
