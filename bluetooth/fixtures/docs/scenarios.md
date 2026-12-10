@@ -184,8 +184,9 @@ The scenarios never touch the platform directly. They call `peripheralScenarioPl
 Android allows an app five scan starts in 30 seconds and then silently returns no results, so every Android scan start
 in the scenarios goes through a budget of four starts per 32 seconds. The Android device test manifest declares
 `BLUETOOTH_SCAN` with `neverForLocation`, without which the stack withholds scan results from an app lacking location
-permission. On Apple, a test process cannot answer the Bluetooth permission prompt, so it inherits the authorization of
-the app that starts it.
+permission. On macOS, a test process cannot answer the Bluetooth permission prompt, so it inherits the authorization of
+the app that starts it. The iOS host app is an app of its own: its first run asks, and its tests wait for the answer
+before the first scenario.
 
 **`stack`.** Where Android and CoreBluetooth answer a situation differently, a client scenario asserts each stack's own
 answer by switching on `platform.stack`, for example the result of an Insufficient Authentication error, a read past
@@ -250,10 +251,11 @@ A scenario is skipped when:
 The kaluga players skip unless the run is asked to play.
 
 A skip is a `ScenarioSkipped` that `run()` throws, which each host reports as it can. In the Android device tests it is
-a JUnit assumption failure, which the instrumentation report shows as skipped. The Apple test runner has no skipped
-state, so a skipped scenario prints `skipped: <reason>` and passes; read the output of an Apple run to see what actually
-ran. The browser test runner has none either: a skipped scenario logs `skipped <id>: <reason>` to the page's console and
-passes, and the scenario task lists them. The JVM host tests skip every scenario.
+a JUnit assumption failure, which the instrumentation report shows as skipped, and in the iOS host app an XCTest skip
+with its reason. The Kotlin/Native test runner of the Apple tests has no skipped state, so a skipped scenario prints
+`skipped: <reason>` and passes; read the output of a macOS run to see what actually ran. The browser test runner has
+none either: a skipped scenario logs `skipped <id>: <reason>` to the page's console and passes, and the scenario task
+lists them. The JVM host tests skip every scenario.
 
 The client scenarios share one session per run: it scans for the test peripheral once and reuses the device in every
 scenario, and every `connectAndDiscover` resets the peripheral. Each client scenario disconnects at the end and waits
@@ -302,8 +304,9 @@ No device scenario covers:
 - **Pairing and bonding.** The only pairing a scenario triggers is refused by the peripheral. No scenario pairs, bonds,
   reconnects to a bonded device or reads an encrypted characteristic. Android does not subscribe to Service Changed on
   a peripheral it is not bonded with, so `peripheral.py` sends that indication regardless.
-- **iOS, tvOS and watchOS devices.** The scenarios compile for the iOS test targets, but nothing runs them on a device;
-  the CoreBluetooth expectations come from macOS. The module has no tvOS or watchOS targets, as the server has none.
+- **iOS, tvOS and watchOS devices.** The iOS host app runs the iOS binary of the scenarios on a Mac, as an iPad app, where
+  CoreBluetooth and the radio are the Mac's; nothing runs them on an iOS device yet, so the CoreBluetooth expectations
+  still come from macOS. The module has no tvOS or watchOS targets, as the server has none.
 - **Web Bluetooth on a real adapter.** The client scenarios run in Chrome only against its simulated adapter, which has
   no radio, no ATT bearer and no MTU, cannot notify and gives the page one failure for every ATT error code, so most
   of them skip there. Nothing runs them with a real adapter behind Chrome, and nothing runs them in another
@@ -328,6 +331,7 @@ No device scenario covers:
 - Whether `peripheral.py` and `central.py` can share one HCI controller at the same time.
 - Which app macOS attributes Bluetooth authorization to when the tests run through a Gradle daemon started by another
   app, such as an IDE.
+- What iOS's own Bluetooth stack answers where the scenarios expect CoreBluetooth's answers on macOS.
 - Where the schema is exported on a host without the Apple targets, where Android is the module's only target: the
   schema check expects it among the resources of the Android KSP pass.
 - Whether Chrome's simulated adapter answers a connection refused with an HCI error and an advertisement-only device in

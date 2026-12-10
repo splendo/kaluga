@@ -4,7 +4,8 @@ Device scenarios for the [Bluetooth client and server](../): the client or the s
 stack, with a peer on the other end of the link that the scenario steers. The peer is a scripted
 [bumble](https://github.com/google/bumble) device on the Android emulator's virtual radio, the same script on a USB
 controller next to a Mac, or kaluga itself on a second device. The emulator can also leave its virtual radio for the
-air, through a bridge to a USB controller, and run the scenarios or play kaluga's part there. The client scenarios also
+air, through a bridge to a USB controller, and run the scenarios or play kaluga's part there. An iOS host app runs the
+scenarios as XCTest tests, on this Mac as it runs an iPad app, in place of an iOS device. The client scenarios also
 run in Chrome, with Web Bluetooth on the browser's simulated adapter, whose peripheral the build plays over Chrome's
 debugging connection.
 
@@ -12,8 +13,8 @@ This module is never published. It is a fixtures project (see the `fixtures` con
 gets no publishing plugin, no ABI dump check and no documentation, and only test configurations may depend on it.
 
 The scenarios are code in main source sets, so any host can run them: the module's own Android device tests and Apple
-tests run them, the browser tests of the [web fixtures](#the-web-fixtures) run the client scenarios, and an XCTest host
-could run the same scenarios later. The control protocols of the peers are `@BytesLayout`s, which the bytes code
+tests run them, the browser tests of the [web fixtures](#the-web-fixtures) run the client scenarios, and the unit tests
+of the [iOS host app](#the-ios-host-app) run them all from the registry. The control protocols of the peers are `@BytesLayout`s, which the bytes code
 generator turns into views and data classes and exports as the schema the Python peers read.
 [docs/scenarios.md](docs/scenarios.md) describes the peers, the protocols, the platform interface and every scenario.
 
@@ -32,8 +33,9 @@ scenarios reach the web through the web fixtures.
 | Emulator scenarios | Android emulator | `peripheral.py` / `central.py` on the emulator's netsim radio | yes |
 | Android hardware scenarios | an Android device, its own Bluetooth radio | `peripheral.py` / `central.py` on an HCI controller in radio range | no |
 | macOS scenarios | Apple Silicon Mac, its own Bluetooth radio | `peripheral.py` / `central.py` on an HCI controller in radio range | no |
+| iOS on Mac scenarios | the iOS host app on an Apple Silicon Mac, as an iPad app, the Mac's Bluetooth radio | `peripheral.py` / `central.py` on an HCI controller in radio range | no |
 | Android emulator on the air scenarios | Android emulator, its stack on an HCI controller through `bridge.py` | `peripheral.py` / `central.py` on a second HCI controller in radio range | no |
-| Kaluga-peer scenarios | two of: an Android device, the emulator on the air, a Mac, in radio range | kaluga: `KalugaTestPeripheral` or `KalugaTestCentral` on the other one | no |
+| Kaluga-peer scenarios | two of: an Android device, the emulator on the air, a Mac (macOS or the iOS host app), in radio range | kaluga: `KalugaTestPeripheral` or `KalugaTestCentral` on the other one | no |
 | Chrome scenarios | Chrome, Web Bluetooth on its simulated adapter (client scenarios only) | the test peripheral, a peripheral of that adapter played over Chrome's debugging connection | no |
 
 The host tests are the ordinary test source sets of `bluetooth/core`, `bluetooth/client` and `bluetooth/server`, plus
@@ -64,7 +66,7 @@ flowchart TB
   end
   subgraph mac["macOS scenarios (local)"]
     direction LR
-    B1["macOS test binary"] --- B2["CoreBluetooth"]
+    B1["macOS test binary, or the iOS host app"] --- B2["CoreBluetooth"]
     subgraph air1["the air"]
       direction LR
       B3(["Mac's radio"]) -. radio .- B4(["controller on a serial port"])
@@ -118,7 +120,12 @@ What each layer can and cannot show:
   does not run on CI.
 - **macOS scenarios** run the same scenarios on CoreBluetooth on a Mac, over the air against the same scripts. This is
   where the CoreBluetooth answers the scenarios expect are established. It needs hardware and does not run on CI. It
-  covers macOS only; nothing runs the scenarios on an iOS device.
+  covers macOS only; nothing runs the scenarios on an iOS device yet.
+- **iOS on Mac scenarios** run the iOS binary of the scenarios (`iosArm64`), unchanged, in the iOS host app on an Apple
+  Silicon Mac, which runs it as it runs an iPad app ("Designed for iPad"). They prove the host app, the framework, the
+  switches and the reports that a real iOS device will take, and kaluga's iOS build against CoreBluetooth. They do not
+  show iOS's Bluetooth stack: the app's CoreBluetooth is the Mac's, on the Mac's radio, so the answers equal those of the
+  macOS scenarios.
 - **Android emulator on the air scenarios** run the emulator's Android stack over a real radio: through a USB controller
   instead of netsim's virtual one, against the scripts on a second controller or against kaluga on the Mac or on
   Android hardware. They show what the radio does to the emulator's stack without a physical device. The controller is
@@ -157,6 +164,7 @@ bluetooth/fixtures/
     appleTest/               how an Apple test runs a scenario
     androidHostTest/         the protocol vectors, and a check that every scenario has its test
   web/                       the web fixtures: the client scenarios in a browser, see below
+  ios/                       the iOS host app: every scenario as an XCTest test, see below
 ```
 
 ```mermaid
@@ -168,12 +176,14 @@ flowchart TD
   tests["commonTest: a test per scenario"]
   device["androidDeviceTest: a skip is a JUnit assumption"]
   apple["appleTest: a skip prints and passes"]
+  xctest["ios/: the iOS host app, a skip is an XCTest skip"]
   host["androidHostTest: every scenario skips; vectors and wrapper check"]
   common --> gen
   common --> androidMain
   common --> appleMain
   androidMain --> device
   appleMain --> apple
+  appleMain --> xctest
   androidMain --> host
   tests --> device
   tests --> apple
@@ -237,6 +247,42 @@ bluetooth/fixtures/web/
 
 Without the switch, the browser tests and the Node tests of the web fixtures skip every scenario.
 
+### The iOS host app
+
+The iOS host app (`ios/`) runs every scenario and both kaluga players as an XCTest unit test, on an iOS device or on an
+Apple Silicon Mac, which runs the iOS app as it runs an iPad app. Kotlin/Native compiles no XCTest bundle, and its test
+binary for `iosArm64` is no app, so the scenarios reach XCTest through a framework: the module links its main source sets
+for iOS into the static framework `BluetoothFixtures`, which the unit tests of the app link.
+
+```
+bluetooth/fixtures/ios/
+  ScenarioHost.xcodeproj   the app ScenarioHost and its unit tests ScenarioTests, with the shared scheme ScenarioHost
+  Host.xcconfig            the settings of both; includes Signing.xcconfig, which git ignores, when it is there
+  App/                     the app: a window, and the Bluetooth usage description in its generated Info.plist
+  Tests/ScenarioTests.m    the tests, created from the registry when XCTest loads the bundle
+```
+
+The project is plain Xcode, checked in, and needs no generator: its targets take every file in `App/` and `Tests/`, so a
+new source file needs no change to the project. The search path of the framework follows the SDK, to the framework of
+`iosArm64` or of `iosSimulatorArm64` in the module's build directory. The simulator build only compiles: the simulator
+has no Bluetooth.
+
+The tests are not written out one by one, as the registry is the one list of the scenarios. `XCTestHost.tests` in
+`appleMain` lists each scenario as a test named as its test in `commonTest`, the class after the group and the method
+after the scenario, and the players as `KalugaTestPeripheralTest.playTheTestPeripheral` and
+`KalugaTestCentralTest.playTheTestCentral`, so a run reads the same as the Android and the macOS ones. The principal
+class of the test bundle, which XCTest creates before it looks for tests, creates a test class for each of those classes,
+with a method for each test. A method runs its test on a thread of its own and waits for it while XCTest keeps the main
+run loop going, which CoreBluetooth and kaluga need; a `ScenarioSkipped` becomes an XCTest skip with its reason, a
+failure an XCTest failure with the exception and its stack trace. The variable `KALUGA_BLUETOOTH_TEST_FILTER` selects the
+tests, in the syntax of the macOS test binary's `--ktest_filter`; xcodebuild's `-only-testing:ScenarioTests/<class>[/<test>]`
+works as well.
+
+`script/run_bluetooth_ios_tests.sh [filter]` runs the tests the way the macOS test binary runs: it hands every
+`KALUGA_BLUETOOTH_` variable of its environment to the tests (xcodebuild passes `TEST_RUNNER_<name>` to them as `<name>`),
+the filter as `KALUGA_BLUETOOTH_TEST_FILTER`, and signs for the team and the bundle id in its environment, the tests
+with `<bundle id>.tests`. The [scenario tasks](#the-scenario-tasks) with `IosOnMac` run it.
+
 ### Assertions
 
 The scenarios assert with `kotlin.test`, which the module has in its main source sets, as `bluetooth/test-utils` and
@@ -247,7 +293,7 @@ The scenarios assert with `kotlin.test`, which the module has in its main source
 
 Every switch is read when a scenario starts. On Android they are instrumentation arguments, passed to Gradle as
 `-Pandroid.testInstrumentationRunnerArguments.<name>=<value>`; on Apple they are environment variables of the test
-process.
+process, which reach the tests of the iOS host app as `TEST_RUNNER_<name>` in the environment of xcodebuild.
 
 | Android argument | Apple variable | Values | Effect |
 |---|---|---|---|
@@ -258,6 +304,7 @@ process.
 | (always on) | `KALUGA_BLUETOOTH_TEST_BEACON` | `true` | The scan scenarios may use the beacon, which needs a second controller for `peripheral.py` |
 | `playerOn` | (none: kaluga plays for this Mac only on Android) | `android`, anything else | With `android`, the kaluga test peripheral is on Android, which may advertise under a new address each time it starts advertising (a phone does, the emulator on the air does not), so the client scenarios scan for it again before each connection |
 | `class` | (use `--ktest_filter`) | a test class | Standard `AndroidJUnitRunner` argument: runs one class |
+| (none) | `KALUGA_BLUETOOTH_TEST_FILTER` | a `--ktest_filter` | The tests the iOS host app lists; all of them without it |
 
 In the browser tests of the web fixtures the one switch is `kalugaBluetooth.testPeripheral` in Karma's client
 configuration, which `web/karma.config.d/scenarios.js` sets from the variable `KALUGA_BLUETOOTH_TEST_PERIPHERAL` of the
@@ -292,6 +339,8 @@ Environment variables of the scripts:
 | `KEXE` | `script/run_bluetooth_kaluga_peer_scenarios.sh` | The linked macOS test binary; without it the script links the binary itself |
 | `SCENARIOS_SERIAL`, `PLAYER_SERIAL` | `script/run_bluetooth_kaluga_peer_scenarios.sh` | The adb serials of the Android devices that run the scenarios and play the peer (default `ANDROID_SERIAL`) |
 | `PYTHON`, `ADB`, `EMULATOR` | `script/run_with_bridged_emulator.sh` | The Python that runs the bridge, the `adb` and the `emulator` to use (defaults `python3`, `adb`, `emulator`) |
+| `IOS_DESTINATION`, `IOS_TEAM`, `IOS_BUNDLE_ID` | `script/run_bluetooth_ios_tests.sh`, also through `script/run_bluetooth_kaluga_peer_scenarios.sh` | The UDID of the device to run the iOS host app on (this Mac's is the Provisioning UDID `system_profiler SPHardwareDataType` lists), the team to sign for and the app's bundle id |
+| `IOS_DERIVED_DATA` | `script/run_bluetooth_ios_tests.sh` | xcodebuild's derived data (default `bluetooth/fixtures/build/ios`) |
 
 `script/start_netsim_devices.sh` also takes options: `--only peripheral` or `--only central` starts one peer,
 `--transport <transport>` starts it on that controller instead of the emulator's radio (the peripheral without a beacon),
@@ -457,6 +506,41 @@ link the binary with `./gradlew :bluetooth:fixtures:linkDebugTestMacosArm64`, an
 `--ktest_filter='com.splendo.kaluga.bluetooth.fixtures.PeripheralScanTest.*'`. Without `--beacon-transport`, the
 script tries to open its default beacon device on the netsim radio, which needs the emulator.
 
+### iOS on this Mac
+
+The iOS host app runs on this Mac's own Bluetooth, against the same peers as the macOS scenarios. You need:
+
+- what the [macOS scenarios](#macos-scenarios) need but the permission: an Apple Silicon Mac with Bluetooth on, and a
+  controller for the peer;
+- Xcode, signed in to a development team (Settings, Accounts), with this Mac registered as a device of that team.
+  Xcode registers it on the first run of an app on "My Mac (Designed for iPad)" with automatic signing, or a run of
+  xcodebuild with `-allowProvisioningDeviceRegistration`; the tasks do not register devices;
+- a bundle id for the app, `-Pbluetooth.ios.bundleId`: an App ID of the team, or a new one, which automatic signing
+  registers with the team on the first run. The tests get `<bundle id>.tests`;
+- Bluetooth permission for the app. A first run asks, as "<app> would like to use Bluetooth", and the tests wait up to
+  two minutes for someone to allow it; the run fails without it. macOS keeps the answer for the bundle id, so keep the
+  same one between runs; it is under Privacy & Security, Bluetooth in the system settings.
+
+```sh
+./gradlew :bluetooth:fixtures:iosOnMacClientScenariosWithBumbleOnAir -Pbluetooth.controller=serial:<port> -Pbluetooth.python=… -Pbluetooth.ios.team=<team id> -Pbluetooth.ios.bundleId=<bundle id>
+./gradlew :bluetooth:fixtures:iosOnMacServerScenariosWithBumbleOnAir -Pbluetooth.controller=serial:<port> -Pbluetooth.python=… -Pbluetooth.ios.team=<team id> -Pbluetooth.ios.bundleId=<bundle id>
+```
+
+The task links the framework of `iosArm64`, starts the peer, and runs `script/run_bluetooth_ios_tests.sh` on this Mac,
+whose destination is the Provisioning UDID `system_profiler SPHardwareDataType` lists, with the switch and the filter the
+macOS task passes the test binary. xcodebuild builds and signs the app and its tests in `build/ios`, installs them and
+reports each test: a skip as `Test skipped - <reason>`, a failure with its message, and the counts as
+`Executed <n> tests, with <k> tests skipped and <f> failures`. The result bundle is in `build/ios/Logs/Test`.
+
+The app's CoreBluetooth is the Mac's: these runs show that the iOS binary, the host app and its tests work, not what
+iOS's Bluetooth stack answers. An iOS device takes the same app, tests and script; only the destination changes, to the
+UDID of the device, which needs to be registered with the team, in developer mode, and to have answered the same
+Bluetooth prompt.
+
+In Xcode, after `./gradlew :bluetooth:fixtures:linkDebugFrameworkIosArm64`, open `ios/ScenarioHost.xcodeproj` with
+`DEVELOPMENT_TEAM` and `KALUGA_SCENARIOS_BUNDLE_ID` set in `ios/Signing.xcconfig`, and give the switches to the test
+action of the scheme as environment variables, without committing them.
+
 ### Android hardware scenarios
 
 The same peers on a controller next to this machine, with the scenarios on an Android device that `adb` talks to, in
@@ -529,20 +613,22 @@ and the same with the emulator on the air in place of the Android device or the 
 `androidHardwareServerScenariosWithAndroidEmulator` (see [the table](#the-scenario-tasks)). They need the devices in
 radio range with Bluetooth on: an Android device that `adb` talks to, the emulator on the air (see
 [the emulator on the air](#the-emulator-on-the-air)), an Apple Silicon Mac with Bluetooth permission for the app the
-build runs in (see [macOS scenarios](#macos-scenarios)). No Python peer is involved.
+build runs in (see [macOS scenarios](#macos-scenarios)) or for the iOS host app (see [iOS on this Mac](#ios-on-this-mac)).
+No Python peer is involved.
 
-The tasks link the module's macOS test binary when the Mac takes part, and run
-`script/run_bluetooth_kaluga_peer_scenarios.sh`, which can also be run by hand, as
-`script/run_bluetooth_kaluga_peer_scenarios.sh [--player android|macos] client|server android|macos [test class]`, with
-the player by default on the end the scenarios do not run on, and `SCENARIOS_SERIAL` and `PLAYER_SERIAL` naming the
-Android devices when both ends are Android. It clears and records the logcat of each Android device, then starts the
-player first: on the Mac by running the test binary with the play variable and a filter on the player's test class, on
-Android by installing the device tests with `installAndroidDeviceTest` and running that class with the play argument
-through `am instrument`, so a second Gradle build can run the scenarios meanwhile. Once the player logs that it plays
-(`playing the test peripheral` / `playing the test central`, waiting up to ten minutes), it runs the scenarios with the
-switch set to `kaluga`: on Android through `connectedAndroidDeviceTest`, where the scenarios of the other side skip as
-nobody plays their peer, on the Mac through the test binary. A player on the Mac is stopped when the scenarios are done;
-one on Android ends after a minute without requests, and the script waits for it and uninstalls the device tests.
+The tasks link the module's macOS test binary when the Mac takes part, or its iOS framework when the iOS host app does,
+and run `script/run_bluetooth_kaluga_peer_scenarios.sh`, which can also be run by hand, as
+`script/run_bluetooth_kaluga_peer_scenarios.sh [--player android|macos|ios] client|server android|macos|ios [test class]`,
+with the player by default on the end the scenarios do not run on (the macOS test binary for scenarios on Android), and
+`SCENARIOS_SERIAL` and `PLAYER_SERIAL` naming the Android devices when both ends are Android. It clears and records the
+logcat of each Android device, then starts the player first: on the Mac by running the test binary or the tests of the
+iOS host app with the play variable and a filter on the player's test class, on Android by installing the device tests
+with `installAndroidDeviceTest` and running that class with the play argument through `am instrument`, so a second
+Gradle build can run the scenarios meanwhile. Once the player logs that it plays (`playing the test peripheral` /
+`playing the test central`, waiting up to ten minutes), it runs the scenarios with the switch set to `kaluga`: on Android
+through `connectedAndroidDeviceTest`, where the scenarios of the other side skip as nobody plays their peer, on the Mac
+through the test binary or the iOS host app. A player on the Mac is stopped when the scenarios are done; one on Android
+ends after a minute without requests, and the script waits for it and uninstalls the device tests.
 Interrupted, the script stops both. It exits non-zero when the scenarios or the Android player failed.
 
 Logs go to `<client|server>-on-<side>-*` in the task's log directory (`build/bluetooth-kaluga-peer` when the script runs
