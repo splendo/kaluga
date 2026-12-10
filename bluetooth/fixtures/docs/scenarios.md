@@ -16,13 +16,21 @@ module, `bluetooth/fixtures`.
 - optionally a beacon: a second, non-connectable device that only advertises a service UUID and service data, with its
   name and manufacturer data in the scan response.
 
-The UUIDs and initial values are in `TestPeripheral.kt`, which every player of the peripheral serves. Two players
-exist: `python/peripheral.py` on bumble (`TestPeripheral.Player.Script`) and `KalugaTestPeripheral`, a kaluga
-`BluetoothServer` (`TestPeripheral.Player.Kaluga`).
+The UUIDs and initial values are in `TestPeripheral.kt`, which every player of the peripheral serves. Three players
+exist: `python/peripheral.py` on bumble (`TestPeripheral.Player.Script`), `KalugaTestPeripheral`, a kaluga
+`BluetoothServer` (`TestPeripheral.Player.Kaluga`), and `SimulatedPeripheral` of the build logic, a peripheral of
+Chrome's simulated adapter played over the browser's debugging connection (`TestPeripheral.Player.Simulated`). The
+build logic repeats the UUIDs and values, as `peripheral.py` does, and reads the commands by the exported schema.
 
 `peripheral.py` resets everything a command armed when a connection starts, and ends it with the link: held answers
 stay unanswered, pending timers are cancelled and the extra service is removed again. It rejects every pairing request,
 so an ATT authentication error never leads to a bond. An MTU cap applies to the exchange of the next connection only.
+
+The simulated peripheral serves the main and the twin service, without the extra service or a beacon. Chrome asks the
+debugging connection to answer every connection, discovery, read, write and (un)subscription of the page, so a held
+answer is simply one not given yet. Chrome does not tell it when the page disconnects, nor ask it again when the page
+reconnects to a peripheral it simulates as connected to the system, so it resets its values and forgets held answers on
+the `Reset` command every connection of the scenarios starts with, and on a connection it is asked for.
 
 **The test central** (`TestCentral`) is what the server scenarios' server serves. The scenario's server advertises the
 central's service, with a `control` characteristic the central subscribes to, a `result` characteristic it writes its
@@ -160,18 +168,18 @@ server it builds by hand, as it checks how a server takes writes.
 The scenarios never touch the platform directly. They call `peripheralScenarioPlatform` (client) or
 `centralScenarioPlatform` (server), which each platform's main source set provides:
 
-| Member | Peripheral platform | Central platform | Android | Apple |
-|---|---|---|---|---|
-| `player` | yes | yes | from an instrumentation argument | from an environment variable |
-| plays the other side's peer | `playsTestCentral` | `playsTestPeripheral` | instrumentation argument | environment variable |
-| `stack` | yes | no | `Android` | `CoreBluetooth` |
-| `hasBeacon` | yes | no | always `true` | `KALUGA_BLUETOOTH_TEST_BEACON` is `true` |
-| `setUp()` | yes | yes | grants the runtime permissions (`BLUETOOTH_SCAN`/`BLUETOOTH_CONNECT`, or `BLUETOOTH_ADVERTISE`/`BLUETOOTH_CONNECT`) and sets the application context | fails unless `CBManager.authorization` is allowed |
-| client/server builder | `clientBuilder()` | `serverBuilder()` | with the target context | default |
-| `awaitScanStart()` | yes | no | waits for a scan start within Android's budget | returns at once |
-| `awaitLinkClosed(device)` | yes | no | polls `BluetoothManager.getConnectedDevices(GATT)` | polls CoreBluetooth's connected peripherals |
-| `isConnected(central)` | no | yes | `getConnectedDevices(GATT_SERVER)` | `null`: a peripheral manager is not told about links |
-| `log(message)` | yes | yes | logcat, tag `PeripheralTest` / `CentralTest` | stdout, prefixed `[PeripheralTest]` / `[CentralTest]`, flushed per line |
+| Member | Peripheral platform | Central platform | Android | Apple | Chrome (client only, in the web fixtures) |
+|---|---|---|---|---|---|
+| `player` | yes | yes | from an instrumentation argument | from an environment variable | from Karma's client configuration |
+| plays the other side's peer | `playsTestCentral` | `playsTestPeripheral` | instrumentation argument | environment variable | never |
+| `stack` | yes | yes, an enum of its own | `Android` | `CoreBluetooth` | `ChromeSimulated` |
+| `hasBeacon` | yes | no | always `true` | `KALUGA_BLUETOOTH_TEST_BEACON` is `true` | never |
+| `setUp()` | yes | yes | grants the runtime permissions (`BLUETOOTH_SCAN`/`BLUETOOTH_CONNECT`, or `BLUETOOTH_ADVERTISE`/`BLUETOOTH_CONNECT`) and sets the application context | fails unless `CBManager.authorization` is allowed | fails without Web Bluetooth |
+| client/server builder | `clientBuilder()` | `serverBuilder()` | with the target context | default | with the twin and extra services as optional services, which Web Bluetooth hides otherwise |
+| `awaitScanStart()` | yes | no | waits for a scan start within Android's budget | returns at once | waits until the debugging connection has simulated the adapter |
+| `awaitLinkClosed(device)` | yes | no | polls `BluetoothManager.getConnectedDevices(GATT)` | polls CoreBluetooth's connected peripherals | returns at once: the link is gone once `gatt.disconnect()` returns |
+| `isConnected(central)` | no | yes | `getConnectedDevices(GATT_SERVER)` | `null`: a peripheral manager is not told about links | |
+| `log(message)` | yes | yes | logcat, tag `PeripheralTest` / `CentralTest` | stdout, prefixed `[PeripheralTest]` / `[CentralTest]`, flushed per line | the console, prefixed `[PeripheralTest]` |
 
 Android allows an app five scan starts in 30 seconds and then silently returns no results, so every Android scan start
 in the scenarios goes through a budget of four starts per 32 seconds. The Android device test manifest declares
@@ -182,28 +190,31 @@ the app that starts it.
 **`stack`.** Where Android and CoreBluetooth answer a situation differently, a client scenario asserts each stack's own
 answer by switching on `platform.stack`, for example the result of an Insufficient Authentication error, a read past
 512 bytes, a notification longer than an attribute, writes without response and a read the peripheral never answers.
-These are the differences listed under "Platform differences" in the client module README.
+These are the differences listed under "Platform differences" in the client module README. `ChromeSimulated` is Web
+Bluetooth on Chrome's simulated adapter, which has no ATT bearer: it hands over a value whole, however long, and
+answers a write without response once the browser took it. A branch for it that its player can never reach fails
+with the reason. A stack also says whether the client can request an MTU, which Web Bluetooth cannot.
 
 **Players and capabilities.** `TestPeripheral.Capability` and `TestCentral.Capability` list what a scenario may need
 from its peer beyond the commands or instructions every player carries out. Each `Player` declares the capabilities it
 has: the scripts have all of them, the kaluga test peripheral only `Notify` and `ErrorCodes`, the kaluga test central
-none.
+none, and the simulated peripheral only `HoldCccdWrite` and `ExceedAttributeLength`.
 
-| Capability | Needed for | The kaluga player |
-|---|---|---|
-| `TestPeripheral.HoldCccdWrite` | holding the answer to a CCCD write | the stack answers the CCCD write, not the server |
-| `TestPeripheral.HoldReadUntilLinkEnds` | a read that stays unanswered until the link ends | cannot tell when a link ended; CoreBluetooth also answers an unanswered read itself after about ten seconds |
-| `TestPeripheral.EndLink` | ending the link | a server has no say over the link |
-| `TestPeripheral.ChangeServices` | changing services while connected | logs the command and leaves it undone |
-| `TestPeripheral.RefusePairing` | refusing to pair | pairing is left to the stack |
-| `TestPeripheral.CapMtu` | capping the MTU of a connection | the stack answers the MTU exchange, not the server |
-| `TestPeripheral.ExceedAttributeLength` | sending more than 512 bytes in one read response or notification | Android sends at most an attribute's length |
-| `TestPeripheral.Beacon` | advertising a beacon next to itself | logs the commands and leaves them undone |
-| `TestPeripheral.Notify` | notifying or indicating a value | has it |
-| `TestPeripheral.ErrorCodes` | answering with an ATT error code that reaches the client as that code | has it |
-| `TestCentral.PreparedWrites` | prepared writes of the central's own choosing | its stack splits a long write itself; it answers `Prepare` and `Execute` with the failure code |
-| `TestCentral.HoldConfirmations` | holding back the confirmation of an indication | its stack confirms an indication itself; it answers `HoldConfirmation` with the failure code |
-| `TestCentral.ConfigureNotifications` | a Client Characteristic Configuration value of the central's choosing, and telling notifications from indications | a kaluga client cannot ask for indications rather than notifications and does not say which arrived; it answers `Configure` with the failure code |
+| Capability | Needed for | The kaluga player | The simulated peripheral |
+|---|---|---|---|
+| `TestPeripheral.HoldCccdWrite` | holding the answer to a CCCD write | the stack answers the CCCD write, not the server | has it: it holds the answer to the subscription |
+| `TestPeripheral.HoldReadUntilLinkEnds` | a read that stays unanswered until the link ends | cannot tell when a link ended; CoreBluetooth also answers an unanswered read itself after about ten seconds | the adapter has no ATT timeout and is not told when the page disconnects |
+| `TestPeripheral.EndLink` | ending the link | a server has no say over the link | the adapter can end an idle link, but one with a request held leaves that request unanswered for good, reports no disconnect and lets no connection through afterwards |
+| `TestPeripheral.ChangeServices` | changing services while connected | logs the command and leaves it undone | logs the command and leaves it undone: the adapter has no Service Changed indication |
+| `TestPeripheral.RefusePairing` | refusing to pair | pairing is left to the stack | Web Bluetooth has no pairing |
+| `TestPeripheral.CapMtu` | capping the MTU of a connection | the stack answers the MTU exchange, not the server | the adapter has no MTU |
+| `TestPeripheral.ExceedAttributeLength` | sending more than 512 bytes in one read response or notification | Android sends at most an attribute's length | has it, for reads |
+| `TestPeripheral.Beacon` | advertising a beacon next to itself | logs the commands and leaves them undone | logs the commands and leaves them undone: kaluga's Web Bluetooth scanner sees only what the chooser picks |
+| `TestPeripheral.Notify` | notifying or indicating a value | has it | the adapter has no command to notify or indicate |
+| `TestPeripheral.ErrorCodes` | answering with an ATT error code that reaches the client as that code | has it | the adapter fails every request answered with an error the same way, whatever the code |
+| `TestCentral.PreparedWrites` | prepared writes of the central's own choosing | its stack splits a long write itself; it answers `Prepare` and `Execute` with the failure code | |
+| `TestCentral.HoldConfirmations` | holding back the confirmation of an indication | its stack confirms an indication itself; it answers `HoldConfirmation` with the failure code | |
+| `TestCentral.ConfigureNotifications` | a Client Characteristic Configuration value of the central's choosing, and telling notifications from indications | a kaluga client cannot ask for indications rather than notifications and does not say which arrived; it answers `Configure` with the failure code | |
 
 A scenario lists what it `requires`; if the player lacks any of it, the scenario is skipped with the reason. The
 long-value scenarios that read past 512 bytes and notify the full payload at a large MTU do not require
@@ -219,6 +230,8 @@ The scenarios that move large values run twice, at `AttMtu.Default` (23) and at 
   `CapMtu` to the peripheral, disconnects and connects again, so the variant requires `CapMtu` on that stack
   (`PeripheralScenario.requirements`). In both variants it checks that `requestMtu` reports the longest write without
   response plus the ATT header, which CoreBluetooth caps at 515.
+- Client, Web Bluetooth: the client cannot request an MTU, so the large variant skips and the default one runs at
+  whatever the stack uses, which on Chrome's simulated adapter is no MTU at all.
 - Server: the large variant instructs the central to request the MTU and waits until the server sees it. The default
   variant runs only if the link is still at 23; a central that negotiated another MTU on its own, such as a kaluga client
   on CoreBluetooth, makes it skip.
@@ -230,6 +243,7 @@ A scenario is skipped when:
 - nobody plays its peer: the switch naming the player is unset or has another value (this is how the scenarios stay
   out of every run that does not ask for them);
 - its player lacks a capability it requires;
+- (client, large MTU) the client cannot request an MTU on the stack;
 - (scan scenarios) the platform has no beacon;
 - (server, default MTU) the central negotiated another MTU on its own.
 
@@ -238,7 +252,8 @@ The kaluga players skip unless the run is asked to play.
 A skip is a `ScenarioSkipped` that `run()` throws, which each host reports as it can. In the Android device tests it is
 a JUnit assumption failure, which the instrumentation report shows as skipped. The Apple test runner has no skipped
 state, so a skipped scenario prints `skipped: <reason>` and passes; read the output of an Apple run to see what actually
-ran. The JVM host tests skip every scenario.
+ran. The browser test runner has none either: a skipped scenario logs `skipped <id>: <reason>` to the page's console and
+passes, and the scenario task lists them. The JVM host tests skip every scenario.
 
 The client scenarios share one session per run: it scans for the test peripheral once and reuses the device in every
 scenario, and every `connectAndDiscover` resets the peripheral. Each client scenario disconnects at the end and waits
@@ -256,18 +271,18 @@ The scripts print each event with the seconds since they started; `--verbose` ad
 
 Client scenarios, against the test peripheral; each group's tests are the class of the same name ending in `Test`:
 
-| Group | Covers | Skipped against a kaluga peripheral |
-|---|---|---|
-| `PeripheralDisconnectScenarios` | Reads, writes and notifications; a link drop with a read in flight and actions queued; a requested disconnect with a held read and a held read answered before the link closes; reconnecting after a drop gives new objects and stale ones answer `DeviceUnavailable`; a link drop with a notification enable in flight; two MTU requests at once | the link-drop and reconnect scenarios (`EndLink`, `HoldCccdWrite`) |
-| `PeripheralErrorResponseScenarios` | ATT error answers to reads and writes (`ReadNotPermitted`, `WriteNotPermitted`, `InvalidAttributeValueLength`, application errors, including 0x85) and that the queue continues after them; Insufficient Authentication on a read and on a write, per stack | the two Insufficient Authentication scenarios (`RefusePairing`) |
-| `PeripheralLongValueScenarios` | Long reads and writes, values of exactly and more than 512 bytes, notifications of the full payload, 100 writes without response in a row; each at both MTUs | on CoreBluetooth, every default-MTU variant (`CapMtu`) |
-| `PeripheralNotificationScenarios` | Indications on an indicate-only characteristic; 200 notifications in order at both MTUs; one and two notifications while a read is in flight; enable followed by disable; a disable between two enables is `Superseded` | on CoreBluetooth, the default-MTU burst (`CapMtu`) |
-| `PeripheralScanScenarios` | Advertisement and scan response fields of the beacon; filtering by service UUID; a device that stops advertising stays listed | all (`Beacon`); against the script on Apple unless `KALUGA_BLUETOOTH_TEST_BEACON=true` |
-| `PeripheralServiceChangedScenarios` | A Service Changed indication while connected leaves the old attribute table in use | all (`ChangeServices`) |
-| `PeripheralTrailingLayoutScenarios` | Reading a typed value whose layout ends in `@Trailing` fields, sent without, with part of and with its whole tail, and cut inside a trailing field | none |
-| `PeripheralUnansweredReadScenarios` | A read never answered: the stack's 30 second ATT timeout, the queued read, the dropped link and reconnecting | all (`HoldReadUntilLinkEnds`) |
-| `PeripheralDuplicateUuidScenarios` | Two characteristics with one UUID: both discovered, reads and writes reach each, notifications of both reach the one enabled last | none |
-| `PeripheralGeneratedClientScenarios` | Reads, writes, notifications and a command through the client generated from `TestPeripheralDevice` | none |
+| Group | Covers | Skipped against a kaluga peripheral | Skipped against Chrome's simulated peripheral |
+|---|---|---|---|
+| `PeripheralDisconnectScenarios` | Reads, writes and notifications; a link drop with a read in flight and actions queued; a requested disconnect with a held read and a held read answered before the link closes; reconnecting after a drop gives new objects and stale ones answer `DeviceUnavailable`; a link drop with a notification enable in flight; two MTU requests at once | the link-drop and reconnect scenarios (`EndLink`, `HoldCccdWrite`) | all but the two requested disconnects with a held read and the two MTU requests (`Notify`, `EndLink`) |
+| `PeripheralErrorResponseScenarios` | ATT error answers to reads and writes (`ReadNotPermitted`, `WriteNotPermitted`, `InvalidAttributeValueLength`, application errors, including 0x85) and that the queue continues after them; Insufficient Authentication on a read and on a write, per stack | the two Insufficient Authentication scenarios (`RefusePairing`) | all (`ErrorCodes`, `RefusePairing`) |
+| `PeripheralLongValueScenarios` | Long reads and writes, values of exactly and more than 512 bytes, notifications of the full payload, 100 writes without response in a row; each at both MTUs | on CoreBluetooth, every default-MTU variant (`CapMtu`) | every large-MTU variant (no MTU on the stack), the notifications (`Notify`) |
+| `PeripheralNotificationScenarios` | Indications on an indicate-only characteristic; 200 notifications in order at both MTUs; one and two notifications while a read is in flight; enable followed by disable; a disable between two enables is `Superseded` | on CoreBluetooth, the default-MTU burst (`CapMtu`) | all (`Notify`) |
+| `PeripheralScanScenarios` | Advertisement and scan response fields of the beacon; filtering by service UUID; a device that stops advertising stays listed | all (`Beacon`); against the script on Apple unless `KALUGA_BLUETOOTH_TEST_BEACON=true` | all (`Beacon`) |
+| `PeripheralServiceChangedScenarios` | A Service Changed indication while connected leaves the old attribute table in use | all (`ChangeServices`) | all (`ChangeServices`) |
+| `PeripheralTrailingLayoutScenarios` | Reading a typed value whose layout ends in `@Trailing` fields, sent without, with part of and with its whole tail, and cut inside a trailing field | none | none |
+| `PeripheralUnansweredReadScenarios` | A read never answered: the stack's 30 second ATT timeout, the queued read, the dropped link and reconnecting | all (`HoldReadUntilLinkEnds`) | all (`HoldReadUntilLinkEnds`) |
+| `PeripheralDuplicateUuidScenarios` | Two characteristics with one UUID: both discovered, reads and writes reach each, notifications of both reach the one enabled last | none | the notifications (`Notify`) |
+| `PeripheralGeneratedClientScenarios` | Reads, writes, notifications and a command through the client generated from `TestPeripheralDevice` | none | all (`Notify`) |
 
 Server scenarios, against the test central:
 
@@ -289,8 +304,10 @@ No device scenario covers:
   a peripheral it is not bonded with, so `peripheral.py` sends that indication regardless.
 - **iOS, tvOS and watchOS devices.** The scenarios compile for the iOS test targets, but nothing runs them on a device;
   the CoreBluetooth expectations come from macOS. The module has no tvOS or watchOS targets, as the server has none.
-- **Web.** The Web Bluetooth client has host tests on Node with fake handles only; no scenario runs in a browser, and
-  this module has no web targets, as the server has none.
+- **Web Bluetooth on a real adapter.** The client scenarios run in Chrome only against its simulated adapter, which has
+  no radio, no ATT bearer and no MTU, cannot notify and gives the page one failure for every ATT error code, so most
+  of them skip there. Nothing runs them with a real adapter behind Chrome, and nothing runs them in another
+  browser or on the `wasmJs` target.
 - **The beacons module** and Eddystone tracking: no scenario.
 - **Server reads.** The test central has no read instruction, so no scenario has a server answer reads, long reads or
   reads at an offset. Neither do the server scenarios cover indications to a central or more than one central at a
@@ -313,3 +330,8 @@ No device scenario covers:
   app, such as an IDE.
 - Where the schema is exported on a host without the Apple targets, where Android is the module's only target: the
   schema check expects it among the resources of the Android KSP pass.
+- Whether Chrome's simulated adapter answers a connection refused with an HCI error and an advertisement-only device in
+  the chooser as the Web Bluetooth specification describes: tried once, after the adapter had wedged on a link ended
+  with a request held, and both went unanswered.
+- What Chrome on a real adapter answers where the scenarios expect a `ChromeSimulated` answer: a read past 512 bytes,
+  writes without response, an error code.

@@ -4,22 +4,25 @@ Device scenarios for the [Bluetooth client and server](../): the client or the s
 stack, with a peer on the other end of the link that the scenario steers. The peer is a scripted
 [bumble](https://github.com/google/bumble) device on the Android emulator's virtual radio, the same script on a USB
 controller next to a Mac, or kaluga itself on a second device. The emulator can also leave its virtual radio for the
-air, through a bridge to a USB controller, and run the scenarios or play kaluga's part there.
+air, through a bridge to a USB controller, and run the scenarios or play kaluga's part there. The client scenarios also
+run in Chrome, with Web Bluetooth on the browser's simulated adapter, whose peripheral the build plays over Chrome's
+debugging connection.
 
 This module is never published. It is a fixtures project (see the `fixtures` convention of the Kaluga build plugin): it
 gets no publishing plugin, no ABI dump check and no documentation, and only test configurations may depend on it.
 
 The scenarios are code in main source sets, so any host can run them: the module's own Android device tests and Apple
-tests run them now, and a browser test run or an XCTest host could run the same scenarios later. The control
-protocols of the peers are `@BytesLayout`s, which the bytes code generator turns into views and data classes and
-exports as the schema the Python peers read. [docs/scenarios.md](docs/scenarios.md) describes the peers, the protocols,
-the platform interface and every scenario.
+tests run them, the browser tests of the [web fixtures](#the-web-fixtures) run the client scenarios, and an XCTest host
+could run the same scenarios later. The control protocols of the peers are `@BytesLayout`s, which the bytes code
+generator turns into views and data classes and exports as the schema the Python peers read.
+[docs/scenarios.md](docs/scenarios.md) describes the peers, the protocols, the platform interface and every scenario.
 
 | Android | iOS | JVM | JS | WasmJS | macOS | tvOS | watchOS |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | ✅ | ✅ |  |  |  | ✅ |  |  |
 
-The targets are those the server module has, as the module depends on both the client and the server.
+The targets are those the server module has, as the module depends on both the client and the server. The client
+scenarios reach the web through the web fixtures.
 
 ## Layers
 
@@ -31,6 +34,7 @@ The targets are those the server module has, as the module depends on both the c
 | macOS scenarios | Apple Silicon Mac, its own Bluetooth radio | `peripheral.py` / `central.py` on an HCI controller in radio range | no |
 | Android emulator on the air scenarios | Android emulator, its stack on an HCI controller through `bridge.py` | `peripheral.py` / `central.py` on a second HCI controller in radio range | no |
 | Kaluga-peer scenarios | two of: an Android device, the emulator on the air, a Mac, in radio range | kaluga: `KalugaTestPeripheral` or `KalugaTestCentral` on the other one | no |
+| Chrome scenarios | Chrome, Web Bluetooth on its simulated adapter (client scenarios only) | the test peripheral, a peripheral of that adapter played over Chrome's debugging connection | no |
 
 The host tests are the ordinary test source sets of `bluetooth/core`, `bluetooth/client` and `bluetooth/server`, plus
 this module's own checks of its protocols and registry. The device layers differ only in which stack runs the scenarios
@@ -123,6 +127,11 @@ What each layer can and cannot show:
 - **Kaluga-peer scenarios** put a kaluga client and a kaluga server on the two ends of a real link between two of an
   Android device, the emulator on the air and a Mac. A kaluga peer has no control over the link, so every scenario that
   needs that is skipped.
+- **Chrome scenarios** run kaluga's Web Bluetooth client in a real browser: the device chooser, the page's GATT calls
+  and Chrome's answers to them, against a peripheral that answers each request as the scenario steers it. No radio and
+  no ATT bearer are involved: Chrome's simulated adapter cannot notify, gives the page one failure for every ATT error
+  code, has no MTU and hands over every value whole, so these runs say nothing about a real adapter behind Chrome, and
+  most of the client scenarios skip (see [the scenario groups](docs/scenarios.md#scenario-groups)).
 
 ## The module
 
@@ -147,6 +156,7 @@ bluetooth/fixtures/
     androidDeviceTest/       how a device test runs a scenario, and the test manifest
     appleTest/               how an Apple test runs a scenario
     androidHostTest/         the protocol vectors, and a check that every scenario has its test
+  web/                       the web fixtures: the client scenarios in a browser, see below
 ```
 
 ```mermaid
@@ -189,9 +199,10 @@ object PeripheralDisconnectScenarios : PeripheralScenarios() {
 also tells what it `requires` of the peripheral and the `mtu` it runs at; a server scenario what it requires of the
 central and its MTU.
 
-A host runs a scenario by calling `run()` on a thread that may block for as long as the scenario's timeout, and reports
-a `ScenarioSkipped` the way it can. The kaluga players are not scenarios: `KalugaTestPeripheral.play()` and
-`KalugaTestCentral.play()` skip the same way when the run does not ask them to play.
+A host runs a scenario by calling `run()` on a thread that may block for as long as the scenario's timeout, or in a
+browser by returning the promise of a coroutine that calls it, and reports a `ScenarioSkipped` the way it can. The
+kaluga players are not scenarios: `KalugaTestPeripheral.play()` and `KalugaTestCentral.play()` skip the same way when
+the run does not ask them to play.
 
 Test discovery on Kotlin/Native and on the web targets only sees a test compilation, never a dependency, so the
 module's own tests run the scenarios through one test line each:
@@ -205,7 +216,26 @@ class PeripheralDisconnectTest {
 The test classes are in `commonTest`, which both the Android device tests and the Apple tests build on, so each
 scenario keeps a name of its own in the reports of both. `ScenarioWrappersTest` fails when a registered scenario has no
 test. The JVM host tests compile them too and report every scenario as skipped, as the Android platform reads its
-switches from an instrumentation.
+switches from an instrumentation. The web fixtures compile the client test classes from the same files.
+
+### The web fixtures
+
+The web fixtures (`web/`, the project `:bluetooth:web-fixtures`) run the client scenarios in a browser. This module
+cannot: it depends on the server module, which has no web target, and every target compiles `commonMain`. The web
+fixtures compile this module's `commonMain` and client test classes again, from the same files, without the server side
+(`Central*`, the kaluga players, `DeviceScenarios`), for a JS target. The sources it takes go into `webMain`, as the
+platform's `actual` in `jsMain` needs an `expect` in a source set of its own; KSP's JS pass then generates from
+`webMain`, so its output is registered there too, as a common source set cannot see what `jsMain` declares.
+
+```
+bluetooth/fixtures/web/
+  build.gradle.kts            the sources it takes from ../src, the switches it hands to Karma
+  karma.config.d/scenarios.js Mocha's timeout, the top-level page, the switch, the debugging port of Chrome
+  src/jsMain/                 ChromePeripheralScenarioPlatform: Chrome's simulated adapter as the platform
+  src/webTest/                how a browser test runs a scenario: a promise, and a logged skip
+```
+
+Without the switch, the browser tests and the Node tests of the web fixtures skip every scenario.
 
 ### Assertions
 
@@ -229,6 +259,11 @@ process.
 | `playerOn` | (none: kaluga plays for this Mac only on Android) | `android`, anything else | With `android`, the kaluga test peripheral is on Android, which may advertise under a new address each time it starts advertising (a phone does, the emulator on the air does not), so the client scenarios scan for it again before each connection |
 | `class` | (use `--ktest_filter`) | a test class | Standard `AndroidJUnitRunner` argument: runs one class |
 
+In the browser tests of the web fixtures the one switch is `kalugaBluetooth.testPeripheral` in Karma's client
+configuration, which `web/karma.config.d/scenarios.js` sets from the variable `KALUGA_BLUETOOTH_TEST_PERIPHERAL` of the
+test task: `simulated` runs the client scenarios against the test peripheral on Chrome's simulated adapter, anything
+else skips them.
+
 The [scenario tasks](#running-locally) set these switches themselves and are configured with Gradle properties, on the
 command line (`-P<name>=<value>`) or in `~/.gradle/gradle.properties`. A changed property makes a task run again, and
 a task runs whenever it is asked for anyway, as it depends on the devices around it.
@@ -239,6 +274,8 @@ a task runs whenever it is asked for anyway, as it depends on the devices around
 | `bluetooth.peerController` | `androidEmulatorOnAir…WithBumbleOnAir`, which fail without it | The bumble transport of a second controller, for the Python peer while the emulator is bridged to the first |
 | `bluetooth.python` | `…WithBumbleVirtual`, `…WithBumbleOnAir` and those with the emulator on the air | The Python with the requirements of the peers and the bridge installed (default `python3`) |
 | `bluetooth.scenario` | all | One test class to run instead of all of the side's, such as `PeripheralLongValueTest`; the package may be left out |
+| `bluetooth.chrome` | `chrome…` | The Chrome Karma starts, such as a Chrome for Testing binary; without it Karma looks for an installed Chrome |
+| `bluetooth.webTarget` | `chrome…` | The web target of the web fixtures to run the browser tests on: `js` (the default and, for now, the only one) |
 | `bluetooth.androidSerial` | those with the emulator on its virtual radio or with Android hardware | The adb serial of the device to use when several of the kind the task needs are attached |
 | `bluetooth.avd` | those with the emulator on the air | The AVD to bridge when no emulator is running; a running emulator is bridged instead |
 
@@ -319,14 +356,14 @@ python3 -m venv ~/.venvs/kaluga-bluetooth
 
 ### The scenario tasks
 
-Each device run is one task of the group "Bluetooth scenarios", named after where the scenarios run, which side runs
-and what plays the peer. `AndroidEmulator` (on its netsim radio), `AndroidEmulatorOnAir` (bridged to a controller),
+Each device run is one task of the group "Bluetooth scenarios", named after where the scenarios run, which side runs and
+what plays the peer. `AndroidEmulator` (on its netsim radio), `AndroidEmulatorOnAir` (bridged to a controller),
 `AndroidHardware` (a physical Android device), `Mac` or `Chrome` (the browser tests of the web fixtures) run them, and
 the peer is `BumbleVirtual` (the Python peers on the emulator's netsim radio), `BumbleOnAir` (a Python peer on a
 controller of its own), kaluga on another device: `Mac`, `AndroidHardware`, or `AndroidEmulator`, which can only play
-kaluga's part on the air, or `ChromeSimulated` (the test peripheral on Chrome's simulated adapter). The build logic generates
-the tasks from that matrix, and `./gradlew :bluetooth:fixtures:tasks --group "Bluetooth scenarios"` lists them. None is
-part of `check`, `allTests` or `build`.
+kaluga's part on the air, or `ChromeSimulated` (the test peripheral on Chrome's simulated adapter). The build logic
+generates the tasks from that matrix, and `./gradlew :bluetooth:fixtures:tasks --group "Bluetooth scenarios"` lists
+them. None is part of `check`, `allTests` or `build`.
 
 | Scenarios on \ peer | `BumbleVirtual` | `BumbleOnAir` | `Mac` | `AndroidHardware` | `AndroidEmulator` | `ChromeSimulated` |
 |---|---|---|---|---|---|---|
@@ -508,6 +545,67 @@ by hand): `scenarios-logcat.txt` and `player-logcat.txt` from the Android device
 output, and `scenarios.log` with the scenarios' output when they run on the Mac. Expect many skips in these runs; see
 [the scenario groups](docs/scenarios.md#scenario-groups).
 
+### Chrome scenarios
+
+The client scenarios run in Chrome against the test peripheral on the browser's simulated adapter. No radio, controller,
+device or Python is involved, only a Chrome that Karma can start, such as Chrome for Testing:
+
+```sh
+./gradlew :bluetooth:fixtures:chromeClientScenariosWithChromeSimulated -Pbluetooth.chrome=<path to the Chrome binary>
+```
+
+```mermaid
+sequenceDiagram
+  participant T as scenario task
+  participant S as page server (build logic)
+  participant K as nested build: Karma
+  participant C as Chrome
+  T->>S: start, with a free debugging port
+  T->>K: jsBrowserTest of the web fixtures, with the port and the switch
+  K->>C: start, headless, debugging on the port
+  S->>C: GET /json/version, /json/list until the test page is there
+  S->>C: browser: BluetoothEmulation, the adapter and the test peripheral
+  S->>C: page: DeviceAccess.enable, Runtime.enable
+  loop every 200 ms
+    S->>C: page: set the ready flag, press an unpressed picker button (user gesture)
+  end
+  C->>S: DeviceAccess.deviceRequestPrompted
+  S->>C: DeviceAccess.selectPrompt: the test peripheral, by its address
+  C->>S: each connection, discovery, read, write, subscription of the page
+  S->>C: the test peripheral's answer, now or when a held answer is released
+  K-->>T: the tests are done
+  T->>S: stop
+```
+
+The task picks a free port for Chrome's debugging connection, starts the page server of the build logic
+(`ChromePageServer`) and runs `:bluetooth:web-fixtures:jsBrowserTest --rerun` in a nested Gradle build, passing the
+port, the switch and `bluetooth.chrome` as properties, which the test task hands to Karma as environment variables.
+Karma starts Chrome headless, with that debugging port, and runs the tests in its top-level page.
+
+The page server talks the DevTools protocol itself, on the JDK's HTTP client and web socket, with no browser
+automation library. It polls the debugging port until Chrome answers and the test page is listed, then opens two
+connections: to the browser, where the `BluetoothEmulation` domain lives, and to the page, for `DeviceAccess` and
+`Runtime`. It sets up the simulated adapter with the test peripheral (`SimulatedPeripheral`) before it tells the page
+anything, so the order in which Karma, the page and the server start does not matter: the page cannot get ahead. The
+page's platform waits, before each scan, for the flag the server sets on the page's global object
+(`kalugaBluetoothDebuggingConnection`), failing after two minutes, as a scan before the adapter is simulated would reach
+the machine's own adapter. `requestDevice` needs a user gesture, which the server gives by pressing the "Add Device"
+button of kaluga's Web Bluetooth scanner (`.kaluga-bluetooth-button`, the default class prefix) in a `Runtime.evaluate`
+with `userGesture`; it does not wait for the press, as the chooser the press opens is answered over the same connection.
+The chooser lists the simulated peripheral without its name, so the server picks it by its address, which is its id
+there. When a connection is lost, as when Karma starts its browser again, the server attaches again; it stops when the
+tests end, and the task reports what went wrong on its side after the tests' own result.
+
+The simulated adapter answers nothing itself: it reports every connection, service discovery, read, write and
+(un)subscription of the page to the debugging connection and waits for its answer, which is where the test peripheral is
+played. The adapter is not told when the page disconnects, so the peripheral resets its values and forgets held answers
+when the next connection starts.
+
+The task lists the skipped scenarios by reason once the tests are done; a browser test that skips passes. `chrome.log`
+in the task's log directory has what the page server did, `page.log` the page's console, with the scenarios' own log
+lines and Karma's results. With `bluetooth.scenario` the task runs one test class. The web target is `js`;
+`bluetooth.webTarget` exists for a `wasmJs` target the web fixtures do not have yet.
+
 ## CI
 
 The scenarios run in the `Android Emulator tests` workflow (`.github/workflows/emulator.yaml`), on pull requests and on
@@ -548,7 +646,7 @@ flowchart TD
 The host tests run in other workflows: `android.yaml` runs `testDebugUnitTest testAndroidHostTest` for the whole
 repository, which includes this module's protocol vectors and the schema check; `apple.yaml` runs the Apple tests per
 feature group where the group supports the target, in which the scenarios skip; `js.yaml` runs `jsNodeTest` and
-`wasmJsNodeTest`, which this module has none of.
+`wasmJsNodeTest`, which this module has none of, and in which the web fixtures skip every scenario.
 
 CI does not cover the scenarios on CoreBluetooth, the kaluga-peer scenarios, the scenarios on a physical Android device,
 the emulator on the air or another API level, or the Python tests.
