@@ -21,13 +21,22 @@ import com.splendo.kaluga.bluetooth.BaseBluetoothClientBuilder
 import com.splendo.kaluga.bluetooth.BluetoothClientBuilder
 import android.Manifest
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.util.Log
+import androidx.core.content.IntentCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import com.splendo.kaluga.base.ApplicationHolder
 import com.splendo.kaluga.bluetooth.device.ConnectableDevice
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Duration.Companion.seconds
@@ -70,6 +79,7 @@ object AndroidPeripheralScenarioPlatform : PeripheralScenarioPlatform {
         }
         if (!ApplicationHolder.isInitialized) ApplicationHolder.applicationContext = context
         StayAwake.during(context)
+        Links.track(context)
     }
 
     override fun clientBuilder(): BaseBluetoothClientBuilder = BluetoothClientBuilder(context)
@@ -79,10 +89,45 @@ object AndroidPeripheralScenarioPlatform : PeripheralScenarioPlatform {
     @SuppressLint("MissingPermission")
     override suspend fun awaitLinkClosed(device: ConnectableDevice) {
         while (bluetoothManager.getConnectedDevices(BluetoothProfile.GATT).any { it.address == device.identifier }) delay(100)
+        Links.awaitClosed(device.identifier)
     }
 
     override fun log(message: String) {
         Log.i(TAG, message)
+    }
+}
+
+/**
+ * The links the stack has up, by its broadcasts since the first scenario was set up. `BluetoothManager.getConnectedDevices`
+ * lists a device only while the GATT client or server of some app is connected to it, and the stack keeps a link for a
+ * moment after its last client left.
+ */
+private object Links : BroadcastReceiver() {
+
+    private val up = MutableStateFlow(emptySet<String>())
+    private var tracking = false
+
+    @Synchronized
+    fun track(context: Context) {
+        if (tracking) return
+        tracking = true
+        val changes = IntentFilter().apply {
+            addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+            addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
+        }
+        context.registerReceiver(this, changes)
+    }
+
+    override fun onReceive(context: Context?, intent: Intent?) {
+        val address = intent?.let { IntentCompat.getParcelableExtra(it, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) }?.address ?: return
+        when (intent.action) {
+            BluetoothDevice.ACTION_ACL_CONNECTED -> up.update { it + address }
+            BluetoothDevice.ACTION_ACL_DISCONNECTED -> up.update { it - address }
+        }
+    }
+
+    suspend fun awaitClosed(address: String) {
+        up.first { address !in it }
     }
 }
 

@@ -177,7 +177,7 @@ The scenarios never touch the platform directly. They call `peripheralScenarioPl
 | `setUp()` | yes | yes | grants the runtime permissions (`BLUETOOTH_SCAN`/`BLUETOOTH_CONNECT`, or `BLUETOOTH_ADVERTISE`/`BLUETOOTH_CONNECT`) and sets the application context | fails unless `CBManager.authorization` is allowed | fails without Web Bluetooth |
 | client/server builder | `clientBuilder()` | `serverBuilder()` | with the target context | default | with the twin and extra services as optional services, which Web Bluetooth hides otherwise |
 | `awaitScanStart()` | yes | no | waits for a scan start within Android's budget | returns at once | waits until the debugging connection has simulated the adapter |
-| `awaitLinkClosed(device)` | yes | no | polls `BluetoothManager.getConnectedDevices(GATT)` | polls CoreBluetooth's connected peripherals | returns at once: the link is gone once `gatt.disconnect()` returns |
+| `awaitLinkClosed(device)` | yes | no | waits for the stack's `ACTION_ACL_DISCONNECTED` broadcast: `BluetoothManager.getConnectedDevices(GATT)` lists a device only while an app is connected to it, and the stack keeps the link a second longer | polls CoreBluetooth's connected peripherals | returns at once: the link is gone once `gatt.disconnect()` returns |
 | `isConnected(central)` | no | yes | `getConnectedDevices(GATT_SERVER)` | `null`: a peripheral manager is not told about links | |
 | `log(message)` | yes | yes | logcat, tag `PeripheralTest` / `CentralTest` | stdout, prefixed `[PeripheralTest]` / `[CentralTest]`, flushed per line | the console, prefixed `[PeripheralTest]` |
 
