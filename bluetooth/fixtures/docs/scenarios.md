@@ -260,7 +260,8 @@ lists them. The JVM host tests skip every scenario.
 The client scenarios share one session per run: it scans for the test peripheral once and reuses the device in every
 scenario, and every `connectAndDiscover` resets the peripheral. Each client scenario disconnects at the end and waits
 until the platform has closed the link, because a connection made before that would reuse the old link and any request
-still held on it. Each server scenario opens a server of its own, advertises until the central has connected and
+still held on it. A scenario that finds the link of an earlier one still up fails at once instead of connecting on it.
+Each server scenario opens a server of its own, advertises until the central has connected and
 subscribed, and at the end instructs the central to disconnect and closes the server. Scenarios have a timeout of 120
 seconds unless they set another.
 

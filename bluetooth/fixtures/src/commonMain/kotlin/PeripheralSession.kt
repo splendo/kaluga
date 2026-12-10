@@ -58,6 +58,7 @@ class PeripheralSession(val platform: PeripheralScenarioPlatform) {
     companion object {
         val shared by lazy { PeripheralSession(peripheralScenarioPlatform) }
         private val READVERTISES = 2.seconds
+        private val LINK_CLOSES = 1.seconds
     }
 
     /** Who plays the peripheral; only asked while a scenario runs, which it does only when somebody does. */
@@ -193,6 +194,16 @@ class PeripheralSession(val platform: PeripheralScenarioPlatform) {
      */
     suspend fun awaitLinkClosed() = within(20.seconds, "link closed") { platform.awaitLinkClosed(device) }
 
+    /**
+     * Fails while the link of an earlier scenario is still up. A scenario that connects then gets that link along with
+     * the request held on it, and fails in the place of the one that left it.
+     */
+    suspend fun requireLinkClosed() {
+        if (!::device.isInitialized) return
+        withTimeoutOrNull(LINK_CLOSES) { platform.awaitLinkClosed(device) }
+            ?: fail("the link to the test peripheral is still up after an earlier scenario asked to close it, with whatever that scenario left pending on it")
+    }
+
     /** Disconnects and waits for the stack to close the link, see [awaitLinkClosed]. */
     suspend fun disconnect() {
         if (!::device.isInitialized) return
@@ -241,6 +252,7 @@ class PeripheralScenario internal constructor(
         if (mtu == AttMtu.Large && !platform.stack.canRequestMtu) skip("the client cannot request an MTU on ${platform.stack}")
         platform.setUp()
         val session = PeripheralSession.shared
+        session.requireLinkClosed()
         try {
             session.within(timeout, "test") {
                 session.scan()
