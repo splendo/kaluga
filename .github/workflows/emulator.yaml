@@ -81,14 +81,16 @@ jobs:
           key: avd-${{ github.run_id }}-${{ matrix.api-level }}
 
   test:
-    name: ${{ matrix.project.name }} · API ${{ matrix.api-level }}
+    name: ${{ matrix.leg.name }} · API ${{ matrix.api-level }}
     needs: [build, avd]
+    # A dispatched group without device tests has no legs, and an empty matrix fails the run.
+    if: needs.build.outputs.androidDeviceLegs != '[]'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         api-level: [24, 36]
-        project: ${{ fromJSON(needs.build.outputs.projects) }}
+        leg: ${{ fromJSON(needs.build.outputs.androidDeviceLegs) }}
         # Keep targets in sync with the avd job (see comment there about google_atd).
         include:
           - api-level: 24
@@ -143,7 +145,7 @@ jobs:
 
       - name: pregenerate test package
         if: inputs.video
-        run: ./gradlew -p ${{ matrix.project.dir }} packageDebugAndroidTest
+        run: ./gradlew -p ${{ matrix.leg.dir }} packageDebugAndroidTest
 
       - name: run tests
         timeout-minutes: 20
@@ -162,26 +164,26 @@ jobs:
           cores: 4
           script: |
             ./script/check_emulator.sh
-            ./gradlew ${{ inputs.video && 'recordAndroid' }} -p ${{ matrix.project.dir }} connectedAndroidTest
+            ./gradlew ${{ inputs.video && 'recordAndroid' }} -p ${{ matrix.leg.dir }} ${{ matrix.leg.test }}
 
       - name: Upload test reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: "Android UI tests for ${{ matrix.project.name }}"
-          path: "${{ matrix.project.dir }}/**/build/reports/androidTests/connected/debug/**"
+          name: "Android UI tests for ${{ matrix.leg.name }}"
+          path: "${{ matrix.leg.dir }}/**/build/reports/androidTests/connected/debug/**"
 
       - name: rename video
         if: always() && inputs.video
-        run: mv build/video.mp4 recording-${{ matrix.project.name }}-${{ matrix.api-level }}.mp4
+        run: mv build/video.mp4 recording-${{ matrix.leg.name }}-${{ matrix.api-level }}.mp4
 
       - name: upload video
         if: always() && inputs.video
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
-          name: recording-${{ matrix.project.name }}-${{ matrix.api-level }}
-          path: recording-${{ matrix.project.name }}-${{ matrix.api-level }}.mp4
+          name: recording-${{ matrix.leg.name }}-${{ matrix.api-level }}
+          path: recording-${{ matrix.leg.name }}-${{ matrix.api-level }}.mp4
 
   # Per-run caches are only useful within this run; delete them so they don't pile up
   # against the repo's 10GB cache quota.

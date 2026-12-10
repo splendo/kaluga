@@ -10,9 +10,11 @@ jobs:
   build:
     uses: ./.github/workflows/setup_macos.yaml
     with:
-      gradleTask: compileKotlinIosSimulatorArm64
+      gradleTask: compileKotlinIosSimulatorArm64 compileKotlinMacosArm64 compileKotlinTvosSimulatorArm64 compileKotlinWatchosSimulatorArm64
 
-  validation:
+  # The merged klib dump holds every klib target, Apple ones included, so the check needs the
+  # host that registers them all.
+  abi-check:
     needs: build
     runs-on: xcode-27
     steps:
@@ -26,40 +28,17 @@ jobs:
         with:
           kotlinVersion: ${{ needs.build.outputs.kotlinVersion }}
 
-      - name: ktLint
-        run: ./gradlew lintKotlin
-
-      - name: ktLint report
-        uses: actions/upload-artifact@v7
-        with:
-          name: ktLint report
-          path: build/reports/ktlint
-        if: ${{ failure() }}
-
       - name: run checkKotlinAbi
         run: ./gradlew checkKotlinAbi
 
   test:
-    name: ${{ matrix.target.name }} · ${{ matrix.module.name }}
+    name: ${{ matrix.leg.target }} · ${{ matrix.leg.name }}
     needs: build
     runs-on: xcode-27
     strategy:
       fail-fast: false
       matrix:
-        module: ${{ fromJSON(needs.build.outputs.projects) }}
-        target:
-          - name: iOS
-            test: iosSimulatorArm64Test
-            support: ios
-          - name: macOS
-            test: macosArm64Test
-            support: supportMacOS
-          - name: tvOS
-            test: tvosSimulatorArm64Test
-            support: supportTvOS
-          - name: watchOS
-            test: watchosSimulatorArm64Test
-            support: supportWatchOS
+        leg: ${{ fromJSON(needs.build.outputs.appleLegs) }}
     steps:
       - name: checkout
         uses: actions/checkout@v7
@@ -69,17 +48,16 @@ jobs:
         with:
           kotlinVersion: ${{ needs.build.outputs.kotlinVersion }}
 
-      - name: run ${{ matrix.target.name }} tests for ${{ matrix.module.name }}
+      - name: run ${{ matrix.leg.target }} tests for ${{ matrix.leg.name }}
         timeout-minutes: 30
-        if: ${{ matrix.module[matrix.target.support] }}
-        run: ./gradlew -p ${{ matrix.module.dir }} ${{ matrix.target.test }}
+        run: ./gradlew -p ${{ matrix.leg.dir }} ${{ matrix.leg.test }}
 
-      - name: Upload ${{ matrix.target.name }} test artifact
+      - name: Upload ${{ matrix.leg.target }} test artifact
         uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: ${{ matrix.module.name }} ${{ matrix.target.name }} Test Report HTML
-          path: ${{ format('{0}/**/build/reports/tests/{1}', matrix.module.dir, matrix.target.test) }}
+          name: ${{ matrix.leg.name }} ${{ matrix.leg.target }} Test Report HTML
+          path: ${{ format('{0}/**/build/reports/tests/{1}', matrix.leg.dir, matrix.leg.test) }}
 
   bluetooth-plugin:
     needs: build
@@ -178,7 +156,7 @@ jobs:
   # The per-run workspace cache is only useful within this run; delete it so it doesn't
   # pile up against the repo's 10GB cache quota.
   cleanup-caches:
-    needs: [build, validation, test, example-ios, example-macos, bluetooth-plugin, bytes-plugin]
+    needs: [build, abi-check, test, example-ios, example-macos, bluetooth-plugin, bytes-plugin]
     if: always()
     runs-on: ubuntu-latest
     permissions:
