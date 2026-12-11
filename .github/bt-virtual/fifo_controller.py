@@ -3,9 +3,10 @@
 bluetoothd (BT_HCI_TRANSPORT=VIRT:VIRT:<prefix>) writes H4 host->controller packets to
 <prefix>-in and reads controller->host packets from <prefix>-out. This process is the
 other end. Optionally a second Bumble device on the same LocalLink acts as an LE
-peripheral with a readable GATT characteristic.
+peripheral with a readable GATT characteristic, and each --peer transport gets a
+controller of its own on that link, for a host such as the fixtures' Python peers.
 
-usage: python fifo_controller.py <prefix> [--answers file.json] [--peripheral NAME]
+usage: python fifo_controller.py <prefix> [--answers file.json] [--peripheral NAME] [--peer TRANSPORT ...]
 """
 
 import argparse
@@ -23,6 +24,7 @@ from bumble.core import UUID, AdvertisingData, PhysicalTransport
 from bumble.device import Device
 from bumble.gatt import Characteristic, Service
 from bumble.link import LocalLink
+from bumble.transport import open_transport
 from bumble.transport.common import StreamPacketSource
 
 START = time.monotonic()
@@ -164,12 +166,21 @@ class MacController(Controller):
 
     def create_le_connection(self, peer_address):
         super().create_le_connection(peer_address)
-        connection = self.le_connections.get(peer_address)
+        self.report_link_ready(self.le_connections.get(peer_address))
+
+    def on_le_connect_ind(self, packet):
+        super().on_le_connect_ind(packet)
+        connection = self.le_connections.get(packet.initiator_address)
+        if connection is not None and connection.role == hci.Role.PERIPHERAL:
+            self.report_link_ready(connection)
+
+    def report_link_ready(self, connection):
         if connection is None:
             return
         # A real controller runs the PHY update and data length procedures on its own
-        # after connecting; bluetoothd keeps the link not ready (wait-for-phy, then
-        # LE_READY_WAIT_FOR_LENGTH) until it sees both events.
+        # after connecting, in either role; bluetoothd keeps the link not ready
+        # (wait-for-phy, then LE_READY_WAIT_FOR_LENGTH) until it sees both events, and
+        # until then leaves the peer's MTU exchange unanswered.
         loop = asyncio.get_running_loop()
         phy = hci.HCI_LE_PHY_Update_Complete_Event(
             status=hci.HCI_ErrorCode.SUCCESS,
@@ -244,6 +255,7 @@ async def main():
     parser.add_argument("--answers")
     parser.add_argument("--peripheral")
     parser.add_argument("--address", default="F0:F1:F2:F3:F4:01")
+    parser.add_argument("--peer", action="append", default=[], metavar="TRANSPORT")
     parser.add_argument("--debug", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.DEBUG if args.debug else logging.WARNING)
@@ -282,7 +294,19 @@ async def main():
     if args.peripheral:
         await start_peripheral(link, args.peripheral)
 
-    await asyncio.Event().wait()
+    peers = []
+    for index, name in enumerate(args.peer):
+        transport = await open_transport(name)
+        peers.append(transport)
+        Controller(f"peer{index}", host_source=transport.source, host_sink=transport.sink, link=link)
+        log(f"peer controller on {name}")
+    log("ready")
+
+    try:
+        await asyncio.Event().wait()
+    finally:
+        for transport in peers:
+            await transport.close()
 
 
 if __name__ == "__main__":
