@@ -31,11 +31,6 @@ import platform.Foundation.NSString
 // isolated behind these seams, with per-pointer-width implementations in apple64BitMain and watchosArm64Main.
 
 /**
- * Whether this [CBCentralManager] is currently powered on.
- */
-internal expect fun CBCentralManager.isPoweredOn(): Boolean
-
-/**
  * The [DeviceConnectionManager.State] corresponding to this [CBPeripheral]'s current connection state.
  */
 internal expect fun CBPeripheral.currentConnectionState(): DeviceConnectionManager.State

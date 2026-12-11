@@ -27,4 +27,4 @@ actual val CBCentral.mtu: MTU get() = maximumUpdateValueLength.toInt() + ATT_HEA
 
 actual val CBPeripheral.mtu: MTU get() = maximumWriteValueLengthForType(CBCharacteristicWriteWithoutResponse).toInt() + ATT_HEADER_SIZE
 
-internal actual fun CBCentralManager.isPoweredOn(): Boolean = state == CBManagerStatePoweredOn
+actual fun CBCentralManager.isPoweredOn(): Boolean = state == CBManagerStatePoweredOn
