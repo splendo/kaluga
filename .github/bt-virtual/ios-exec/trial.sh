@@ -32,6 +32,8 @@ imgs = body.get("usedImages", [])
 for fr in body["threads"][ft]["frames"][:4]:
     print("frame:", imgs[fr["imageIndex"]].get("name"), fr.get("symbol"))
 PY
+  sudo log show --last 40s --predicate 'process == "secinitd" OR process == "amfid" OR senderImagePath CONTAINS "AppleMobileFileIntegrity"' 2>/dev/null \
+    | grep -i -E 'hello|sandbox|amfi|entitlement|denied|reject|provision|container|trust' | tail -15 | sed 's/^/log: /' || true
 }
 
 echo "== before amfi-allow"
