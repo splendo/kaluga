@@ -339,11 +339,14 @@ Environment variables of the scripts:
 | `KEXE` | `script/run_bluetooth_kaluga_peer_scenarios.sh` | The linked macOS test binary; without it the script links the binary itself |
 | `SCENARIOS_SERIAL`, `PLAYER_SERIAL` | `script/run_bluetooth_kaluga_peer_scenarios.sh` | The adb serials of the Android devices that run the scenarios and play the peer (default `ANDROID_SERIAL`) |
 | `PYTHON`, `ADB`, `EMULATOR` | `script/run_with_bridged_emulator.sh` | The Python that runs the bridge, the `adb` and the `emulator` to use (defaults `python3`, `adb`, `emulator`) |
-| `IOS_DESTINATION`, `IOS_TEAM`, `IOS_BUNDLE_ID` | `script/run_bluetooth_ios_tests.sh`, also through `script/run_bluetooth_kaluga_peer_scenarios.sh` | The UDID of the device to run the iOS host app on (this Mac's is the Provisioning UDID `system_profiler SPHardwareDataType` lists), the team to sign for and the app's bundle id |
+| `IOS_DESTINATION`, `IOS_TEAM`, `IOS_BUNDLE_ID` | `script/run_bluetooth_ios_tests.sh`, also through `script/run_bluetooth_kaluga_peer_scenarios.sh` | The UDID of the device to run the iOS host app on (this Mac's is the Provisioning UDID `system_profiler SPHardwareDataType` lists), the team to sign for (empty signs ad hoc) and the app's bundle id |
+| `PYTHON` | `script/run_with_virtual_mac_bluetooth.sh` | The Python with bumble and capstone that runs the controller (default `python3`) |
 | `IOS_DERIVED_DATA` | `script/run_bluetooth_ios_tests.sh` | xcodebuild's derived data (default `bluetooth/fixtures/build/ios`) |
 
 `script/start_netsim_devices.sh` also takes options: `--only peripheral` or `--only central` starts one peer,
 `--transport <transport>` starts it on that controller instead of the emulator's radio (the peripheral without a beacon),
+`--peripheral-transport`, `--beacon-transport` and `--central-transport` start each on a controller of its own on one
+link, such as the virtual controller's,
 and a command after `--` runs once the peers are ready, after which the script stops them, also when the command fails
 or the script is interrupted, and exits with the command's status.
 
@@ -409,8 +412,9 @@ python3 -m venv ~/.venvs/kaluga-bluetooth
 
 Each device run is one task of the group "Bluetooth scenarios", named after where the scenarios run, which side runs and
 what plays the peer. `AndroidEmulator` (on its netsim radio), `AndroidEmulatorOnAir` (bridged to a controller),
-`AndroidHardware` (a physical Android device), `Mac`, `IosOnMac` (the iOS host app on this Mac) or `Chrome` (the browser
-tests of the web fixtures) run them, and the peer is `BumbleVirtual` (the Python peers on the emulator's netsim radio),
+`AndroidHardware` (a physical Android device), `Mac`, `IosOnMac` (the iOS host app on this Mac), `MacVirtual` and
+`IosOnMacVirtual` (the same two on a virtual controller of this Mac) or `Chrome` (the browser tests of the web fixtures)
+run them, and the peer is `BumbleVirtual` (the Python peers on the emulator's netsim radio or this Mac's virtual controller),
 `BumbleOnAir` (a Python peer on a controller of its own), kaluga on another device: `Mac`, `AndroidHardware`,
 `AndroidEmulator`, which can only play kaluga's part on the air, or `IosOnMac`, or `ChromeSimulated` (the test peripheral
 on Chrome's simulated adapter). The build logic generates the tasks from that matrix, and
@@ -425,8 +429,10 @@ on Chrome's simulated adapter). The build logic generates the tasks from that ma
 | `Mac` | | `macClientScenariosWithBumbleOnAir`, `macServerScenariosWithBumbleOnAir` | | `macClientScenariosWithAndroidHardware`, `macServerScenariosWithAndroidHardware` | `macClientScenariosWithAndroidEmulator`, `macServerScenariosWithAndroidEmulator` | | |
 | `IosOnMac` | | `iosOnMacClientScenariosWithBumbleOnAir`, `iosOnMacServerScenariosWithBumbleOnAir` | | `iosOnMacClientScenariosWithAndroidHardware`, `iosOnMacServerScenariosWithAndroidHardware` | `iosOnMacClientScenariosWithAndroidEmulator`, `iosOnMacServerScenariosWithAndroidEmulator` | | |
 | `Chrome` | | | | | | | `chromeClientScenariosWithChromeSimulated` |
+| `MacVirtual` | `macVirtualScenariosWithBumbleVirtual`, `macVirtualClientScenariosWithBumbleVirtual`, `macVirtualServerScenariosWithBumbleVirtual` | | | | | | |
+| `IosOnMacVirtual` | `iosOnMacVirtualScenariosWithBumbleVirtual`, `iosOnMacVirtualClientScenariosWithBumbleVirtual`, `iosOnMacVirtualServerScenariosWithBumbleVirtual` | | | | | | |
 
-The empty cells cannot be: the Python peers reach the virtual radio and nothing else does, Chrome's simulated peripheral
+The empty cells cannot be: the Python peers reach a virtual radio or controller and nothing else does, Chrome's simulated peripheral
 reaches only that Chrome and nothing else reaches it, one machine cannot be both ends, `Mac` and `IosOnMac` share this
 Mac's one Bluetooth controller, and Android hardware against Android hardware would need a second device. Chrome only runs the client scenarios, as Web Bluetooth has no server. A test of the build logic checks that
 this table names exactly the tasks the build registers.
@@ -438,7 +444,8 @@ bumble, and the team and bundle id of the iOS host app. It starts the peers, wai
 scenarios and stops the peers when they end, also when they fail or the build is stopped. On Android it runs
 `connectedAndroidDeviceTest` in a nested Gradle build with the switches; on the Mac it runs the linked test binary, or the
 iOS host app through `script/run_bluetooth_ios_tests.sh`. With the emulator on the air it does all of that inside
-`script/run_with_bridged_emulator.sh` (see [the emulator on the air](#the-emulator-on-the-air)). The peers', the
+`script/run_with_bridged_emulator.sh` (see [the emulator on the air](#the-emulator-on-the-air)), and on a virtual
+controller inside `script/run_with_virtual_mac_bluetooth.sh` (see [on a virtual controller](#on-a-virtual-controller)). The peers', the
 bridge's and the emulators' logs are in `bluetooth/fixtures/build/bluetooth-scenarios/<task>/`.
 
 The examples below take the properties from the command line; put `bluetooth.python` and `bluetooth.controller` in
@@ -540,6 +547,38 @@ Bluetooth prompt.
 In Xcode, after `./gradlew :bluetooth:fixtures:linkDebugFrameworkIosArm64`, open `ios/ScenarioHost.xcodeproj` with
 `DEVELOPMENT_TEAM` and `KALUGA_SCENARIOS_BUNDLE_ID` set in `ios/Signing.xcconfig`, and give the switches to the test
 action of the scheme as environment variables, without committing them.
+
+### On a virtual controller
+
+`MacVirtual` and `IosOnMacVirtual` run the macOS test binary and the iOS host app with no Bluetooth hardware: bluetoothd
+is switched to a software controller of bumble's, and the Python peers run on controllers on the same link. That is what
+CI runs on a hosted macOS runner, which has no radio. The switch is a library inserted into bluetoothd, which macOS only
+accepts with its protections off, so these tasks are for such a Mac: a hosted GitHub Actions runner, or a VM with SIP off
+and the boot argument `amfi_get_out_of_my_way=1`. They need sudo without a password and a Python with bumble and
+capstone (`pip install capstone` next to the requirements).
+
+```sh
+./gradlew :bluetooth:fixtures:macVirtualScenariosWithBumbleVirtual -Pbluetooth.python=…
+./gradlew :bluetooth:fixtures:iosOnMacVirtualScenariosWithBumbleVirtual -Pbluetooth.python=…
+```
+
+The task runs everything inside `script/run_with_virtual_mac_bluetooth.sh`, which:
+
+- reads the two addresses the library writes to from this Mac's own bluetoothd (`.github/bt-virtual/derive_offsets.py`)
+  and builds the library;
+- starts the controller (`.github/bt-virtual/fifo_controller.py`) on two FIFOs for bluetoothd, with a controller on the
+  same link for the peripheral, its beacon and the central, each served on a local port;
+- allows Bluetooth to the test binary by its path and code signature, or to the iOS host app by its bundle id, in the
+  TCC stores (`.github/bt-virtual/tcc-grant.sh`), so no prompt appears;
+- restarts bluetoothd with the library, waits until it has set the controller up, and runs the peers and the scenarios;
+- afterwards, also on failure, stops the controller and restarts bluetoothd on the Mac's own controller.
+
+The macOS test binary runs through a small launcher that makes it its own responsible process, so that macOS checks its
+own grant rather than that of the Gradle daemon. The iOS host app is signed ad hoc, as no team is needed on such a Mac:
+`script/run_bluetooth_ios_tests.sh` builds it unsigned and signs it with an application identifier of a placeholder team,
+which the app sandbox of an iPad app on a Mac needs. `-Pbluetooth.ios.team` still signs it for a team, and
+`-Pbluetooth.ios.bundleId` defaults to `com.splendo.kaluga.bluetooth.scenarios`. bluetoothd's traffic with the controller
+is in the task's log directory as `controller.log`.
 
 ### Android hardware scenarios
 

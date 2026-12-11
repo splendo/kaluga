@@ -66,6 +66,9 @@ class ScenarioRunTest {
                     "iosOnMacServerScenariosWithBumbleOnAir",
                     "iosOnMacClientScenariosWithAndroidEmulator",
                     "androidHardwareServerScenariosWithIosOnMac",
+                    "macVirtualScenariosWithBumbleVirtual",
+                    "macVirtualClientScenariosWithBumbleVirtual",
+                    "iosOnMacVirtualServerScenariosWithBumbleVirtual",
                 ),
             ),
         )
@@ -74,7 +77,9 @@ class ScenarioRunTest {
     @Test
     fun documentsEveryTask() {
         val readme = File("../README.md").readText()
-        val documented = Regex("""\b(?:androidEmulator|androidEmulatorOnAir|androidHardware|mac|iosOnMac|chrome)(?:Client|Server)?ScenariosWith[A-Za-z]+""")
+        val documented = Regex(
+            """\b(?:androidEmulator|androidEmulatorOnAir|androidHardware|mac|iosOnMac|macVirtual|iosOnMacVirtual|chrome)(?:Client|Server)?ScenariosWith[A-Za-z]+""",
+        )
             .findAll(readme).map { it.value }.toSet()
         assertEquals(ScenarioRun.all.map { it.taskName }.toSet(), documented)
     }
@@ -119,6 +124,57 @@ class ScenarioRunTest {
             ScenarioRun(Machine.IosOnMac, Sides.Client, Peer.BumbleOnAir).needs,
         )
         assertEquals(listOf(Machine.AndroidEmulatorOnAir, Machine.IosOnMac), ScenarioRun(Machine.AndroidEmulatorOnAir, Sides.Server, Peer.IosOnMac).machines)
+    }
+
+    @Test
+    fun playsOnlyThePythonPeersOnTheVirtualController() {
+        assertTrue(ScenarioRun.possible(Machine.MacVirtual, Peer.BumbleVirtual))
+        assertTrue(ScenarioRun.possible(Machine.IosOnMacVirtual, Peer.BumbleVirtual))
+        assertFalse(ScenarioRun.possible(Machine.MacVirtual, Peer.BumbleOnAir))
+        assertFalse(ScenarioRun.possible(Machine.MacVirtual, Peer.AndroidEmulator))
+        assertEquals(setOf(Need.VirtualMac, Need.Python), ScenarioRun(Machine.MacVirtual, Sides.Both, Peer.BumbleVirtual).needs)
+        assertEquals(setOf(Need.VirtualMac, Need.IosOnMac, Need.Python), ScenarioRun(Machine.IosOnMacVirtual, Sides.Client, Peer.BumbleVirtual).needs)
+    }
+
+    @Test
+    fun runsTheMacTestBinaryOnTheVirtualController() {
+        val command = ScenarioRun(Machine.MacVirtual, Sides.Both, Peer.BumbleVirtual).command(settings)
+        assertEquals(
+            listOf(
+                "/kaluga/script/run_with_virtual_mac_bluetooth.sh", "--logs", "/logs",
+                "--peer", "tcp-server:_:7101", "--peer", "tcp-server:_:7102", "--peer", "tcp-server:_:7103",
+                "--grant", "/kaluga/test.kexe", "--disclaim", "/logs/disclaim",
+                "--",
+                "/kaluga/script/start_netsim_devices.sh",
+                "--peripheral-transport", "tcp-client:127.0.0.1:7101",
+                "--beacon-transport", "tcp-client:127.0.0.1:7102",
+                "--central-transport", "tcp-client:127.0.0.1:7103",
+                "--",
+                "/logs/disclaim", "/kaluga/test.kexe",
+                "--ktest_filter=com.splendo.kaluga.bluetooth.fixtures.Peripheral*:com.splendo.kaluga.bluetooth.fixtures.Central*" +
+                    "-com.splendo.kaluga.bluetooth.fixtures.PeripheralErrorResponseTest.insufficientAuthenticationOn*",
+            ),
+            command.commandLine,
+        )
+        assertEquals("/venv/python", command.environment["PYTHON"])
+        assertEquals("true", command.environment["KALUGA_BLUETOOTH_TEST_PERIPHERAL"])
+        assertEquals("true", command.environment["KALUGA_BLUETOOTH_TEST_CENTRAL"])
+    }
+
+    @Test
+    fun grantsTheIosHostAppByItsBundleIdOnTheVirtualController() {
+        val ios = IosSettings(destination = "0000-MAC", team = "", bundleId = "com.example.host", derivedData = "/kaluga/build/ios")
+        val command = ScenarioRun(Machine.IosOnMacVirtual, Sides.Server, Peer.BumbleVirtual).command(settings.copy(ios = ios))
+        assertEquals(listOf("--grant", "bundle:com.example.host", "--"), command.commandLine.dropWhile { it != "--grant" }.take(3))
+        assertEquals(
+            listOf("--only", "central"),
+            command.commandLine.dropWhile { it != "/kaluga/script/start_netsim_devices.sh" }.drop(1).take(2),
+        )
+        assertEquals(
+            listOf("/kaluga/script/run_bluetooth_ios_tests.sh", "com.splendo.kaluga.bluetooth.fixtures.Central*"),
+            command.commandLine.takeLast(2),
+        )
+        assertEquals("", command.environment["IOS_TEAM"])
     }
 
     @Test
