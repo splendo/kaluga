@@ -48,6 +48,7 @@ class BluetoothScenariosPlugin : Plugin<Project> {
         val extension = extensions.create<BluetoothScenariosExtension>("bluetoothScenarios")
         val linkTestBinary = tasks.named { it == "linkDebugTestMacosArm64" }
         val linkIosFramework = tasks.named { it == "linkDebugFrameworkIosArm64" }
+        val linkMacosFramework = tasks.named { it == "linkDebugFrameworkMacosArm64" }
         ScenarioRun.all.forEach { run ->
             tasks.register<BluetoothScenarios>(run.taskName) {
                 group = "Bluetooth scenarios"
@@ -72,6 +73,7 @@ class BluetoothScenariosPlugin : Plugin<Project> {
                 logs.set(layout.buildDirectory.dir("bluetooth-scenarios/${run.taskName}"))
                 if (run.machines.any { it.isMacTestBinary }) dependsOn(linkTestBinary)
                 if (run.machines.any { it.isIosHostApp }) dependsOn(linkIosFramework)
+                if (run.machines.any { it.isMacHostApp }) dependsOn(linkMacosFramework)
             }
         }
     }
@@ -148,6 +150,7 @@ abstract class BluetoothScenarios : DefaultTask() {
         if (Need.Python in needs) checkPython()
         if (Need.Mac in needs) checkMac()
         if (Need.VirtualMac in needs) checkVirtualMac()
+        if (Need.MacosXCTest in needs) checkMacosXCTest()
         val ios = if (Need.IosOnMac in needs) iosOnMac() else null
         if (Need.Chrome in needs) checkChrome()
         val serial = run.attachedAndroid?.let { android ->
@@ -265,6 +268,13 @@ abstract class BluetoothScenarios : DefaultTask() {
     private fun checkAppleSilicon() {
         if (!System.getProperty("os.name").startsWith("Mac") || System.getProperty("os.arch") != "aarch64") {
             throw GradleException("${scenarioRun.get().taskName} needs an Apple Silicon Mac")
+        }
+    }
+
+    private fun checkMacosXCTest() {
+        val found = runCatching { exec("/usr/bin/env", "xcodegen", "--version").exitValue == 0 }.getOrDefault(false)
+        if (!found) {
+            throw GradleException("${scenarioRun.get().taskName} generates its Xcode project with xcodegen: install it, such as brew install xcodegen")
         }
     }
 

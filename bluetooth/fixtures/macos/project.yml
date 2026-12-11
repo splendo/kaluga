@@ -1,0 +1,46 @@
+# Generated into ScenarioHost.xcodeproj by script/run_bluetooth_macos_xctest_tests.sh (xcodegen). The app and the test
+# bundle reuse the iOS host's sources: the XCTest bridge is the same, run here on macOS to exercise it on a host CI can
+# build and launch without a device or a provisioning profile. The generated project is not committed.
+name: ScenarioHost
+options:
+  bundleIdPrefix: com.splendo.kaluga
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CLANG_ENABLE_MODULES: YES
+    CLANG_ENABLE_OBJC_ARC: YES
+    ENABLE_TESTABILITY: YES
+    PRODUCT_NAME: $(TARGET_NAME)
+targets:
+  ScenarioHost:
+    type: application
+    platform: macOS
+    sources: [../ios/App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(KALUGA_SCENARIOS_BUNDLE_ID)
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: Runs kaluga's Bluetooth scenarios against a test peer.
+        INFOPLIST_KEY_LSUIElement: YES
+  ScenarioTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [../ios/Tests]
+    dependencies:
+      - target: ScenarioHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(KALUGA_SCENARIOS_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSPrincipalClass: ScenarioRegistrar
+        FRAMEWORK_SEARCH_PATHS: $(PROJECT_DIR)/../build/bin/macosArm64/debugFramework
+schemes:
+  ScenarioHost:
+    build:
+      targets:
+        ScenarioHost: all
+        ScenarioTests: [test]
+    test:
+      targets: [ScenarioTests]
