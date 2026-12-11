@@ -778,5 +778,10 @@ repository, which includes this module's protocol vectors and the schema check; 
 feature group where the group supports the target, in which the scenarios skip; `js.yaml` runs `jsNodeTest` and
 `wasmJsNodeTest`, which this module has none of, and in which the web fixtures skip every scenario.
 
-CI does not cover the scenarios on CoreBluetooth, the kaluga-peer scenarios, the scenarios on a physical Android device,
+The scenarios on CoreBluetooth run in the `macOS Bluetooth on a virtual controller` workflow
+(`.github/workflows/macos_bluetooth_virtual.yaml`) on hosted macOS runners: `macVirtualScenariosWithBumbleVirtual` and
+`iosOnMacVirtualScenariosWithBumbleVirtual`, see [on a virtual controller](#on-a-virtual-controller). On a failure it
+uploads the tasks' logs and the test results.
+
+CI does not cover the scenarios on the Mac's own radio, the kaluga-peer scenarios, the scenarios on a physical Android device,
 the emulator on the air or another API level, or the Python tests.
