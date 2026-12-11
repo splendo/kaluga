@@ -89,8 +89,16 @@ jobs:
           sudo launchctl kickstart -k system/com.apple.bluetoothd
           sleep 6
           set +e
-          "$RUNNER_TEMP/disclaim" "$RUNNER_TEMP/cbprobe" 30 "$PERIPHERAL" | tee "$RUNNER_TEMP/probe.log"
-          probe_rc=${PIPESTATUS[0]}
+          if [ "${{ matrix.runner }}" = "xcode-27" ]; then
+            # The job's own session may not be the one whose tccd holds the seeded grant;
+            # run the probe inside the gui/501 Aqua session to test that.
+            sudo launchctl asuser 501 "$RUNNER_TEMP/disclaim" "$RUNNER_TEMP/cbprobe" 30 "$PERIPHERAL" > "$RUNNER_TEMP/probe.log" 2>&1
+            probe_rc=$?
+            cat "$RUNNER_TEMP/probe.log"
+          else
+            "$RUNNER_TEMP/disclaim" "$RUNNER_TEMP/cbprobe" 30 "$PERIPHERAL" | tee "$RUNNER_TEMP/probe.log"
+            probe_rc=${PIPESTATUS[0]}
+          fi
           echo "probe_rc=$probe_rc"
           echo "$probe_rc" > "$RUNNER_TEMP/probe.rc"
 
