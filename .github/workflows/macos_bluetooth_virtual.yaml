@@ -127,21 +127,10 @@ jobs:
           sudo launchctl unsetenv BT_HCI_TRANSPORT || true
           [ -f "$RUNNER_TEMP/ctrl.pid" ] && kill "$(cat "$RUNNER_TEMP/ctrl.pid")" 2>/dev/null || true
 
-  ios-exec-trial:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-26, xcode-27]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - name: run a bare iOS binary
-        run: .github/bt-virtual/ios-exec/trial.sh
-
   # kaluga's Bluetooth scenarios on CoreBluetooth, in the macOS test binary, against the Python
-  # peers on the same virtual controller. The iOS host app is left out: the runners' Gatekeeper
-  # refuses an ad-hoc signed iPad app.
+  # peers on the same virtual controller. The iOS host app is left out: the kernel's AMFI rejects
+  # an ad-hoc signed iOS binary ("unsuitable CT policy") unless the Mac is booted with
+  # amfi_get_out_of_my_way=1, which a hosted runner cannot set.
   scenarios:
     name: macVirtualScenariosWithBumbleVirtual · ${{ matrix.runner }}
     strategy:
