@@ -3,10 +3,15 @@
 # peripheral the client tests connect to and the central that connects to the server tests. Returns once both run on
 # the emulator's radio. Does nothing unless NETSIM is true.
 #
-# Usage: start_netsim_devices.sh [--only peripheral|central] [--transport <transport>] [-- <command> [<argument>...]]
+# Usage: start_netsim_devices.sh [--only peripheral|central] [--transport <transport>]
+#                                [--peripheral-transport <transport> --beacon-transport <transport> --central-transport <transport>]
+#                                [-- <command> [<argument>...]]
 #   --only       starts only that device
 #   --transport  starts it on that bumble transport, a controller of its own, instead of on the emulator's radio; the
 #                peripheral then has no beacon
+#   --peripheral-transport, --beacon-transport, --central-transport
+#                start each device on a controller of its own on one radio, such as those of the virtual controller of
+#                this Mac, instead of on the emulator's radio
 #   <command>    runs once the devices are ready; the devices stop when it ends, fails or this script is interrupted, and
 #                the script exits with its status. Without a command the devices keep running.
 set -euo pipefail
@@ -15,10 +20,16 @@ set -euo pipefail
 
 ONLY=""
 TRANSPORT=""
+PERIPHERAL_TRANSPORT=""
+BEACON_TRANSPORT=""
+CENTRAL_TRANSPORT=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --only) ONLY="${2:-}"; shift 2 ;;
     --transport) TRANSPORT="${2:-}"; shift 2 ;;
+    --peripheral-transport) PERIPHERAL_TRANSPORT="${2:-}"; shift 2 ;;
+    --beacon-transport) BEACON_TRANSPORT="${2:-}"; shift 2 ;;
+    --central-transport) CENTRAL_TRANSPORT="${2:-}"; shift 2 ;;
     --) shift; break ;;
     *) echo "start_netsim_devices.sh: unknown argument $1"; exit 2 ;;
   esac
@@ -29,6 +40,11 @@ case "$ONLY" in
 esac
 if [ -n "$TRANSPORT" ] && [ -z "$ONLY" ]; then
   echo "start_netsim_devices.sh: a controller carries one device; add --only with --transport"
+  exit 2
+fi
+CONTROLLERS="$PERIPHERAL_TRANSPORT$BEACON_TRANSPORT$CENTRAL_TRANSPORT"
+if [ -n "$CONTROLLERS" ] && { [ -n "$TRANSPORT" ] || [ -z "$PERIPHERAL_TRANSPORT" ] || [ -z "$BEACON_TRANSPORT" ] || [ -z "$CENTRAL_TRANSPORT" ]; }; then
+  echo "start_netsim_devices.sh: give --peripheral-transport, --beacon-transport and --central-transport together, without --transport"
   exit 2
 fi
 
@@ -55,6 +71,10 @@ if [ -n "$TRANSPORT" ]; then
   RADIO="$TRANSPORT"
   PERIPHERAL_ARGUMENTS=(--transport "$TRANSPORT" --beacon-transport "")
   CENTRAL_ARGUMENTS=(--transport "$TRANSPORT")
+elif [ -n "$CONTROLLERS" ]; then
+  RADIO="the controllers given"
+  PERIPHERAL_ARGUMENTS=(--transport "$PERIPHERAL_TRANSPORT" --beacon-transport "$BEACON_TRANSPORT")
+  CENTRAL_ARGUMENTS=(--transport "$CENTRAL_TRANSPORT")
 else
   RADIO="the emulator's radio"
   adb shell cmd bluetooth_manager enable || true
@@ -116,7 +136,7 @@ start() {
     sleep 5
   done
   cat "$log"
-  if [ -z "$TRANSPORT" ]; then diagnose; fi
+  if [ -z "$TRANSPORT$CONTROLLERS" ]; then diagnose; fi
   exit 1
 }
 
