@@ -753,6 +753,9 @@ final val com.splendo.kaluga.bluetooth/uuidString // com.splendo.kaluga.bluetoot
     final fun (platform.CoreBluetooth/CBUUID).<get-uuidString>(): kotlin/String // com.splendo.kaluga.bluetooth/uuidString.<get-uuidString>|<get-uuidString>@platform.CoreBluetooth.CBUUID(){}[0]
 
 // Targets: [apple]
+final fun (platform.CoreBluetooth/CBCentralManager).com.splendo.kaluga.bluetooth/isPoweredOn(): kotlin/Boolean // com.splendo.kaluga.bluetooth/isPoweredOn|isPoweredOn@platform.CoreBluetooth.CBCentralManager(){}[0]
+
+// Targets: [apple]
 final fun <#A: com.splendo.kaluga.bluetooth/Attribute> (kotlin.collections/List<#A>).com.splendo.kaluga.bluetooth/get(platform.CoreBluetooth/CBUUID): #A // com.splendo.kaluga.bluetooth/get|get@kotlin.collections.List<0:0>(platform.CoreBluetooth.CBUUID){0§<com.splendo.kaluga.bluetooth.Attribute>}[0]
 
 // Targets: [apple]

@@ -34,8 +34,6 @@ import platform.Foundation.NSString
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.dataUsingEncoding
 
-internal actual fun CBCentralManager.isPoweredOn(): Boolean = state == CBManagerStatePoweredOn
-
 internal actual fun CBPeripheral.currentConnectionState(): DeviceConnectionManager.State = when (state) {
     CBPeripheralStateConnected -> DeviceConnectionManager.State.CONNECTED
     CBPeripheralStateConnecting -> DeviceConnectionManager.State.CONNECTING

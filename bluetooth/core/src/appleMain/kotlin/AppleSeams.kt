@@ -43,4 +43,4 @@ expect val CBPeripheral.mtu: MTU
 /**
  * Whether this [CBCentralManager] is currently powered on.
  */
-internal expect fun CBCentralManager.isPoweredOn(): Boolean
+expect fun CBCentralManager.isPoweredOn(): Boolean
