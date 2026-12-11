@@ -70,12 +70,15 @@ class BluetoothScenariosPlugin : Plugin<Project> {
                 repository.set(isolated.rootProject.projectDirectory)
                 testBinary.set(layout.buildDirectory.file("bin/macosArm64/debugTest/test.kexe"))
                 logs.set(layout.buildDirectory.dir("bluetooth-scenarios/${run.taskName}"))
-                if (Machine.Mac in run.machines) dependsOn(linkTestBinary)
-                if (Machine.IosOnMac in run.machines) dependsOn(linkIosFramework)
+                if (run.machines.any { it.isMacTestBinary }) dependsOn(linkTestBinary)
+                if (run.machines.any { it.isIosHostApp }) dependsOn(linkIosFramework)
             }
         }
     }
 }
+
+/** The bundle id of the iOS host app when it is signed ad hoc and no bundle id is given. */
+const val AD_HOC_BUNDLE_ID = "com.splendo.kaluga.bluetooth.scenarios"
 
 @DisableCachingByDefault(because = "Runs scenarios against attached Bluetooth devices")
 abstract class BluetoothScenarios : DefaultTask() {
@@ -144,6 +147,7 @@ abstract class BluetoothScenarios : DefaultTask() {
         }
         if (Need.Python in needs) checkPython()
         if (Need.Mac in needs) checkMac()
+        if (Need.VirtualMac in needs) checkVirtualMac()
         val ios = if (Need.IosOnMac in needs) iosOnMac() else null
         if (Need.Chrome in needs) checkChrome()
         val serial = run.attachedAndroid?.let { android ->
@@ -245,19 +249,36 @@ abstract class BluetoothScenarios : DefaultTask() {
     }
 
     private fun checkMac() {
-        if (!System.getProperty("os.name").startsWith("Mac") || System.getProperty("os.arch") != "aarch64") {
-            throw GradleException("${scenarioRun.get().taskName} needs an Apple Silicon Mac")
-        }
+        checkAppleSilicon()
         val output = ByteArrayOutputStream()
         exec("system_profiler", "SPBluetoothDataType") { standardOutput = output }
         if (macBluetoothOn(output.toString()) == false) throw GradleException("Bluetooth is off on this Mac")
     }
 
+    private fun checkVirtualMac() {
+        checkAppleSilicon()
+        if (exec("sudo", "-n", "true").exitValue != 0) {
+            throw GradleException("${scenarioRun.get().taskName} switches bluetoothd to a virtual controller, which needs sudo without a password")
+        }
+    }
+
+    private fun checkAppleSilicon() {
+        if (!System.getProperty("os.name").startsWith("Mac") || System.getProperty("os.arch") != "aarch64") {
+            throw GradleException("${scenarioRun.get().taskName} needs an Apple Silicon Mac")
+        }
+    }
+
     private fun iosOnMac(): IosSettings {
         fun required(property: Property<String>, name: String, what: String) = property.orNull
             ?: throw GradleException("${scenarioRun.get().taskName} signs the iOS host app for $what: pass -P$name")
-        val team = required(iosTeam, ScenarioProperties.IOS_TEAM, "a development team, the team id Xcode is signed in to")
-        val bundleId = required(iosBundleId, ScenarioProperties.IOS_BUNDLE_ID, "a bundle id of that team, under which its tests get the id <bundle id>.tests")
+        // A Mac that takes a virtual controller also runs an ad-hoc signed iPad app, so these runs need no team.
+        val adHoc = Need.VirtualMac in scenarioRun.get().needs
+        val team = if (adHoc) iosTeam.orNull.orEmpty() else required(iosTeam, ScenarioProperties.IOS_TEAM, "a development team, the team id Xcode is signed in to")
+        val bundleId = if (adHoc) {
+            iosBundleId.orNull ?: AD_HOC_BUNDLE_ID
+        } else {
+            required(iosBundleId, ScenarioProperties.IOS_BUNDLE_ID, "a bundle id of that team, under which its tests get the id <bundle id>.tests")
+        }
         val output = ByteArrayOutputStream()
         exec("system_profiler", "SPHardwareDataType") { standardOutput = output }
         val udid = provisioningUdid(output.toString())
