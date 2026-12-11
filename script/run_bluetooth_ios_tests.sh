@@ -5,8 +5,8 @@
 #
 # Needs the fixtures' framework for iosArm64 (./gradlew :bluetooth:fixtures:linkDebugFrameworkIosArm64), Xcode signed in
 # to the team, the destination registered with it, and Bluetooth allowed for the app: a first run asks on the device.
-# Without a team the app is signed ad hoc instead, which only a Mac that runs ad-hoc signed code as an iPad app accepts:
-# one with SIP off and amfi_get_out_of_my_way=1, or a hosted GitHub Actions runner.
+# Without a team the app is signed ad hoc instead. A hosted GitHub Actions runner's Gatekeeper refuses to launch that; a
+# Mac booted with amfi_get_out_of_my_way=1 launches it from a wrapper bundle, but this script is untested there.
 #
 # Usage: script/run_bluetooth_ios_tests.sh [filter]
 #   filter  the tests to run, in the syntax of the macOS test binary's --ktest_filter; all of them without it
