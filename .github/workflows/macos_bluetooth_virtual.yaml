@@ -15,8 +15,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-latest, xcode-27]
+        runner: [macos-15, macos-26, xcode-27]
     runs-on: ${{ matrix.runner }}
+    # xcode-27 is the macOS 27 preview (27.0.1): the virtual adapter works but a CoreBluetooth
+    # TCC quirk leaves the probe notDetermined. Non-blocking canary until the preview reaches 27.2+.
+    continue-on-error: ${{ matrix.runner == 'xcode-27' }}
     timeout-minutes: 20
     env:
       PREFIX: /tmp/bthci
@@ -89,16 +92,8 @@ jobs:
           sudo launchctl kickstart -k system/com.apple.bluetoothd
           sleep 6
           set +e
-          if [ "${{ matrix.runner }}" = "xcode-27" ]; then
-            # The job's own session may not be the one whose tccd holds the seeded grant;
-            # run the probe inside the gui/501 Aqua session to test that.
-            sudo launchctl asuser 501 "$RUNNER_TEMP/disclaim" "$RUNNER_TEMP/cbprobe" 30 "$PERIPHERAL" > "$RUNNER_TEMP/probe.log" 2>&1
-            probe_rc=$?
-            cat "$RUNNER_TEMP/probe.log"
-          else
-            "$RUNNER_TEMP/disclaim" "$RUNNER_TEMP/cbprobe" 30 "$PERIPHERAL" | tee "$RUNNER_TEMP/probe.log"
-            probe_rc=${PIPESTATUS[0]}
-          fi
+          "$RUNNER_TEMP/disclaim" "$RUNNER_TEMP/cbprobe" 30 "$PERIPHERAL" | tee "$RUNNER_TEMP/probe.log"
+          probe_rc=${PIPESTATUS[0]}
           echo "probe_rc=$probe_rc"
           echo "$probe_rc" > "$RUNNER_TEMP/probe.rc"
 
