@@ -112,6 +112,23 @@ jobs:
           fi
           echo "virtual CoreBluetooth round-trip OK"
 
+      - name: Diagnose TCC + chipset (xcode-27)
+        if: ${{ always() && matrix.runner == 'xcode-27' }}
+        run: |
+          echo "== uid / session =="; id; whoami
+          echo "== tccd reasoning for the Bluetooth request =="
+          sudo log show --last 4m --info --debug --predicate 'process == "tccd"' 2>/dev/null \
+            | grep -iE 'cbprobe|BluetoothAlways|AUTHREQ|matchesCodeRequirement|BUNDLE_ATTRIBUTION|staticCode|type:|auid|session|Handling access|Auth Right' | tail -80 || true
+          echo "== seeded rows =="
+          rdb=$(sudo find /private/var/containers/Data/ProtectedSystem -name TCC.db 2>/dev/null | head -1)
+          sudo sqlite3 "$rdb" "select service,client,client_type,auth_value,length(csreq) from access where service='kTCCServiceBluetoothAlways';" || true
+          echo "== tccd instances =="
+          sudo launchctl list 2>/dev/null | grep -i tccd || true
+          ps -axo pid,uid,command | grep -iE 'tccd|cbprobe' | grep -v grep || true
+          echo "== full bluetoothd chipset negotiation =="
+          sudo log show --last 4m --info --debug --predicate 'process == "bluetoothd"' 2>/dev/null \
+            | grep -iE 'chipset|controller|transport|VSC|powering|HCI|VirtualCTRL|version|accept' | tail -70 || true
+
       - name: Cleanup
         if: always()
         run: |
