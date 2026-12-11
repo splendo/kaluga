@@ -69,6 +69,9 @@ class ScenarioRunTest {
                     "macVirtualScenariosWithBumbleVirtual",
                     "macVirtualClientScenariosWithBumbleVirtual",
                     "iosOnMacVirtualServerScenariosWithBumbleVirtual",
+                    "macVirtualXctestScenariosWithBumbleVirtual",
+                    "macVirtualXctestClientScenariosWithBumbleVirtual",
+                    "macVirtualXctestServerScenariosWithBumbleVirtual",
                 ),
             ),
         )
@@ -78,7 +81,7 @@ class ScenarioRunTest {
     fun documentsEveryTask() {
         val readme = File("../README.md").readText()
         val documented = Regex(
-            """\b(?:androidEmulator|androidEmulatorOnAir|androidHardware|mac|iosOnMac|macVirtual|iosOnMacVirtual|chrome)(?:Client|Server)?ScenariosWith[A-Za-z]+""",
+            """\b(?:androidEmulator|androidEmulatorOnAir|androidHardware|macVirtualXctest|macVirtual|iosOnMacVirtual|iosOnMac|mac|chrome)(?:Client|Server)?ScenariosWith[A-Za-z]+""",
         )
             .findAll(readme).map { it.value }.toSet()
         assertEquals(ScenarioRun.all.map { it.taskName }.toSet(), documented)
@@ -159,6 +162,24 @@ class ScenarioRunTest {
         assertEquals("/venv/python", command.environment["PYTHON"])
         assertEquals("true", command.environment["KALUGA_BLUETOOTH_TEST_PERIPHERAL"])
         assertEquals("true", command.environment["KALUGA_BLUETOOTH_TEST_CENTRAL"])
+    }
+
+    @Test
+    fun runsTheMacosXCTestHostOnTheVirtualController() {
+        assertTrue(ScenarioRun.possible(Machine.MacVirtualXCTest, Peer.BumbleVirtual))
+        assertFalse(ScenarioRun.possible(Machine.MacVirtualXCTest, Peer.BumbleOnAir))
+        val command = ScenarioRun(Machine.MacVirtualXCTest, Sides.Client, Peer.BumbleVirtual).command(settings)
+        // The host app is granted Bluetooth by its bundle id, and runs through xcodebuild, not the disclaim launcher.
+        assertEquals(listOf("--grant", "bundle:com.splendo.kaluga.bluetooth.scenarios", "--"), command.commandLine.dropWhile { it != "--grant" }.take(3))
+        assertEquals(
+            listOf(
+                "/kaluga/script/run_bluetooth_macos_xctest_tests.sh",
+                "com.splendo.kaluga.bluetooth.fixtures.Peripheral*" +
+                    "-com.splendo.kaluga.bluetooth.fixtures.PeripheralErrorResponseTest.insufficientAuthenticationOn*",
+            ),
+            command.commandLine.takeLast(2),
+        )
+        assertEquals("true", command.environment["KALUGA_BLUETOOTH_TEST_PERIPHERAL"])
     }
 
     @Test

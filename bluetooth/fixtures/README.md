@@ -412,8 +412,9 @@ python3 -m venv ~/.venvs/kaluga-bluetooth
 
 Each device run is one task of the group "Bluetooth scenarios", named after where the scenarios run, which side runs and
 what plays the peer. `AndroidEmulator` (on its netsim radio), `AndroidEmulatorOnAir` (bridged to a controller),
-`AndroidHardware` (a physical Android device), `Mac`, `IosOnMac` (the iOS host app on this Mac), `MacVirtual` and
-`IosOnMacVirtual` (the same two on a virtual controller of this Mac) or `Chrome` (the browser tests of the web fixtures)
+`AndroidHardware` (a physical Android device), `Mac`, `IosOnMac` (the iOS host app on this Mac), `MacVirtual`,
+`IosOnMacVirtual` and `MacVirtualXCTest` (this Mac on a virtual controller: the test binary, the iOS host app, and a
+macOS XCTest host) or `Chrome` (the browser tests of the web fixtures)
 run them, and the peer is `BumbleVirtual` (the Python peers on the emulator's netsim radio or this Mac's virtual controller),
 `BumbleOnAir` (a Python peer on a controller of its own), kaluga on another device: `Mac`, `AndroidHardware`,
 `AndroidEmulator`, which can only play kaluga's part on the air, or `IosOnMac`, or `ChromeSimulated` (the test peripheral
@@ -431,6 +432,7 @@ on Chrome's simulated adapter). The build logic generates the tasks from that ma
 | `Chrome` | | | | | | | `chromeClientScenariosWithChromeSimulated` |
 | `MacVirtual` | `macVirtualScenariosWithBumbleVirtual`, `macVirtualClientScenariosWithBumbleVirtual`, `macVirtualServerScenariosWithBumbleVirtual` | | | | | | |
 | `IosOnMacVirtual` | `iosOnMacVirtualScenariosWithBumbleVirtual`, `iosOnMacVirtualClientScenariosWithBumbleVirtual`, `iosOnMacVirtualServerScenariosWithBumbleVirtual` | | | | | | |
+| `MacVirtualXCTest` | `macVirtualXctestScenariosWithBumbleVirtual`, `macVirtualXctestClientScenariosWithBumbleVirtual`, `macVirtualXctestServerScenariosWithBumbleVirtual` | | | | | | |
 
 The empty cells cannot be: the Python peers reach a virtual radio or controller and nothing else does, Chrome's simulated peripheral
 reaches only that Chrome and nothing else reaches it, one machine cannot be both ends, `Mac` and `IosOnMac` share this
@@ -562,7 +564,14 @@ booted with `amfi_get_out_of_my_way=1` launches one, but the task has not been r
 ```sh
 ./gradlew :bluetooth:fixtures:macVirtualScenariosWithBumbleVirtual -Pbluetooth.python=…
 ./gradlew :bluetooth:fixtures:iosOnMacVirtualScenariosWithBumbleVirtual -Pbluetooth.python=…
+./gradlew :bluetooth:fixtures:macVirtualXctestScenariosWithBumbleVirtual -Pbluetooth.python=…
 ```
+
+`MacVirtualXCTest` runs the scenarios as the unit tests of a macOS XCTest host, which exercises the same XCTest bridge as
+the iOS host (`ios/Tests/ScenarioTests.m`) on a host CI can build and launch without a device or a signature:
+`script/run_bluetooth_macos_xctest_tests.sh` generates `macos/ScenarioHost.xcodeproj` with `xcodegen` from
+`macos/project.yml` (reusing the iOS host's app and test sources, not committed) and runs it against the macosArm64
+framework. It needs `xcodegen` (such as `brew install xcodegen`); the CoreBluetooth it drives is still the Mac's.
 
 The task runs everything inside `script/run_with_virtual_mac_bluetooth.sh`, which:
 

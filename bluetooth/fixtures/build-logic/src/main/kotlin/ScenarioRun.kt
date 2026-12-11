@@ -71,6 +71,9 @@ enum class Machine(val taskWord: String, val text: String, val android: AndroidK
     Chrome("chrome", "Chrome", null, Radio.ChromeSimulated),
     MacVirtual("macVirtual", "this Mac on a virtual controller", null, Radio.MacVirtual),
     IosOnMacVirtual("iosOnMacVirtual", "this Mac as an iOS device on a virtual controller", null, Radio.MacVirtual),
+
+    /** A macOS XCTest host of the fixtures on this Mac, which runs the same XCTest bridge as the iOS host. */
+    MacVirtualXCTest("macVirtualXctest", "this Mac through an XCTest host on a virtual controller", null, Radio.MacVirtual),
     ;
 
     val isAndroid: Boolean get() = android != null
@@ -84,8 +87,11 @@ enum class Machine(val taskWord: String, val text: String, val android: AndroidK
     /** Whether this machine runs the iOS host app on this Mac. */
     val isIosHostApp: Boolean get() = this == IosOnMac || this == IosOnMacVirtual
 
+    /** Whether this machine runs the macOS XCTest host app on this Mac. */
+    val isMacHostApp: Boolean get() = this == MacVirtualXCTest
+
     private companion object {
-        val thisMac = setOf(Mac, IosOnMac, MacVirtual, IosOnMacVirtual)
+        val thisMac = setOf(Mac, IosOnMac, MacVirtual, IosOnMacVirtual, MacVirtualXCTest)
     }
 }
 
@@ -130,6 +136,9 @@ enum class Need {
     /** This Mac with its bluetoothd switched to a virtual controller, which needs sudo and a Mac that allows the switch. */
     VirtualMac,
 
+    /** The macOS XCTest host app, generated with xcodegen and built against the fixtures' macosArm64 framework. */
+    MacosXCTest,
+
     /** The controller [ScenarioProperties.CONTROLLER] names: the bridge's, or else the Python peer's. */
     Controller,
 
@@ -166,6 +175,7 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
         if (Machine.IosOnMac in machines) addAll(listOf(Need.Mac, Need.IosOnMac))
         if (Machine.MacVirtual in machines) add(Need.VirtualMac)
         if (Machine.IosOnMacVirtual in machines) addAll(listOf(Need.VirtualMac, Need.IosOnMac))
+        if (Machine.MacVirtualXCTest in machines) addAll(listOf(Need.VirtualMac, Need.MacosXCTest))
         if (Machine.Chrome in machines) add(Need.Chrome)
         if (peer.isBumble) add(Need.Python)
         if (peer == Peer.BumbleOnAir) add(if (Need.EmulatorOnAir in this) Need.PeerController else Need.Controller)
@@ -218,7 +228,14 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
     private fun onVirtualMac(command: ScenarioCommand, settings: ScenarioSettings) = ScenarioCommand(
         listOf("${settings.repository}/script/run_with_virtual_mac_bluetooth.sh", "--logs", settings.logs) +
             VirtualMacPeer.entries.flatMap { listOf("--peer", "tcp-server:_:${it.port}") } +
-            listOf("--grant", if (machine.isIosHostApp) "bundle:${requireNotNull(settings.ios).bundleId}" else settings.testBinary) +
+            listOf(
+                "--grant",
+                when {
+                    machine.isIosHostApp -> "bundle:${requireNotNull(settings.ios).bundleId}"
+                    machine.isMacHostApp -> "bundle:$AD_HOC_BUNDLE_ID"
+                    else -> settings.testBinary
+                },
+            ) +
             listOfNotNull("--disclaim", disclaim(settings)).takeIf { machine.isMacTestBinary }.orEmpty() +
             "--" + command.commandLine,
         command.environment + ("PYTHON" to settings.python),
@@ -260,6 +277,9 @@ data class ScenarioRun(val machine: Machine, val sides: Sides, val peer: Peer) :
 
             Machine.IosOnMac, Machine.IosOnMacVirtual ->
                 listOf("${settings.repository}/script/run_bluetooth_ios_tests.sh", testBinaryFilter(settings.scenarioClass))
+
+            Machine.MacVirtualXCTest ->
+                listOf("${settings.repository}/script/run_bluetooth_macos_xctest_tests.sh", testBinaryFilter(settings.scenarioClass))
 
             else ->
                 listOf(settings.gradlew, ":bluetooth:fixtures:connectedAndroidDeviceTest") +
