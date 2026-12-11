@@ -20,7 +20,18 @@ reason() {
   sleep 3
   report=$(find "$HOME/Library/Logs/DiagnosticReports" -name 'hello*.ips' -newermt '-60 seconds' 2>/dev/null | head -1)
   [ -n "$report" ] || { echo "(no crash report)"; return; }
-  grep -o -i -E 'Unable to[^"]*|container id[^"]*|EXC_[A-Z_]*|Trace/BPT[^"]*|"termination"[^}]*' "$report" | head -8
+  python3 - "$report" <<'PY'
+import json, sys
+body = json.loads(open(sys.argv[1]).read().split("\n", 1)[1])
+print("termination:", json.dumps(body.get("termination")))
+for lib, lines in (body.get("asi") or {}).items():
+    for line in lines:
+        print("asi:", lib, line)
+ft = body.get("faultingThread", 0)
+imgs = body.get("usedImages", [])
+for fr in body["threads"][ft]["frames"][:4]:
+    print("frame:", imgs[fr["imageIndex"]].get("name"), fr.get("symbol"))
+PY
 }
 
 echo "== before amfi-allow"
