@@ -551,11 +551,13 @@ action of the scheme as environment variables, without committing them.
 ### On a virtual controller
 
 `MacVirtual` and `IosOnMacVirtual` run the macOS test binary and the iOS host app with no Bluetooth hardware: bluetoothd
-is switched to a software controller of bumble's, and the Python peers run on controllers on the same link. That is what
-CI runs on a hosted macOS runner, which has no radio. The switch is a library inserted into bluetoothd, which macOS only
-accepts with its protections off, so these tasks are for such a Mac: a hosted GitHub Actions runner, or a VM with SIP off
-and the boot argument `amfi_get_out_of_my_way=1`. They need sudo without a password and a Python with bumble and
-capstone (`pip install capstone` next to the requirements).
+is switched to a software controller of bumble's, and the Python peers run on controllers on the same link. That is how
+CI runs the macOS scenarios on a hosted macOS runner, which has no radio. The switch is a library inserted into
+bluetoothd, which macOS only accepts with SIP off, so these tasks are for such a Mac: a hosted GitHub Actions runner, or a
+VM with SIP off. They need sudo without a password and a Python with bumble and capstone (`pip install capstone` next to
+the requirements). `IosOnMacVirtual` also needs a Mac that runs the iOS host app: signed for a team that has this Mac
+registered, or ad hoc where Gatekeeper allows that. A hosted runner's Gatekeeper refuses an ad-hoc signed iPad app; a VM
+booted with `amfi_get_out_of_my_way=1` launches one, but the task has not been run on such a VM yet.
 
 ```sh
 ./gradlew :bluetooth:fixtures:macVirtualScenariosWithBumbleVirtual -Pbluetooth.python=…
@@ -574,9 +576,9 @@ The task runs everything inside `script/run_with_virtual_mac_bluetooth.sh`, whic
 - afterwards, also on failure, stops the controller and restarts bluetoothd on the Mac's own controller.
 
 The macOS test binary runs through a small launcher that makes it its own responsible process, so that macOS checks its
-own grant rather than that of the Gradle daemon. The iOS host app is signed ad hoc, as no team is needed on such a Mac:
+own grant rather than that of the Gradle daemon. Without `-Pbluetooth.ios.team` the iOS host app is signed ad hoc:
 `script/run_bluetooth_ios_tests.sh` builds it unsigned and signs it with an application identifier of a placeholder team,
-which the app sandbox of an iPad app on a Mac needs. `-Pbluetooth.ios.team` still signs it for a team, and
+which the app sandbox of an iPad app on a Mac needs. `-Pbluetooth.ios.team` signs it for that team instead, and
 `-Pbluetooth.ios.bundleId` defaults to `com.splendo.kaluga.bluetooth.scenarios`. bluetoothd's traffic with the controller
 is in the task's log directory as `controller.log`.
 
@@ -779,9 +781,9 @@ feature group where the group supports the target, in which the scenarios skip; 
 `wasmJsNodeTest`, which this module has none of, and in which the web fixtures skip every scenario.
 
 The scenarios on CoreBluetooth run in the `macOS Bluetooth on a virtual controller` workflow
-(`.github/workflows/macos_bluetooth_virtual.yaml`) on hosted macOS runners: `macVirtualScenariosWithBumbleVirtual` and
-`iosOnMacVirtualScenariosWithBumbleVirtual`, see [on a virtual controller](#on-a-virtual-controller). On a failure it
-uploads the tasks' logs and the test results.
+(`.github/workflows/macos_bluetooth_virtual.yaml`) on hosted macOS runners: `macVirtualScenariosWithBumbleVirtual`, see
+[on a virtual controller](#on-a-virtual-controller). On a failure it uploads the task's logs and the test results.
 
-CI does not cover the scenarios on the Mac's own radio, the kaluga-peer scenarios, the scenarios on a physical Android device,
+CI does not cover the iOS host app, which Gatekeeper does not let run ad hoc on a hosted runner, the scenarios on the
+Mac's own radio, the kaluga-peer scenarios, the scenarios on a physical Android device,
 the emulator on the air or another API level, or the Python tests.

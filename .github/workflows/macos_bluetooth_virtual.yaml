@@ -17,9 +17,6 @@ jobs:
       matrix:
         runner: [macos-15, macos-26, xcode-27]
     runs-on: ${{ matrix.runner }}
-    # xcode-27 is the macOS 27 preview (27.0.1): the virtual adapter works but a CoreBluetooth
-    # TCC quirk leaves the probe notDetermined. Non-blocking canary until the preview reaches 27.2+.
-    continue-on-error: ${{ matrix.runner == 'xcode-27' }}
     timeout-minutes: 20
     env:
       PREFIX: /tmp/bthci
@@ -106,8 +103,8 @@ jobs:
           fi
           echo "virtual CoreBluetooth round-trip OK"
 
-      - name: Diagnose TCC + chipset (xcode-27)
-        if: ${{ always() && matrix.runner == 'xcode-27' }}
+      - name: Diagnose TCC + chipset
+        if: failure()
         run: |
           echo "== uid / session =="; id; whoami
           echo "== tccd reasoning for the Bluetooth request =="
@@ -130,17 +127,16 @@ jobs:
           sudo launchctl unsetenv BT_HCI_TRANSPORT || true
           [ -f "$RUNNER_TEMP/ctrl.pid" ] && kill "$(cat "$RUNNER_TEMP/ctrl.pid")" 2>/dev/null || true
 
-  # kaluga's Bluetooth scenarios on CoreBluetooth, against the Python peers on the same virtual
-  # controller: the macOS test binary and the iOS host app, through their scenario tasks.
+  # kaluga's Bluetooth scenarios on CoreBluetooth, in the macOS test binary, against the Python
+  # peers on the same virtual controller. The iOS host app is left out: the runners' Gatekeeper
+  # refuses an ad-hoc signed iPad app.
   scenarios:
-    name: ${{ matrix.task }} · ${{ matrix.runner }}
+    name: macVirtualScenariosWithBumbleVirtual · ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         runner: [macos-26, xcode-27]
-        task: [macVirtualScenariosWithBumbleVirtual, iosOnMacVirtualScenariosWithBumbleVirtual]
     runs-on: ${{ matrix.runner }}
-    continue-on-error: ${{ matrix.runner == 'xcode-27' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -168,15 +164,12 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" -q install -r bluetooth/fixtures/python/requirements.txt capstone
 
-      - name: run ${{ matrix.task }}
-        run: ./gradlew :bluetooth:fixtures:${{ matrix.task }} "-Pbluetooth.python=$RUNNER_TEMP/venv/bin/python"
+      - name: run the scenarios
+        run: ./gradlew :bluetooth:fixtures:macVirtualScenariosWithBumbleVirtual "-Pbluetooth.python=$RUNNER_TEMP/venv/bin/python"
 
       - name: upload the logs and results on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.task }} on ${{ matrix.runner }}
-          path: |
-            bluetooth/fixtures/build/bluetooth-scenarios/**
-            bluetooth/fixtures/build/ios/Logs/Test/**
-            bluetooth/fixtures/build/test-results/**
+          name: macVirtualScenariosWithBumbleVirtual on ${{ matrix.runner }}
+          path: bluetooth/fixtures/build/bluetooth-scenarios/**

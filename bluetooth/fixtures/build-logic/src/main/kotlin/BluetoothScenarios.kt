@@ -271,7 +271,7 @@ abstract class BluetoothScenarios : DefaultTask() {
     private fun iosOnMac(): IosSettings {
         fun required(property: Property<String>, name: String, what: String) = property.orNull
             ?: throw GradleException("${scenarioRun.get().taskName} signs the iOS host app for $what: pass -P$name")
-        // A Mac that takes a virtual controller also runs an ad-hoc signed iPad app, so these runs need no team.
+        // A Mac that takes a virtual controller may also run an ad-hoc signed iPad app, so these runs need no team.
         val adHoc = Need.VirtualMac in scenarioRun.get().needs
         val team = if (adHoc) iosTeam.orNull.orEmpty() else required(iosTeam, ScenarioProperties.IOS_TEAM, "a development team, the team id Xcode is signed in to")
         val bundleId = if (adHoc) {
