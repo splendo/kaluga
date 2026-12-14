@@ -36,11 +36,14 @@ import platform.Foundation.NSCalendarUnitWeekOfYear
 import platform.Foundation.NSCalendarUnitWeekday
 import platform.Foundation.NSCalendarUnitYear
 import platform.Foundation.NSDate
+import platform.Foundation.NSTimeIntervalSince1970
 import platform.Foundation.compare
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.dateWithTimeIntervalSinceNow
-import platform.Foundation.timeIntervalSince1970
+import platform.Foundation.timeIntervalSinceReferenceDate
+import kotlin.math.roundToLong
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.microseconds
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
@@ -54,6 +57,9 @@ actual class DefaultKalugaDate internal constructor(private val calendar: NSCale
     actual companion object {
 
         private val nanoSecondPerMilliSecond = 1.milliseconds.inWholeNanoseconds.toInt()
+        private const val MILLISECONDS_PER_SECOND = 1000L
+        private const val MICROSECONDS_PER_SECOND = 1_000_000
+        private val REFERENCE_DATE_SINCE_EPOCH = NSTimeIntervalSince1970.seconds
 
         /**
          * Creates a [KalugaDate] relative to the current time
@@ -159,12 +165,14 @@ actual class DefaultKalugaDate internal constructor(private val calendar: NSCale
             updateDateForComponent(NSCalendarUnitSecond, value)
         }
     actual override var millisecond: Int
-        get() = calendar.component(NSCalendarUnitNanosecond, fromDate = date).toInt() / nanoSecondPerMilliSecond
+        get() = durationSinceEpoch.inWholeMilliseconds.mod(MILLISECONDS_PER_SECOND).toInt()
         set(value) {
             updateDateForComponent(NSCalendarUnitNanosecond, value * nanoSecondPerMilliSecond)
         }
     actual override var durationSinceEpoch: Duration
-        get() = date.timeIntervalSince1970.seconds
+        // An NSDate holds seconds as a Double, good for a few tenths of a microsecond. Converting those seconds to a
+        // Duration directly lands some nanoseconds beside the value, which cuts a millisecond off when it lands below.
+        get() = REFERENCE_DATE_SINCE_EPOCH + (date.timeIntervalSinceReferenceDate * MICROSECONDS_PER_SECOND).roundToLong().microseconds
         set(value) {
             _date = NSDate.dateWithTimeIntervalSince1970(value.toDouble(DurationUnit.SECONDS))
         }

@@ -109,6 +109,32 @@ class DateTest {
     }
 
     @Test
+    fun testMillisecondsOfAnEpochOffset() {
+        // 1969-12-31T23:43:20Z, the epoch, 2024-06-15T08:30:15Z and 2100-01-01T00:00:00Z
+        listOf(-1000L, 0L, 1718440215L, 4102444800L).forEach { second ->
+            (0..999).forEach { millisecond ->
+                val offset = second * 1000 + millisecond
+                val date = DefaultKalugaDate.epoch(offset.milliseconds, KalugaTimeZone.utc)
+                assertEquals(millisecond, date.millisecond, "millisecond of $offset")
+                assertEquals(offset, date.durationSinceEpoch.inWholeMilliseconds, "duration of $offset")
+            }
+        }
+    }
+
+    @Test
+    fun testSetMillisecond() {
+        // 2024-06-15T08:30:15Z
+        val second = 1718440215000L
+        val date = DefaultKalugaDate.epoch(second.milliseconds, KalugaTimeZone.utc)
+        (0..999).forEach { millisecond ->
+            date.millisecond = millisecond
+            assertEquals(millisecond, date.millisecond)
+            assertEquals(second + millisecond, date.durationSinceEpoch.inWholeMilliseconds)
+            assertEquals(15, date.second)
+        }
+    }
+
+    @Test
     fun testStartOfWeek() {
         val france = KalugaLocale.createLocale("fr", "FR")
         val us = KalugaLocale.createLocale("en", "US")
