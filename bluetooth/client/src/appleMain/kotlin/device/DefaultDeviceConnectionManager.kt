@@ -32,12 +32,10 @@ import com.splendo.kaluga.logging.warn
 import kotlinx.atomicfu.atomic
 import kotlinx.atomicfu.getAndUpdate
 import kotlinx.cinterop.ObjCSignatureOverride
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import platform.CoreBluetooth.CBCentralManager
 import platform.CoreBluetooth.CBCharacteristic
 import platform.CoreBluetooth.CBDescriptor
@@ -83,13 +81,9 @@ internal actual class DefaultDeviceConnectionManager(
     // is only discovered once.
     private val discoveredServiceUuids = mutableSetOf<CBUUID>()
 
+    private val writeWithoutResponseReadiness = WriteWithoutResponseReadiness()
+
     private val peripheralDelegate = object : NSObject(), CBPeripheralDelegateProtocol {
-
-        private var awaitingSendWriteWithoutResponse = CompletableDeferred<Unit>()
-
-        fun resetAwaitingSendWriteWithoutResponse() {
-            awaitingSendWriteWithoutResponse = CompletableDeferred()
-        }
 
         @ObjCSignatureOverride
         override fun peripheral(peripheral: CBPeripheral, didDiscoverDescriptorsForCharacteristic: CBCharacteristic, error: NSError?) {
@@ -157,11 +151,7 @@ internal actual class DefaultDeviceConnectionManager(
         }
 
         override fun peripheralIsReadyToSendWriteWithoutResponse(peripheral: CBPeripheral) {
-            awaitingSendWriteWithoutResponse.complete(Unit)
-        }
-
-        suspend fun awaitSendWriteWithoutResponse() {
-            awaitingSendWriteWithoutResponse.await()
+            writeWithoutResponseReadiness.signal()
         }
     }
 
@@ -214,17 +204,10 @@ internal actual class DefaultDeviceConnectionManager(
                 } else {
                     // Write-without-response has no didWriteValueForCharacteristic callback, so completion is
                     // derived from the send loop.
-                    val wasReady = peripheral.canSendWriteWithoutResponse
-                    peripheralDelegate.resetAwaitingSendWriteWithoutResponse()
-                    val response = sendWriteWithoutResponse(
-                        canSendNow = wasReady,
+                    val response = writeWithoutResponseReadiness.send(
+                        canSendNow = { peripheral.canSendWriteWithoutResponse },
+                        timeout = MAX_WRITE_WITHOUT_RESPONSE_WAIT,
                         write = { action.characteristic.wrapper.writeValue(action.newValue.toNSData(), peripheral, false) },
-                        awaitReady = {
-                            withTimeoutOrNull(MAX_WRITE_WITHOUT_RESPONSE_WAIT) {
-                                peripheralDelegate.awaitSendWriteWithoutResponse()
-                                true
-                            } ?: false
-                        },
                     )
                     if (response is GattResponse.WriteSuccess.NotReady) {
                         logger.dataLogger[action.characteristic.wrapper.service.uuid][action.characteristic.wrapper.uuid].warn {

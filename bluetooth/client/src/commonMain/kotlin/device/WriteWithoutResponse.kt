@@ -18,21 +18,37 @@
 package com.splendo.kaluga.bluetooth.device
 
 import com.splendo.kaluga.bluetooth.GattResponse
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration
 
 /**
- * Send policy for a write that has no completion callback (the Apple write-without-response path):
- * the value is sent exactly once. [write] runs when the peripheral can accept the write now
- * ([canSendNow]) or once [awaitReady] reports it became ready — both yield [GattResponse.WriteSuccess.Ready].
- * If the peripheral never became ready (e.g. [awaitReady] timed out) the write is still attempted
- * best-effort and [GattResponse.WriteSuccess.NotReady] is returned, since it may have been dropped.
+ * Send policy for a write that has no completion callback (the Apple write-without-response path): the value is sent
+ * exactly once, and the answer tells whether the peripheral was ready to take it.
+ *
+ * The platform reports readiness two ways, a flag to read and a callback ([signal]) when the flag turns true again, and
+ * the callback arrives on another thread than the one sending.
  */
-internal suspend fun sendWriteWithoutResponse(canSendNow: Boolean, write: () -> Unit, awaitReady: suspend () -> Boolean): GattResponse.WriteResponse = if (canSendNow) {
-    write()
-    GattResponse.WriteSuccess.Ready
-} else if (awaitReady()) {
-    write()
-    GattResponse.WriteSuccess.Ready
-} else {
-    write()
-    GattResponse.WriteSuccess.NotReady
+internal class WriteWithoutResponseReadiness {
+
+    private val signals = Channel<Unit>(Channel.CONFLATED)
+
+    /** Reports that the peripheral can take a write without response again. */
+    fun signal() {
+        signals.trySend(Unit)
+    }
+
+    /**
+     * Calls [write] once: at once when [canSendNow], otherwise when [signal] is called or [timeout] has passed.
+     * @return [GattResponse.WriteSuccess.Ready] when the peripheral was ready, [GattResponse.WriteSuccess.NotReady]
+     * when the value was written after the [timeout] and may have been dropped.
+     */
+    suspend fun send(canSendNow: () -> Boolean, timeout: Duration, write: () -> Unit): GattResponse.WriteResponse {
+        // An earlier signal is dropped before the flag is read, not after: a signal between the two would be lost and
+        // the wait would run into its timeout with the peripheral ready.
+        signals.tryReceive()
+        val ready = canSendNow() || withTimeoutOrNull(timeout) { signals.receive() } != null
+        write()
+        return if (ready) GattResponse.WriteSuccess.Ready else GattResponse.WriteSuccess.NotReady
+    }
 }
