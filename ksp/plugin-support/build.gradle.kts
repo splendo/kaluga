@@ -4,7 +4,7 @@ import com.vanniktech.maven.publish.KotlinJvm
 import com.vanniktech.maven.publish.SourcesJar
 
 plugins {
-    `embedded-kotlin`
+    id("org.gradle.kotlin.embedded-kotlin")
     alias(libs.plugins.dokka)
     alias(libs.plugins.vanniktech.maven.publish)
     alias(libs.plugins.kotlinter)

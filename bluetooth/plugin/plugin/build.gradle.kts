@@ -7,7 +7,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     `java-gradle-plugin`
-    `kotlin-dsl`
+    id("org.gradle.kotlin.kotlin-dsl")
     alias(libs.plugins.plugin.publish)
     alias(libs.plugins.vanniktech.maven.publish)
     alias(libs.plugins.kotlinter)
