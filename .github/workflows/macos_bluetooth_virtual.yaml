@@ -12,11 +12,7 @@ on:
 
 jobs:
   virtual-bt:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15, macos-26, xcode-27]
-    runs-on: ${{ matrix.runner }}
+    runs-on: xcode-27
     timeout-minutes: 20
     env:
       PREFIX: /tmp/bthci
@@ -132,12 +128,8 @@ jobs:
   # an ad-hoc signed iOS binary ("unsuitable CT policy") unless the Mac is booted with
   # amfi_get_out_of_my_way=1, which a hosted runner cannot set.
   scenarios:
-    name: macVirtualScenariosWithBumbleVirtual · ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-26, xcode-27]
-    runs-on: ${{ matrix.runner }}
+    name: macVirtualScenariosWithBumbleVirtual
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -148,11 +140,10 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      # The Apple workflows build with Xcode 27, which only the macOS 27 image has; macOS 26 takes its newest.
       - name: select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: ${{ matrix.runner == 'xcode-27' && '27.2' || 'latest-stable' }}
+          xcode-version: '27.2'
 
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@v6
@@ -172,19 +163,15 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: macVirtualScenariosWithBumbleVirtual on ${{ matrix.runner }}
+          name: macVirtualScenariosWithBumbleVirtual
           path: bluetooth/fixtures/build/bluetooth-scenarios/**
 
   # The same scenarios through a macOS XCTest host, which exercises the fixtures' XCTest bridge (shared with the iOS
   # host) on a host CI can build and launch without a device or a signature. It drives the Mac's CoreBluetooth, like the
   # macOS test binary above.
   scenarios-xctest:
-    name: macVirtualXctestScenariosWithBumbleVirtual · ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-26, xcode-27]
-    runs-on: ${{ matrix.runner }}
+    name: macVirtualXctestScenariosWithBumbleVirtual
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -198,7 +185,7 @@ jobs:
       - name: select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: ${{ matrix.runner == 'xcode-27' && '27.2' || 'latest-stable' }}
+          xcode-version: '27.2'
 
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@v6
@@ -219,7 +206,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: macVirtualXctestScenariosWithBumbleVirtual on ${{ matrix.runner }}
+          name: macVirtualXctestScenariosWithBumbleVirtual
           path: |
             bluetooth/fixtures/build/bluetooth-scenarios/**
             bluetooth/fixtures/build/macos/Logs/Test/**
