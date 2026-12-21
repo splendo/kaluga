@@ -23,7 +23,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath("org.tomlj:tomlj:1.1.1")
+        classpath("org.tomlj:tomlj:2.2.0")
     }
 }
 
