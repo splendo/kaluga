@@ -157,3 +157,36 @@ annotation class Encrypted
 @Target(AnnotationTarget.PROPERTY)
 @Retention(AnnotationRetention.BINARY)
 annotation class LayoutAs(vararg val generations: Generate)
+
+/**
+ * How the bytes a remote device sends for a characteristic or descriptor value are decoded.
+ */
+enum class Decoding {
+
+    /**
+     * Bytes that do not hold the value raise the [kotlinx.serialization.SerializationException] rejecting them: a read
+     * throws it and a notification flow fails with it.
+     */
+    STRICT,
+
+    /**
+     * Bytes that do not hold the value are reported rather than raised: a notification is a
+     * `BytesResult.Invalid` holding them and a read is the response's `InvalidData`, so neither the read nor the
+     * notification flow is interrupted by a device that sends something unexpected.
+     */
+    SAFE,
+}
+
+/**
+ * Chooses how a characteristic or descriptor property is decoded from the bytes a remote device sends, overriding the
+ * module's `decoding` option, which is [Decoding.STRICT] when it is not set.
+ *
+ * Only a value that is decoded can be [Decoding.SAFE]. A `ByteArray` value is the bytes themselves, and a value handled
+ * as the [Generate.VIEW] of its layout reads those bytes in place, so neither decodes and annotating either is an error.
+ * Name [Generate.DATA] in [LayoutAs] to have a layout-typed value decoded.
+ *
+ * @property decoding how the value is decoded.
+ */
+@Target(AnnotationTarget.PROPERTY)
+@Retention(AnnotationRetention.BINARY)
+annotation class DecodeAs(val decoding: Decoding)

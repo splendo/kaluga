@@ -21,8 +21,11 @@ import com.splendo.kaluga.bluetooth.annotations.Advertising
 import com.splendo.kaluga.bluetooth.annotations.Bluetooth
 import com.splendo.kaluga.bluetooth.annotations.BluetoothCharacteristic
 import com.splendo.kaluga.bluetooth.annotations.BluetoothService
+import com.splendo.kaluga.bluetooth.annotations.DecodeAs
+import com.splendo.kaluga.bluetooth.annotations.Decoding
 import com.splendo.kaluga.bluetooth.annotations.Encrypted
 import com.splendo.kaluga.bluetooth.annotations.Indicatable
+import com.splendo.kaluga.bluetooth.annotations.Notifiable
 import com.splendo.kaluga.bluetooth.annotations.Readable
 import com.splendo.kaluga.bluetooth.annotations.Writable
 import com.splendo.kaluga.bluetooth.annotations.WritableSigned
@@ -46,6 +49,8 @@ interface FixtureService {
     val signedCharacteristic: SignedFixture
     val encryptedCharacteristic: EncryptedFixture
     val byteArrayCharacteristic: ByteArrayFixture
+    val safeCharacteristic: SafeFixture
+    val strictCharacteristic: StrictFixture
     val includedService: IncludedFixtureService
 }
 
@@ -86,6 +91,23 @@ interface ByteArrayFixture {
 
     @Writable
     val rawWrite: ByteArray
+}
+
+@BluetoothCharacteristic("f00a")
+interface SafeFixture {
+    @Readable
+    @Writable
+    @Notifiable
+    @DecodeAs(Decoding.SAFE)
+    val safeValue: Int
+}
+
+@BluetoothCharacteristic("f00b")
+interface StrictFixture {
+    @Readable
+    @Notifiable
+    @DecodeAs(Decoding.STRICT)
+    val strictValue: Int
 }
 
 @BluetoothService("f006")

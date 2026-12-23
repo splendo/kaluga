@@ -78,9 +78,12 @@ const val OFFSET = "offset"
 const val OR_NULL = "OrNull"
 const val RESPONSE = "response"
 const val SUCCESS = "Success"
+const val INVALID_DATA = "InvalidData"
+const val ACTUAL = "actual"
 
 // Encoding
 const val DECODE_FROM_BYTE_ARRAY = "decodeFromByteArray"
+const val SAFE_DECODE = "safeDecode"
 const val ENCODE_TO_BYTE_ARRAY = "encodeToByteArray"
 const val FORMAT = "format"
 const val DESERIALIZATION_STRATEGY = "deserializationStrategy"

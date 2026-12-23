@@ -29,6 +29,8 @@ import com.google.devtools.ksp.symbol.KSTypeAlias
 import com.google.devtools.ksp.symbol.KSValueArgument
 import com.google.devtools.ksp.symbol.Modifier
 import com.google.devtools.ksp.symbol.Origin
+import com.splendo.kaluga.bluetooth.annotations.DecodeAs
+import com.splendo.kaluga.bluetooth.annotations.Decoding
 import com.splendo.kaluga.bluetooth.annotations.LayoutAs
 import com.splendo.kaluga.bluetooth.ksp.Options
 import com.google.devtools.ksp.validate
@@ -44,6 +46,7 @@ import com.splendo.kaluga.ksp.processor.KspPass
 import com.squareup.kotlinpoet.BYTE_ARRAY
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
+import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.ksp.toClassName
 import com.squareup.kotlinpoet.ksp.toTypeName
@@ -55,6 +58,15 @@ internal sealed class AttributeValue {
 
     /** The type the generated API reads, writes and notifies. */
     abstract val typeName: TypeName
+
+    /**
+     * The type a read or a notification of the value is reported as, which is [typeName] unless the value is decoded
+     * [Decoding.SAFE] and bytes that do not hold it are reported rather than raised.
+     */
+    open val readTypeName: TypeName get() = typeName
+
+    /** Whether bytes that do not hold the value are reported rather than raised. */
+    open val isSafelyDecoded: Boolean get() = false
 
     /** Whether converting the value needs the `BytesFormat` the generated classes are given. */
     open val needsFormat: Boolean get() = false
@@ -90,23 +102,27 @@ internal sealed class AttributeValue {
         fun wrap(bytes: CodeBlock): CodeBlock = CodeBlock.of("%T.wrap(%L)", typeName, bytes)
     }
 
-    /** Any other value, encoded by [serializer] through the `BytesFormat`. */
-    data class Serialized(override val typeName: TypeName, val serializer: CodeBlock) : AttributeValue() {
+    /** Any other value, encoded by [serializer] through the `BytesFormat` and decoded by it as [decoding] says. */
+    data class Serialized(override val typeName: TypeName, val serializer: CodeBlock, val decoding: Decoding = Decoding.STRICT) : AttributeValue() {
         override val needsFormat: Boolean get() = true
-        override fun decode(bytes: CodeBlock): CodeBlock = CodeBlock.of("$FORMAT.$DECODE_FROM_BYTE_ARRAY(%L, %L)", serializer, bytes)
+
+        override val isSafelyDecoded: Boolean get() = decoding == Decoding.SAFE
+
+        override val readTypeName: TypeName get() = if (isSafelyDecoded) References.Bluetooth.Serialization.bytesResult.parameterizedBy(typeName) else typeName
+
+        // `safeDecode` is an extension of the format, so it is named as a member for the import it needs.
+        override fun decode(bytes: CodeBlock): CodeBlock = if (isSafelyDecoded) {
+            CodeBlock.of("$FORMAT.%M(%L, %L)", References.Bluetooth.Serialization.safeDecode, serializer, bytes)
+        } else {
+            CodeBlock.of("$FORMAT.$DECODE_FROM_BYTE_ARRAY(%L, %L)", serializer, bytes)
+        }
+
         override fun encode(value: CodeBlock): CodeBlock = CodeBlock.of("$FORMAT.$ENCODE_TO_BYTE_ARRAY(%L, %L)", serializer, value)
     }
 }
 
-/** How the value of this property becomes the bytes of its attribute. */
-internal fun KSPropertyDeclaration.attributeValue(options: Options): AttributeValue {
-    val type = type.resolve()
-    val typeName = type.toTypeName()
-    return options.layoutViews.valueOf(this, type) ?: when (typeName) {
-        BYTE_ARRAY -> AttributeValue.Bytes
-        else -> AttributeValue.Serialized(typeName, typeName.serializer())
-    }
-}
+/** How the value of this property becomes the bytes of its attribute, and how those bytes are decoded back. */
+internal fun KSPropertyDeclaration.attributeValue(options: Options): AttributeValue = options.layoutViews.attributeValueOf(this, options.defaultDecoding)
 
 /**
  * Finds the `@BytesLayout` interfaces among the value types, what the bytes processor generated of each, and whether
@@ -163,6 +179,7 @@ class LayoutViews internal constructor(
 
     private val layouts = mutableMapOf<String, Layout>()
     private val values = mutableMapOf<String, AttributeValue?>()
+    private val attributeValues = mutableMapOf<String, AttributeValue>()
 
     /**
      * The qualified names of the layouts of this module the bytes processor writes the classes of in this round, so that
@@ -175,6 +192,50 @@ class LayoutViews internal constructor(
         // The bytes processor defers every layout while one of them waits for a type still to be generated.
         if (annotated.any { !it.validate() }) return emptySet()
         return annotated.filterIsInstance<KSClassDeclaration>().filter { it.classKind == ClassKind.INTERFACE && pass.owns(it) }.mapNotNull { it.qualifiedName?.asString() }.toSet()
+    }
+
+    /**
+     * How the value of [property] becomes the bytes of its attribute, decoded by its [DecodeAs] or else [defaultDecoding].
+     *
+     * Every builder of the property asks for its value, so it is resolved, and what is wrong with it reported, once.
+     */
+    internal fun attributeValueOf(property: KSPropertyDeclaration, defaultDecoding: Decoding): AttributeValue {
+        val propertyName = property.qualifiedName?.asString() ?: property.simpleName.asString()
+        attributeValues[propertyName]?.let { return it }
+        val type = property.type.resolve()
+        val typeName = type.toTypeName()
+        val value = valueOf(property, type) ?: when (typeName) {
+            BYTE_ARRAY -> AttributeValue.Bytes
+            else -> AttributeValue.Serialized(typeName, typeName.serializer())
+        }
+        return decoded(value, property, propertyName, defaultDecoding).also { attributeValues[propertyName] = it }
+    }
+
+    /** [value] decoded as its [DecodeAs] asks, reporting the annotation on a value that is not decoded at all. */
+    private fun decoded(value: AttributeValue, property: KSPropertyDeclaration, propertyName: String, defaultDecoding: Decoding): AttributeValue {
+        val annotation = property.annotations.firstOrNull { it.qualifiedName() == DECODE_AS }
+        val named = annotation?.argument(DECODING)?.enumEntries()?.singleOrNull()
+        val asked = named?.let { name -> Decoding.entries.firstOrNull { it.name == name } }
+        if (value is AttributeValue.Serialized) {
+            return value.copy(decoding = asked ?: defaultDecoding)
+        }
+        // A value that is never decoded cannot be decoded SAFE; only an explicit ask is wrong, a module default is not.
+        if (asked == Decoding.SAFE) {
+            error(notDecoded(propertyName, value), property)
+        }
+        return value
+    }
+
+    private fun notDecoded(propertyName: String, value: AttributeValue): String {
+        val what = when (value) {
+            is AttributeValue.View -> "is handled as the ${Generate.VIEW} of its layout, which reads the attribute's bytes in place rather than decoding them"
+            else -> "is typed as ByteArray, which is the attribute's bytes themselves rather than a value decoded from them"
+        }
+        val instead = when (value) {
+            is AttributeValue.View -> "Name Generate.${Generate.DATA} in @LayoutAs to have it decoded, or remove @DecodeAs"
+            else -> "Remove @DecodeAs"
+        }
+        return "$propertyName is annotated @DecodeAs(Decoding.${Decoding.SAFE}), but it $what, so there is nothing that can reject its bytes. $instead"
     }
 
     internal fun valueOf(property: KSPropertyDeclaration, type: KSType): AttributeValue? {
@@ -339,11 +400,13 @@ class LayoutViews internal constructor(
         private const val STUFFED_AS_A_WHOLE = "it is byte-stuffed as a whole, so its view holds the frame unstuffed"
 
         private val LAYOUT_AS = LayoutAs::class.qualifiedName
+        private val DECODE_AS = DecodeAs::class.qualifiedName
         private val BYTES_LAYOUT = BytesLayout::class.qualifiedName!!
         private val LACKS = Lacks::class.qualifiedName
         private val STUFFING = listOf(ByteStuffed::class, ByteStuffedXor::class, ByteStuffedSlip::class, ByteStuffedCobs::class).map { it.qualifiedName }
         private const val GENERATE = "generate"
         private const val GENERATIONS = "generations"
+        private const val DECODING = "decoding"
         private const val FEATURE = "feature"
         private const val REASON = "reason"
         private const val INTERFACE_SERIALIZER = "InterfaceSerializer"

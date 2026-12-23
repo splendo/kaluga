@@ -56,6 +56,13 @@ open annotation class com.splendo.kaluga.bluetooth.annotations/BluetoothService 
         final fun <get-uuid>(): kotlin/String // com.splendo.kaluga.bluetooth.annotations/BluetoothService.uuid.<get-uuid>|<get-uuid>(){}[0]
 }
 
+open annotation class com.splendo.kaluga.bluetooth.annotations/DecodeAs : kotlin/Annotation { // com.splendo.kaluga.bluetooth.annotations/DecodeAs|null[0]
+    constructor <init>(com.splendo.kaluga.bluetooth.annotations/Decoding) // com.splendo.kaluga.bluetooth.annotations/DecodeAs.<init>|<init>(com.splendo.kaluga.bluetooth.annotations.Decoding){}[0]
+
+    final val decoding // com.splendo.kaluga.bluetooth.annotations/DecodeAs.decoding|{}decoding[0]
+        final fun <get-decoding>(): com.splendo.kaluga.bluetooth.annotations/Decoding // com.splendo.kaluga.bluetooth.annotations/DecodeAs.decoding.<get-decoding>|<get-decoding>(){}[0]
+}
+
 open annotation class com.splendo.kaluga.bluetooth.annotations/Encrypted : kotlin/Annotation { // com.splendo.kaluga.bluetooth.annotations/Encrypted|null[0]
     constructor <init>() // com.splendo.kaluga.bluetooth.annotations/Encrypted.<init>|<init>(){}[0]
 }
@@ -89,4 +96,15 @@ open annotation class com.splendo.kaluga.bluetooth.annotations/WritableSigned : 
 
 open annotation class com.splendo.kaluga.bluetooth.annotations/WritableWithoutResponse : kotlin/Annotation { // com.splendo.kaluga.bluetooth.annotations/WritableWithoutResponse|null[0]
     constructor <init>() // com.splendo.kaluga.bluetooth.annotations/WritableWithoutResponse.<init>|<init>(){}[0]
+}
+
+final enum class com.splendo.kaluga.bluetooth.annotations/Decoding : kotlin/Enum<com.splendo.kaluga.bluetooth.annotations/Decoding> { // com.splendo.kaluga.bluetooth.annotations/Decoding|null[0]
+    enum entry SAFE // com.splendo.kaluga.bluetooth.annotations/Decoding.SAFE|null[0]
+    enum entry STRICT // com.splendo.kaluga.bluetooth.annotations/Decoding.STRICT|null[0]
+
+    final val entries // com.splendo.kaluga.bluetooth.annotations/Decoding.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.splendo.kaluga.bluetooth.annotations/Decoding> // com.splendo.kaluga.bluetooth.annotations/Decoding.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.splendo.kaluga.bluetooth.annotations/Decoding // com.splendo.kaluga.bluetooth.annotations/Decoding.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.splendo.kaluga.bluetooth.annotations/Decoding> // com.splendo.kaluga.bluetooth.annotations/Decoding.values|values#static(){}[0]
 }

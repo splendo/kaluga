@@ -28,6 +28,18 @@ public abstract interface annotation class com/splendo/kaluga/bluetooth/annotati
 	public abstract fun uuid ()Ljava/lang/String;
 }
 
+public abstract interface annotation class com/splendo/kaluga/bluetooth/annotations/DecodeAs : java/lang/annotation/Annotation {
+	public abstract fun decoding ()Lcom/splendo/kaluga/bluetooth/annotations/Decoding;
+}
+
+public final class com/splendo/kaluga/bluetooth/annotations/Decoding : java/lang/Enum {
+	public static final field SAFE Lcom/splendo/kaluga/bluetooth/annotations/Decoding;
+	public static final field STRICT Lcom/splendo/kaluga/bluetooth/annotations/Decoding;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/splendo/kaluga/bluetooth/annotations/Decoding;
+	public static fun values ()[Lcom/splendo/kaluga/bluetooth/annotations/Decoding;
+}
+
 public abstract interface annotation class com/splendo/kaluga/bluetooth/annotations/Encrypted : java/lang/annotation/Annotation {
 }
 

@@ -20,8 +20,11 @@ package com.splendo.kaluga.bluetooth.ksp
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSPropertyDeclaration
+import com.splendo.kaluga.bluetooth.ksp.helpers.ACTUAL
 import com.splendo.kaluga.bluetooth.ksp.helpers.AS
 import com.splendo.kaluga.bluetooth.ksp.helpers.AttributeValue
+import com.splendo.kaluga.bluetooth.ksp.helpers.DROP
+import com.splendo.kaluga.bluetooth.ksp.helpers.INVALID_DATA
 import com.splendo.kaluga.bluetooth.ksp.helpers.attributeValue
 import com.splendo.kaluga.bluetooth.ksp.helpers.ERROR
 import com.splendo.kaluga.bluetooth.ksp.helpers.FAILURE
@@ -35,14 +38,17 @@ import com.splendo.kaluga.bluetooth.ksp.helpers.RESPONSE
 import com.splendo.kaluga.bluetooth.ksp.helpers.RETURN
 import com.splendo.kaluga.bluetooth.ksp.helpers.References
 import com.splendo.kaluga.bluetooth.ksp.helpers.SUCCESS
+import com.splendo.kaluga.bluetooth.ksp.helpers.TO_BYTE_ARRAY
 import com.splendo.kaluga.bluetooth.ksp.helpers.VAL
 import com.splendo.kaluga.bluetooth.ksp.helpers.VALUE
 import com.splendo.kaluga.bluetooth.ksp.helpers.WHEN
 import com.splendo.kaluga.bluetooth.ksp.helpers.isReadable
+import com.squareup.kotlinpoet.BYTE_ARRAY
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.KModifier
+import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.TypeSpec
 
@@ -63,6 +69,26 @@ internal class BluetoothResultTypeBuilder(
     private val value = propertyDeclaration.attributeValue(options)
 
     internal val hasCustomResult = value != AttributeValue.Bytes
+
+    /** Whether bytes the device sends that do not hold the value are a response of their own rather than thrown. */
+    private val isSafelyDecoded = value.isSafelyDecoded
+
+    /**
+     * The response holding the bytes the device sent for a value they do not hold, and the [SerializationException]
+     * rejecting them.
+     */
+    private fun invalidDataType(): TypeSpec = TypeSpec.classBuilder(INVALID_DATA)
+        .superclass(responseClassName)
+        .addModifiers(KModifier.DATA)
+        .primaryConstructor(
+            FunSpec.constructorBuilder()
+                .addParameter(ACTUAL, BYTE_ARRAY)
+                .addParameter(ERROR, References.KotlinX.Serialization.serializationException)
+                .build(),
+        )
+        .addProperty(PropertySpec.builder(ACTUAL, BYTE_ARRAY).initializer(ACTUAL).build())
+        .addProperty(PropertySpec.builder(ERROR, References.KotlinX.Serialization.serializationException).initializer(ERROR).build())
+        .build()
 
     val responseClassName: ClassName get() = if (hasCustomResult) {
         val className = NameHelper.nameFor(classDeclaration, if (options.generateClient) GenerationType.CLIENT_API else GenerationType.SERVER_API, options)
@@ -108,6 +134,7 @@ internal class BluetoothResultTypeBuilder(
                     )
                     .build(),
             )
+            .apply { if (isSafelyDecoded) addType(invalidDataType()) }
             // Convenience: unwrap or throw / unwrap or null
             .addProperty(
                 PropertySpec.builder(VALUE, valueType)
@@ -120,6 +147,14 @@ internal class BluetoothResultTypeBuilder(
                                 responseClassName.nestedClass(FAILURE),
                                 ClassName("kotlin", "IllegalStateException"),
                             )
+                            .apply {
+                                if (isSafelyDecoded) {
+                                    addStatement(
+                                        "$IS %T -> throw $ERROR",
+                                        responseClassName.nestedClass(INVALID_DATA),
+                                    )
+                                }
+                            }
                             .endControlFlow()
                             .build(),
                     )
@@ -145,7 +180,7 @@ internal class BluetoothResultTypeBuilder(
             CodeBlock.builder()
                 .beginControlFlow("$RETURN $WHEN ($VAL $readResult = $attributeName.$READ())")
                 .beginControlFlow("$IS %T ->", References.Bluetooth.readSuccess)
-                .addStatement("%T.$SUCCESS(%L)", responseClassName, value.decode(CodeBlock.of("$readResult.$VALUE")))
+                .add(decodedSuccess(CodeBlock.of("$readResult.$VALUE")))
                 .endControlFlow()
                 .beginControlFlow("$IS %T ->", References.Bluetooth.readError)
                 .addStatement("%T.$FAILURE($readResult)", responseClassName)
@@ -157,6 +192,27 @@ internal class BluetoothResultTypeBuilder(
         funSpec.addStatement("$RETURN $attributeName.$READ()")
     }
 
+    /** The response the [bytes] read hold: decoded straight into a [SUCCESS], or, when safely decoded, each case of the result. */
+    private fun decodedSuccess(bytes: CodeBlock): CodeBlock = if (isSafelyDecoded) {
+        val decoded = "decoded"
+        CodeBlock.builder()
+            .beginControlFlow("$WHEN ($VAL $decoded = %L)", value.decode(bytes))
+            .addStatement(
+                "$IS %T -> %T.$SUCCESS($decoded.$VALUE)",
+                References.Bluetooth.Serialization.bytesResultValid.parameterizedBy(value.typeName),
+                responseClassName,
+            )
+            .addStatement(
+                "$IS %T -> %T.$INVALID_DATA($decoded.$ACTUAL, $decoded.$ERROR)",
+                References.Bluetooth.Serialization.bytesResultInvalid.parameterizedBy(value.typeName),
+                responseClassName,
+            )
+            .endControlFlow()
+            .build()
+    } else {
+        CodeBlock.of("%T.$SUCCESS(%L)\n", responseClassName, value.decode(bytes))
+    }
+
     fun parseBluetoothResult(addReadStatement: CodeBlock) = if (hasCustomResult) {
         CodeBlock.builder()
             .beginControlFlow("$WHEN ($VAL $RESPONSE = %L)) {", addReadStatement)
@@ -166,6 +222,14 @@ internal class BluetoothResultTypeBuilder(
             .beginControlFlow("$IS %T.$FAILURE -> {", responseClassName)
             .addStatement("$RESPONSE.$ERROR")
             .endControlFlow()
+            // A server holding bytes it cannot decode can only serve them as they are.
+            .apply {
+                if (isSafelyDecoded) {
+                    beginControlFlow("$IS %T.$INVALID_DATA -> {", responseClassName)
+                    addStatement("%T($RESPONSE.$ACTUAL.$DROP($OFFSET).$TO_BYTE_ARRAY())", References.Bluetooth.readSuccess)
+                    endControlFlow()
+                }
+            }
             .endControlFlow()
             .build()
     } else {

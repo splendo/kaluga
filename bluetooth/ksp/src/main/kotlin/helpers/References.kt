@@ -74,6 +74,10 @@ object References {
             override val packageName = "com.splendo.kaluga.bytes.serialization"
 
             val bytesFormat = className("BytesFormat")
+            val bytesResult = className("BytesResult")
+            val bytesResultValid = className("BytesResult", "Valid")
+            val bytesResultInvalid = className("BytesResult", "Invalid")
+            val safeDecode = memberName("safeDecode")
         }
         object Server : ClassNameProvider {
             override val packageName: String = "${Bluetooth.packageName}.server"
@@ -117,6 +121,7 @@ object References {
         val getOrNull = memberName("getOrNull")
         val uuidFrom = memberName("uuidFrom")
         val value = memberName("value")
+        val safeValue = memberName("safeValue")
         val discoveredServices = memberName("discoveredServices")
         val discoveredServicesOrNull = memberName("discoveredServicesOrNull")
         val services = memberName("services")
@@ -184,6 +189,12 @@ object References {
 
                 val select = memberName("select")
             }
+        }
+
+        object Serialization : ClassNameProvider {
+            override val packageName: String = "${KotlinX.packageName}.serialization"
+
+            val serializationException = className("SerializationException")
         }
     }
 }
