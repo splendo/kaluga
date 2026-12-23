@@ -48,6 +48,8 @@ final class com.splendo.kaluga.bytes.strings/StringEncodingSettings { // com.spl
     sealed interface WithTerminal : com.splendo.kaluga.bytes.strings/StringEncodingSettings.EndMarking { // com.splendo.kaluga.bytes.strings/StringEncodingSettings.WithTerminal|null[0]
         abstract val terminator // com.splendo.kaluga.bytes.strings/StringEncodingSettings.WithTerminal.terminator|{}terminator[0]
             abstract fun <get-terminator>(): kotlin/Byte // com.splendo.kaluga.bytes.strings/StringEncodingSettings.WithTerminal.terminator.<get-terminator>|<get-terminator>(){}[0]
+        open val optionalTerminator // com.splendo.kaluga.bytes.strings/StringEncodingSettings.WithTerminal.optionalTerminator|{}optionalTerminator[0]
+            open fun <get-optionalTerminator>(): kotlin/Boolean // com.splendo.kaluga.bytes.strings/StringEncodingSettings.WithTerminal.optionalTerminator.<get-optionalTerminator>|<get-optionalTerminator>(){}[0]
     }
 
     final class FixedLength : com.splendo.kaluga.bytes.strings/StringEncodingSettings.EndMarking { // com.splendo.kaluga.bytes.strings/StringEncodingSettings.FixedLength|null[0]
@@ -63,14 +65,32 @@ final class com.splendo.kaluga.bytes.strings/StringEncodingSettings { // com.spl
         final fun toString(): kotlin/String // com.splendo.kaluga.bytes.strings/StringEncodingSettings.FixedLength.toString|toString(){}[0]
     }
 
-    final class Terminated : com.splendo.kaluga.bytes.strings/StringEncodingSettings.WithTerminal { // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated|null[0]
-        constructor <init>(kotlin/Byte) // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.<init>|<init>(kotlin.Byte){}[0]
+    final class NullTerminated : com.splendo.kaluga.bytes.strings/StringEncodingSettings.WithTerminal { // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated|null[0]
+        constructor <init>(kotlin/Boolean = ...) // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.<init>|<init>(kotlin.Boolean){}[0]
 
+        final val optionalTerminator // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.optionalTerminator|{}optionalTerminator[0]
+            final fun <get-optionalTerminator>(): kotlin/Boolean // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.optionalTerminator.<get-optionalTerminator>|<get-optionalTerminator>(){}[0]
+        final val terminator // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.terminator|{}terminator[0]
+            final fun <get-terminator>(): kotlin/Byte // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.terminator.<get-terminator>|<get-terminator>(){}[0]
+
+        final fun component1(): kotlin/Boolean // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.component1|component1(){}[0]
+        final fun copy(kotlin/Boolean = ...): com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.copy|copy(kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.toString|toString(){}[0]
+    }
+
+    final class Terminated : com.splendo.kaluga.bytes.strings/StringEncodingSettings.WithTerminal { // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated|null[0]
+        constructor <init>(kotlin/Byte, kotlin/Boolean = ...) // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.<init>|<init>(kotlin.Byte;kotlin.Boolean){}[0]
+
+        final val optionalTerminator // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.optionalTerminator|{}optionalTerminator[0]
+            final fun <get-optionalTerminator>(): kotlin/Boolean // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.optionalTerminator.<get-optionalTerminator>|<get-optionalTerminator>(){}[0]
         final val terminator // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.terminator|{}terminator[0]
             final fun <get-terminator>(): kotlin/Byte // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.terminator.<get-terminator>|<get-terminator>(){}[0]
 
         final fun component1(): kotlin/Byte // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.component1|component1(){}[0]
-        final fun copy(kotlin/Byte = ...): com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.copy|copy(kotlin.Byte){}[0]
+        final fun component2(): kotlin/Boolean // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.component2|component2(){}[0]
+        final fun copy(kotlin/Byte = ..., kotlin/Boolean = ...): com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.copy|copy(kotlin.Byte;kotlin.Boolean){}[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.splendo.kaluga.bytes.strings/StringEncodingSettings.Terminated.toString|toString(){}[0]
@@ -153,15 +173,6 @@ final class com.splendo.kaluga.bytes.strings/StringEncodingSettings { // com.spl
         final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NoMarking.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NoMarking.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NoMarking.toString|toString(){}[0]
-    }
-
-    final object NullTerminated : com.splendo.kaluga.bytes.strings/StringEncodingSettings.WithTerminal { // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated|null[0]
-        final val terminator // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.terminator|{}terminator[0]
-            final fun <get-terminator>(): kotlin/Byte // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.terminator.<get-terminator>|<get-terminator>(){}[0]
-
-        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.strings/StringEncodingSettings.NullTerminated.toString|toString(){}[0]
     }
 }
 

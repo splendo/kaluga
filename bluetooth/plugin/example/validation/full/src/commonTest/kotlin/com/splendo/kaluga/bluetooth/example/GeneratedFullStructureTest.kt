@@ -22,6 +22,8 @@ import com.splendo.kaluga.base.test.testRunBlocking
 import com.splendo.kaluga.bluetooth.GattResponse
 import com.splendo.kaluga.bluetooth.device.Identifier
 import com.splendo.kaluga.bluetooth.device.randomIdentifier
+import com.splendo.kaluga.bytes.serialization.BytesResult
+import kotlinx.coroutines.flow.Flow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -147,6 +149,25 @@ class GeneratedFullStructureTest : BaseTest() {
         }
     }
 
+    private class SafeFixtureDelegate(val safe: Int) : LocalSafeFixture.Delegate {
+        var lastWrittenSafeValue: Int? = null
+        override suspend fun LocalSafeFixture.onReadSafeValue(identifier: Identifier): SafeFixtureReadResponse = SafeFixtureReadResponse.Success(safe)
+        override suspend fun LocalSafeFixture.onWriteSafeValue(safeValue: Int, identifier: Identifier): GattResponse.WriteResponse {
+            lastWrittenSafeValue = safeValue
+            return GattResponse.WriteSuccess.Acknowledged
+        }
+        override suspend fun LocalSafeFixture.onFailedToWriteSafeValue(exception: Exception, identifier: Identifier): GattResponse.WriteResponse =
+            GattResponse.WriteSuccess.Acknowledged
+        override fun LocalSafeFixture.onSubscribeToSafeValue(identifier: Identifier) = Unit
+        override fun LocalSafeFixture.onUnsubscribeToSafeValue(identifier: Identifier) = Unit
+    }
+
+    private class StrictFixtureDelegate(val strict: Int) : LocalStrictFixture.Delegate {
+        override suspend fun LocalStrictFixture.onReadStrictValue(identifier: Identifier): StrictFixtureReadResponse = StrictFixtureReadResponse.Success(strict)
+        override fun LocalStrictFixture.onSubscribeToStrictValue(identifier: Identifier) = Unit
+        override fun LocalStrictFixture.onUnsubscribeToStrictValue(identifier: Identifier) = Unit
+    }
+
     private class IncludedFixtureCharacteristicDelegate(val included: String) : LocalIncludedFixtureCharacteristic.Delegate {
         override suspend fun LocalIncludedFixtureCharacteristic.onReadIncludedValue(identifier: Identifier): IncludedFixtureCharacteristicReadResponse =
             IncludedFixtureCharacteristicReadResponse.Success(included)
@@ -163,6 +184,8 @@ class GeneratedFullStructureTest : BaseTest() {
         val signedDelegate: SignedFixtureDelegate,
         val encryptedDelegate: EncryptedFixtureDelegate,
         val byteArrayDelegate: ByteArrayFixtureDelegate,
+        val safeDelegate: SafeFixtureDelegate,
+        val strictDelegate: StrictFixtureDelegate,
         val includedCharacteristicDelegate: IncludedFixtureCharacteristicDelegate,
         val deepIncludedCharacteristicDelegate: DeepIncludedFixtureCharacteristicDelegate,
     ) : FixtureDeviceServer.Delegate {
@@ -172,6 +195,8 @@ class GeneratedFullStructureTest : BaseTest() {
             override val signedCharacteristicDelegate = signedDelegate
             override val encryptedCharacteristicDelegate = encryptedDelegate
             override val byteArrayCharacteristicDelegate = byteArrayDelegate
+            override val safeCharacteristicDelegate = safeDelegate
+            override val strictCharacteristicDelegate = strictDelegate
             override val includedServiceDelegate = object : LocalIncludedFixtureService.Delegate {
                 override val includedCharacteristicDelegate = this@FixtureServerDelegate.includedCharacteristicDelegate
                 override val deepIncludedServiceDelegate = object : LocalDeepIncludedFixtureService.Delegate {
@@ -188,6 +213,8 @@ class GeneratedFullStructureTest : BaseTest() {
         val signedDelegate = SignedFixtureDelegate()
         val encryptedDelegate = EncryptedFixtureDelegate(secret = "topsecret")
         val byteArrayDelegate = ByteArrayFixtureDelegate(raw = byteArrayOf(1, 2, 3))
+        val safeDelegate = SafeFixtureDelegate(safe = 42)
+        val strictDelegate = StrictFixtureDelegate(strict = 7)
         val includedCharacteristicDelegate = IncludedFixtureCharacteristicDelegate(included = "included-value")
         val deepIncludedCharacteristicDelegate = DeepIncludedFixtureCharacteristicDelegate(deep = "deep-value")
         val serverDelegate = FixtureServerDelegate(
@@ -196,6 +223,8 @@ class GeneratedFullStructureTest : BaseTest() {
             signedDelegate,
             encryptedDelegate,
             byteArrayDelegate,
+            safeDelegate,
+            strictDelegate,
             includedCharacteristicDelegate,
             deepIncludedCharacteristicDelegate,
         )
@@ -227,6 +256,24 @@ class GeneratedFullStructureTest : BaseTest() {
             // signed characteristic write
             assertIs<GattResponse.WriteSuccess>(service.signedCharacteristic.writeSignedValue(-5))
             assertEquals(-5, signedDelegate.lastWrittenSignedValue)
+
+            // @DecodeAs(Decoding.SAFE): bytes the server sends do hold the value, so the read decoded and the
+            // notifications of a safely decoded value are typed as a BytesResult.
+            val safe = service.safeCharacteristic.readSafeValue()
+            assertIs<SafeFixtureReadResponse.Success>(safe)
+            assertEquals(42, safe.response)
+            assertEquals(42, safe.value)
+            assertIs<GattResponse.WriteSuccess>(service.safeCharacteristic.writeSafeValue(13))
+            assertEquals(13, safeDelegate.lastWrittenSafeValue)
+            val notified: Flow<BytesResult<Int>> = service.safeCharacteristic.safeValue
+            assertNotNull(notified)
+
+            // @DecodeAs(Decoding.STRICT) keeps the value itself on both.
+            val strict = service.strictCharacteristic.readStrictValue()
+            assertIs<StrictFixtureReadResponse.Success>(strict)
+            assertEquals(7, strict.response)
+            val strictNotified: Flow<Int> = service.strictCharacteristic.strictValue
+            assertNotNull(strictNotified)
 
             // included service -> characteristic read
             val included = service.includedService.includedCharacteristic.readIncludedValue()

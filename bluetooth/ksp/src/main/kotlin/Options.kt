@@ -20,6 +20,8 @@ package com.splendo.kaluga.bluetooth.ksp
 import com.google.devtools.ksp.processing.Resolver
 import com.google.devtools.ksp.processing.SymbolProcessorEnvironment
 import com.google.devtools.ksp.symbol.KSClassDeclaration
+import com.splendo.kaluga.bluetooth.annotations.Decoding
+import com.splendo.kaluga.bluetooth.codegen.BluetoothCodegenOptions
 import com.splendo.kaluga.bluetooth.ksp.helpers.LayoutViews
 
 data class Options(
@@ -32,6 +34,7 @@ data class Options(
     val generatedPackage: String?,
     val apiPackage: String?,
     val externalSources: List<String>,
+    val defaultDecoding: Decoding,
     val layoutViews: LayoutViews,
 ) {
     /**
@@ -39,15 +42,17 @@ data class Options(
      * bytes processor wrote the classes of the layouts named [writtenByBytesProcessor] in an earlier one.
      */
     constructor(environment: SymbolProcessorEnvironment, resolver: Resolver, writtenByBytesProcessor: Set<String>) : this(
-        environment.options["target"].orEmpty().split(",").contains("CLIENT"),
-        environment.options["target"].orEmpty().split(",").contains("SERVER"),
-        environment.options["generateApi"] != "false",
-        environment.options["implementFor"].orEmpty().split(",").contains("BLUETOOTH"),
-        environment.options["implementFor"].orEmpty().split(",").contains("SIMULATOR"),
-        environment.options["implementFor"].orEmpty().split(",").contains("MOCK"),
-        environment.options["generatedPackage"]?.takeIf { it.isNotBlank() },
-        environment.options["apiPackage"]?.takeIf { it.isNotBlank() },
-        environment.options["externalSources"].orEmpty().split(":").filter { it.isNotBlank() },
+        environment.values(BluetoothCodegenOptions.TARGET).contains(BluetoothCodegenOptions.Targets.CLIENT),
+        environment.values(BluetoothCodegenOptions.TARGET).contains(BluetoothCodegenOptions.Targets.SERVER),
+        environment.options[BluetoothCodegenOptions.GENERATE_API] != "false",
+        environment.values(BluetoothCodegenOptions.IMPLEMENT_FOR).contains(BluetoothCodegenOptions.Implementations.BLUETOOTH),
+        environment.values(BluetoothCodegenOptions.IMPLEMENT_FOR).contains(BluetoothCodegenOptions.Implementations.SIMULATOR),
+        environment.values(BluetoothCodegenOptions.IMPLEMENT_FOR).contains(BluetoothCodegenOptions.Implementations.MOCK),
+        environment.options[BluetoothCodegenOptions.GENERATED_PACKAGE]?.takeIf { it.isNotBlank() },
+        environment.options[BluetoothCodegenOptions.API_PACKAGE]?.takeIf { it.isNotBlank() },
+        environment.options[BluetoothCodegenOptions.EXTERNAL_SOURCES].orEmpty()
+            .split(BluetoothCodegenOptions.EXTERNAL_SOURCES_SEPARATOR).filter { it.isNotBlank() },
+        defaultDecoding(environment.options[BluetoothCodegenOptions.DECODING], environment),
         LayoutViews(
             resolver,
             LayoutViews.defaultGenerate(environment.options[LayoutViews.GENERATE_OPTION]),
@@ -92,5 +97,20 @@ data class Options(
         generateSimulatorImplementation -> "Simulated"
         generateMockImplementation -> "Mock"
         else -> ""
+    }
+
+    companion object {
+
+        private fun SymbolProcessorEnvironment.values(option: String): List<String> = options[option].orEmpty().split(BluetoothCodegenOptions.VALUE_SEPARATOR)
+
+        private fun defaultDecoding(option: String?, environment: SymbolProcessorEnvironment): Decoding {
+            val name = option?.trim()?.takeIf { it.isNotEmpty() } ?: return Decoding.STRICT
+            return Decoding.entries.firstOrNull { it.name == name } ?: Decoding.STRICT.also {
+                environment.logger.error(
+                    "The ${BluetoothCodegenOptions.DECODING} option of the Bluetooth processor is \"$name\", which is not a Decoding. " +
+                        "Set it to ${Decoding.entries.joinToString(" or ") { entry -> entry.name }}, or leave it out for ${Decoding.STRICT}",
+                )
+            }
+        }
     }
 }

@@ -34,6 +34,10 @@ import com.splendo.kaluga.bluetooth.get
 import com.splendo.kaluga.bluetooth.getOrNull
 import com.splendo.kaluga.bluetooth.includedServices
 import com.splendo.kaluga.bytes.serialization.BytesFormat
+import com.splendo.kaluga.bytes.serialization.BytesResult
+import com.splendo.kaluga.bytes.serialization.safeDecode
+import com.splendo.kaluga.bytes.serialization.valueOrDefault
+import com.splendo.kaluga.bytes.serialization.valueOrElse
 import com.splendo.kaluga.bluetooth.startDiscovering
 import com.splendo.kaluga.bluetooth.uuidFrom
 import com.splendo.kaluga.bluetooth.value
@@ -256,6 +260,24 @@ interface RemoteAttributeBinding<T> {
 
         /**
          * Responds to a [Trigger] to cause the [RemoteAttribute] to be read.
+         * The [GattResponse.ReadSuccess] is deserialized by [BytesFormat.safeDecode], so bytes that do not hold a [Response]
+         * become a [BytesResult.Invalid] holding them rather than failing the binding.
+         * Use [valueOrElse] or [valueOrDefault] to get a [Response] regardless.
+         * @param Response the type of Response that will be returned when the [RemoteAttribute] is read.
+         * @param deserializationStrategy the [DeserializationStrategy] to map the [ByteArray] received from the [GattResponse.ReadSuccess] to the [Response] that will be returned.
+         * @param format the [BytesFormat] to use for deserialization.
+         * @param unitBuilder sets up the response to a triggered read using a [UnitReadBuilder.NonMutating]
+         */
+        fun <Response> safeTriggerRead(
+            deserializationStrategy: DeserializationStrategy<Response>,
+            format: BytesFormat = BytesFormat,
+            unitBuilder: ReadBuilder.NonMutating<T, Trigger, BytesResult<Response>>.() -> Unit,
+        ) = triggerRead({
+            format.safeDecode(deserializationStrategy, this)
+        }, unitBuilder)
+
+        /**
+         * Responds to a [Trigger] to cause the [RemoteAttribute] to be read.
          * @param Trigger the type of Trigger that will cause the [RemoteAttribute] to be read.
          * @param builder sets up the response to a triggered read using a [ReadBuilder.NonMutating]
          */
@@ -338,6 +360,25 @@ fun <Response, T> RemoteAttributeBinding.TriggerResponse<Unit, T>.triggerRead(
 
 /**
  * Responds to a [Unit] to cause the [RemoteAttribute] to be read.
+ * The [GattResponse.ReadSuccess] is deserialized by [BytesFormat.safeDecode], so bytes that do not hold a [Response]
+ * become a [BytesResult.Invalid] holding them rather than failing the binding.
+ * Use [valueOrElse] or [valueOrDefault] to get a [Response] regardless.
+ * @param Response the type of Response that will be returned when the [RemoteAttribute] is read.
+ * @param T  the type of the object to bind to
+ * @param deserializationStrategy the [DeserializationStrategy] to map the [ByteArray] received from the [GattResponse.ReadSuccess] to the [Response] that will be returned.
+ * @param format the [BytesFormat] to use for deserialization.
+ * @param unitBuilder sets up the response to a triggered read using a [UnitReadBuilder.NonMutating]
+ */
+fun <Response, T> RemoteAttributeBinding.TriggerResponse<Unit, T>.safeTriggerRead(
+    deserializationStrategy: DeserializationStrategy<Response>,
+    format: BytesFormat = BytesFormat,
+    unitBuilder: UnitReadBuilder.NonMutating<T, BytesResult<Response>>.() -> Unit,
+) = triggerRead({
+    format.safeDecode(deserializationStrategy, this)
+}, unitBuilder)
+
+/**
+ * Responds to a [Unit] to cause the [RemoteAttribute] to be read.
  * @param T  the type of the object to bind to
  * @param unitBuilder sets up the response to a triggered read using a [UnitReadBuilder.NonMutating]
  */
@@ -378,6 +419,38 @@ inline fun <reified Response, T> RemoteAttributeBinding.TriggerResponse<Unit, T>
     format: BytesFormat = BytesFormat,
     noinline unitBuilder: UnitReadBuilder.NonMutating<T, Response>.() -> Unit,
 ) = triggerRead(format.serializersModule.serializer<Response>(), format, unitBuilder)
+
+/**
+ * Responds to a [Trigger] to cause the [RemoteAttribute] to be read.
+ * The [GattResponse.ReadSuccess] is deserialized by [BytesFormat.safeDecode], so bytes that do not hold a [Response]
+ * become a [BytesResult.Invalid] holding them rather than failing the binding.
+ * Use [valueOrElse] or [valueOrDefault] to get a [Response] regardless.
+ * @param Response the type of Response that will be returned when the [RemoteAttribute] is read.
+ * @param Trigger the type of Trigger that will cause the [RemoteAttribute] to be read.
+ * @param T  the type of the object to bind to
+ * @param format the [BytesFormat] to use for deserialization.
+ * @param builder sets up the response to a triggered read using a [RemoteAttributeBinding.ReadBuilder.NonMutating]
+ */
+inline fun <reified Response, Trigger, T> RemoteAttributeBinding.TriggerResponse<Trigger, T>.safeTriggerRead(
+    format: BytesFormat = BytesFormat,
+    noinline builder: RemoteAttributeBinding.ReadBuilder.NonMutating<T, Trigger, BytesResult<Response>>.() -> Unit,
+) = safeTriggerRead(format.serializersModule.serializer<Response>(), format, builder)
+
+/**
+ * Responds to a [Unit] to cause the [RemoteAttribute] to be read.
+ * The [GattResponse.ReadSuccess] is deserialized by [BytesFormat.safeDecode], so bytes that do not hold a [Response]
+ * become a [BytesResult.Invalid] holding them rather than failing the binding.
+ * Use [valueOrElse] or [valueOrDefault] to get a [Response] regardless.
+ * @param Response the type of Response that will be returned when the [RemoteAttribute] is read.
+ * @param T  the type of the object to bind to
+ * @param format the [BytesFormat] to use for deserialization.
+ * @param unitBuilder sets up the response to a triggered read using a [UnitReadBuilder.NonMutating]
+ */
+@JvmName("safeTriggerReadFromUnit")
+inline fun <reified Response, T> RemoteAttributeBinding.TriggerResponse<Unit, T>.safeTriggerRead(
+    format: BytesFormat = BytesFormat,
+    noinline unitBuilder: UnitReadBuilder.NonMutating<T, BytesResult<Response>>.() -> Unit,
+) = safeTriggerRead(format.serializersModule.serializer<Response>(), format, unitBuilder)
 
 /**
  * Responds to a [Trigger] to have [Data] written to the [RemoteAttribute].
@@ -856,6 +929,22 @@ sealed interface RemoteCharacteristicBinding<T> : RemoteAttributeBinding<T> {
     ) = observe({ format.decodeFromByteArray(deserializationStrategy, this) }, builder)
 
     /**
+     * Sets up observation of a [Notification] from the [RemoteCharacteristic]
+     * Each notification is decoded by [BytesFormat.safeDecode], so bytes that do not hold a [Notification] arrive as a
+     * [BytesResult.Invalid] holding them rather than failing the binding.
+     * Use [valueOrElse] or [valueOrDefault] to get a [Notification] regardless.
+     * @param Notification the type of Notification to receive from the [RemoteCharacteristic]
+     * @param deserializationStrategy the [DeserializationStrategy] to use to convert the [ByteArray] to the [Notification]
+     * @param format the [BytesFormat] to use to convert the [ByteArray] to the [Notification]
+     * @param builder sets up the observation response to a new [Notification]
+     */
+    fun <Notification> safeObserve(
+        deserializationStrategy: DeserializationStrategy<Notification>,
+        format: BytesFormat = BytesFormat,
+        builder: ObserveBuilder.NonMutating<T, BytesResult<Notification>>.() -> Unit,
+    ) = observe({ format.safeDecode(deserializationStrategy, this) }, builder)
+
+    /**
      * Sets up observation of a [ByteArray] from the [RemoteCharacteristic]
      * @param builder sets up the observation response to a new [ByteArray]
      */
@@ -873,6 +962,21 @@ inline fun <reified Notification, T> RemoteCharacteristicBinding<T>.observe(
     format: BytesFormat = BytesFormat,
     noinline builder: ObserveBuilder.NonMutating<T, Notification>.() -> Unit,
 ) = observe(format.serializersModule.serializer<Notification>(), format, builder)
+
+/**
+ * Sets up observation of a [Notification] from the [RemoteCharacteristic]
+ * Each notification is decoded by [BytesFormat.safeDecode], so bytes that do not hold a [Notification] arrive as a
+ * [BytesResult.Invalid] holding them rather than failing the binding.
+ * Use [valueOrElse] or [valueOrDefault] to get a [Notification] regardless.
+ * @param Notification the type of Notification to receive from the [RemoteCharacteristic]
+ * @param T  the type of the object to bind to
+ * @param format the [BytesFormat] to use to convert the [ByteArray] to the [Notification]
+ * @param builder sets up the observation response to a new [Notification]
+ */
+inline fun <reified Notification, T> RemoteCharacteristicBinding<T>.safeObserve(
+    format: BytesFormat = BytesFormat,
+    noinline builder: ObserveBuilder.NonMutating<T, BytesResult<Notification>>.() -> Unit,
+) = safeObserve(format.serializersModule.serializer<Notification>(), format, builder)
 
 /**
  * Builder for setting up binding to an object [T] so that it may be changed by a [RemoteDescriptor].

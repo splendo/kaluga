@@ -201,7 +201,7 @@ internal class BluetoothRemoteCharacteristicBuilder(declaration: KSClassDeclarat
                             notifiableProperty?.let { notifiable ->
                                 ParameterSpec(
                                     notifiable.simpleName.asString(),
-                                    References.KotlinX.Coroutines.Flow.flow.parameterizedBy(notifiable.attributeValue(options).typeName),
+                                    References.KotlinX.Coroutines.Flow.flow.parameterizedBy(notifiable.attributeValue(options).readTypeName),
                                 )
                             },
                         ) + properties.mapNotNull { propertyDeclaration ->
@@ -246,7 +246,7 @@ internal class BluetoothRemoteCharacteristicBuilder(declaration: KSClassDeclarat
                     notifiableProperty?.let { notifiable ->
                         PropertySpec.builder(
                             "_${notifiable.simpleName.asString()}",
-                            References.KotlinX.Coroutines.Flow.flow.parameterizedBy(notifiable.attributeValue(options).typeName),
+                            References.KotlinX.Coroutines.Flow.flow.parameterizedBy(notifiable.attributeValue(options).readTypeName),
                         )
                             .addModifiers(KModifier.PRIVATE)
                             .initializer(notifiable.simpleName.asString())
@@ -400,7 +400,7 @@ internal class BluetoothRemoteCharacteristicBuilder(declaration: KSClassDeclarat
     private fun generateNotifiableProperty(propertyDeclaration: KSPropertyDeclaration, type: GenerationType.Type): PropertySpec? {
         val value = propertyDeclaration.attributeValue(options)
         val name = propertyDeclaration.simpleName.asString()
-        val builder = PropertySpec.builder(name, References.KotlinX.Coroutines.Flow.flow.parameterizedBy(value.typeName))
+        val builder = PropertySpec.builder(name, References.KotlinX.Coroutines.Flow.flow.parameterizedBy(value.readTypeName))
         if (value is AttributeValue.View) {
             if (type != GenerationType.Type.API) return null
             return builder
@@ -416,10 +416,15 @@ internal class BluetoothRemoteCharacteristicBuilder(declaration: KSClassDeclarat
                         getter(
                             FunSpec.getterBuilder()
                                 .apply {
-                                    val member = References.Bluetooth.value
                                     when (value) {
-                                        AttributeValue.Bytes -> addStatement("$RETURN $CHARACTERISTIC.%M()", member)
-                                        is AttributeValue.Serialized -> addStatement("$RETURN $CHARACTERISTIC.%M(%L, $FORMAT)", member, value.serializer)
+                                        AttributeValue.Bytes -> addStatement("$RETURN $CHARACTERISTIC.%M()", References.Bluetooth.value)
+
+                                        is AttributeValue.Serialized -> addStatement(
+                                            "$RETURN $CHARACTERISTIC.%M(%L, $FORMAT)",
+                                            if (value.isSafelyDecoded) References.Bluetooth.safeValue else References.Bluetooth.value,
+                                            value.serializer,
+                                        )
+
                                         is AttributeValue.View -> error("A view is derived from the bytes")
                                     }
                                 }

@@ -618,7 +618,16 @@ internal class BluetoothLocalCharacteristicBuilder(declaration: KSClassDeclarati
                             add(generateGenerateRemoteOnWriteAction(writeProperty))
                         }
                         if (notifiable != null) {
-                            addStatement("${notifiable.simpleName.asString()} = $MUTABLE_FLOW.%M(),", References.KotlinX.Coroutines.Flow.asSharedFlow)
+                            // A server notifies values of its own, so a safely decoded remote always sees them as valid.
+                            if (notifiable.attributeValue(options).isSafelyDecoded) {
+                                addStatement(
+                                    "${notifiable.simpleName.asString()} = $MUTABLE_FLOW.%M { %T($IT) },",
+                                    References.KotlinX.Coroutines.Flow.map,
+                                    References.Bluetooth.Serialization.bytesResultValid,
+                                )
+                            } else {
+                                addStatement("${notifiable.simpleName.asString()} = $MUTABLE_FLOW.%M(),", References.KotlinX.Coroutines.Flow.asSharedFlow)
+                            }
                         }
 
                         val descriptorCode =

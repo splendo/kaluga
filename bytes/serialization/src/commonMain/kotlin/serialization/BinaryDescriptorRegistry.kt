@@ -65,6 +65,12 @@ internal data class BinaryDescriptor(
     val lengthPrefix: StringEncodingSettings.LengthPrefix? = null,
     // The subtype read for a discriminator no other subtype has, which its child marked [isDiscriminator] holds.
     val polymorphicFallback: String? = null,
+    // Whether [polymorphicFallback] lays the discriminator out itself: it is left at the decoder for the fallback's own
+    // leading fields to read, and written by them rather than before them.
+    val polymorphicFallbackOwnsDiscriminator: Boolean = false,
+    // When non-null, the subtype of this sealed type is told apart by a discriminator of this many bits in the flag
+    // header of the structure holding it, at [bitIndex], rather than by bytes before the subtype.
+    val sealedInFlagsBits: Int? = null,
     // The `@Discriminator` field of a fallback: a number read from and written to the discriminator of its sealed
     // type, which takes no bytes in the fallback itself.
     val isDiscriminator: Boolean = false,
@@ -99,6 +105,15 @@ internal data class BinaryDescriptor(
         isNullable -> flags[bitIndex]
         else -> true
     }
+
+    /** The single byte of the discriminator of the subtype [name], as the number a flag header packs. */
+    fun discriminatorValue(name: String): Int {
+        val bytes = polymorphicMap[name] ?: throw IllegalStateException("Polymorphic class for $name has not been annotated with SerializedByteValue")
+        return bytes.array.single().toInt() and 0xFF
+    }
+
+    /** The name of the subtype whose discriminator is [value], as [sealedInFlagsBits] bits of a flag header hold it. */
+    fun subtypeOfDiscriminatorValue(value: Int): String? = polymorphicMap.entries.firstOrNull { (_, bytes) -> (bytes.array.single().toInt() and 0xFF) == value }?.key
 }
 
 // Stuffing operates on the frame's accumulation direction, which must be least-significant-first (a full MSB reversal
@@ -150,6 +165,8 @@ internal fun FieldLayout.toBinaryDescriptor(): BinaryDescriptor {
         reservedAfter = reservedAfter,
         lengthPrefix = (type as? TypeLayout.Sealed)?.lengthPrefix,
         polymorphicFallback = (type as? TypeLayout.Sealed)?.fallback,
+        polymorphicFallbackOwnsDiscriminator = (type as? TypeLayout.Sealed)?.fallbackOwnsDiscriminator == true,
+        sealedInFlagsBits = (type as? TypeLayout.Sealed)?.inFlagsBits,
         isDiscriminator = type is TypeLayout.Discriminator,
         isTrailing = isTrailing,
         otherFlags = type as? TypeLayout.OtherFlags,

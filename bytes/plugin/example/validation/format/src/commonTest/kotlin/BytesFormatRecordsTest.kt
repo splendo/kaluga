@@ -127,6 +127,23 @@ abstract class RecordsSuite(backendFactory: ByteLayoutBackendFactory) : BytesFor
     }
 
     @Test
+    fun readsADiscriminatorNoSubtypeHasAsTheFieldsOfAFallbackThatLaysItOut() {
+        val reply = RecordFixturesReplyData.serializer()
+        validateEncoding(RecordFixturesReplySpinDownSucceededData(300u, 900u), reply, bytes(0x13, 0x01, 0x2C, 0x01, 0x84, 0x03))
+        val other = RecordFixturesReplyOtherData(RecordFixtures.RequestOpCode.SpinDownControl, RecordFixtures.ResultCode.NotSupported, emptyList())
+        validateEncoding(other, reply, bytes(0x13, 0x02))
+        validateEncoding(
+            RecordFixturesReplyOtherData(RecordFixtures.RequestOpCode.SetTargetPower, RecordFixtures.ResultCode.Success, listOf(9)),
+            reply,
+            bytes(0x04, 0x01, 0x09),
+        )
+        // A fallback starting with the discriminator of the known reply would read back as that one.
+        assertFailsWith<IllegalArgumentException> {
+            createBackend().encode(reply, RecordFixturesReplyOtherData(RecordFixtures.RequestOpCode.SpinDownControl, RecordFixtures.ResultCode.Success, emptyList()))
+        }
+    }
+
+    @Test
     fun countsTheFrameOfASubtypeInItsLength() {
         val framed = RecordFixturesFramedData.serializer()
         val ended = RecordFixturesFramedEndedData(listOf(1, 2))

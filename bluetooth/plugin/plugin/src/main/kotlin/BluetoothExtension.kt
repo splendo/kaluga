@@ -18,35 +18,54 @@
 package com.splendo.kaluga.bluetooth.plugin
 
 import com.google.devtools.ksp.gradle.KspExtension
+import com.splendo.kaluga.bluetooth.codegen.BluetoothCodegenOptions
 import org.gradle.api.model.ObjectFactory
 import org.gradle.kotlin.dsl.setProperty
 
 /**
  * The roles to generate from the annotated `@Bluetooth` definitions.
+ * @property option the value the symbol processor reads this role as.
  */
-enum class BluetoothTarget {
+enum class BluetoothTarget(internal val option: String) {
     /** Generate a client to connect to and interact with the device as a central. */
-    CLIENT,
+    CLIENT(BluetoothCodegenOptions.Targets.CLIENT),
 
     /** Generate a server to host the device as a peripheral. */
-    SERVER,
+    SERVER(BluetoothCodegenOptions.Targets.SERVER),
 }
 
 /**
  * The implementations to generate for each [BluetoothTarget].
+ * @property option the value the symbol processor reads this implementation as.
  */
-enum class ImplementFor {
+enum class ImplementFor(internal val option: String) {
     /** Generate the implementation backed by the platform Bluetooth stack (`bluetooth-client` / `bluetooth-server`). */
-    BLUETOOTH,
+    BLUETOOTH(BluetoothCodegenOptions.Implementations.BLUETOOTH),
 
     /** Generate an in-process simulated implementation, where a simulated client talks directly to a simulated server. */
-    SIMULATOR,
+    SIMULATOR(BluetoothCodegenOptions.Implementations.SIMULATOR),
 
     /**
      * Generate a Kaluga `base:test` mock-backed test double (`Mock<Name>`) for each generated interface, where every
      * function member is backed by a Kaluga mock so consumers can stub it via `.on()` and verify calls with `verify()`.
      */
-    MOCK,
+    MOCK(BluetoothCodegenOptions.Implementations.MOCK),
+}
+
+/**
+ * How the bytes a remote device sends for a characteristic or descriptor value are decoded, for values that do not
+ * choose for themselves with `@DecodeAs`. Mirrors `com.splendo.kaluga.bluetooth.annotations.Decoding`.
+ */
+enum class Decoding {
+    /** Bytes that do not hold the value raise the exception rejecting them: a read throws and a notification flow fails. */
+    STRICT,
+
+    /**
+     * Bytes that do not hold the value are reported rather than raised: a notification is a `BytesResult.Invalid`
+     * holding them and a read is the response's `InvalidData`, so a device sending something unexpected interrupts
+     * neither the read nor the notification flow.
+     */
+    SAFE,
 }
 
 /**
@@ -139,6 +158,13 @@ open class BluetoothExtension(private val kspExtension: KspExtension, objects: O
      */
     var apiPackage: String? = null
 
+    /**
+     * How a characteristic or descriptor value that does not carry `@DecodeAs` is decoded from the bytes the remote
+     * device sends. Defaults to [Decoding.STRICT]. Set it to [Decoding.SAFE] for a device whose values cannot be
+     * relied on, and annotate the values that can be with `@DecodeAs(Decoding.STRICT)`.
+     */
+    var decoding: Decoding = Decoding.STRICT
+
     /** Configuration for generating `@Bluetooth` definitions from Bluetooth SIG GATT XML; see [generateFromXml]. */
     class XmlGeneration(val deviceName: String, val sourceDirectories: Set<String>, val packageName: String?, val outputDirectory: String?)
 
@@ -165,14 +191,19 @@ open class BluetoothExtension(private val kspExtension: KspExtension, objects: O
 
     /** Forwards this configuration to KSP as processor options. Invoked by [BluetoothPlugin]; not intended to be called directly. */
     fun afterEvaluate(resolveFile: (String) -> java.io.File) {
-        kspExtension.arg("target", target.get().joinToString(separator = ",") { it.name })
-        kspExtension.arg("implementFor", implementFor.get().joinToString(separator = ",") { it.name })
-        kspExtension.arg("generateApi", "$generateApi")
-        generatedPackage?.let { kspExtension.arg("generatedPackage", it) }
-        apiPackage?.let { kspExtension.arg("apiPackage", it) }
+        val separator = BluetoothCodegenOptions.VALUE_SEPARATOR
+        kspExtension.arg(BluetoothCodegenOptions.TARGET, target.get().joinToString(separator) { it.option })
+        kspExtension.arg(BluetoothCodegenOptions.IMPLEMENT_FOR, implementFor.get().joinToString(separator) { it.option })
+        kspExtension.arg(BluetoothCodegenOptions.GENERATE_API, "$generateApi")
+        kspExtension.arg(BluetoothCodegenOptions.DECODING, decoding.name)
+        generatedPackage?.let { kspExtension.arg(BluetoothCodegenOptions.GENERATED_PACKAGE, it) }
+        apiPackage?.let { kspExtension.arg(BluetoothCodegenOptions.API_PACKAGE, it) }
         val externalPaths = externalAnnotationSourceDirectories.get()
         if (externalPaths.isNotEmpty()) {
-            kspExtension.arg("externalSources", externalPaths.joinToString(":") { resolveFile(it).absolutePath })
+            kspExtension.arg(
+                BluetoothCodegenOptions.EXTERNAL_SOURCES,
+                externalPaths.joinToString(BluetoothCodegenOptions.EXTERNAL_SOURCES_SEPARATOR) { resolveFile(it).absolutePath },
+            )
         }
     }
 }

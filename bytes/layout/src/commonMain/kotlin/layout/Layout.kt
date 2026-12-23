@@ -198,6 +198,10 @@ sealed interface TypeLayout {
      * number of bytes that follow in this marking, then the subtype, which those bytes bound.
      * @property fallback the subtype decoded for a discriminator no other subtype has. It is laid out after the
      * discriminator like any other subtype, and its [Discriminator] field holds the discriminator it was read for.
+     * @property fallbackOwnsDiscriminator whether the [fallback] lays the discriminator out itself, as the leading
+     * fields of its own structure, rather than holding it in a [Discriminator] field outside its bytes.
+     * @property inFlagsBits when non-null, the width of the discriminator where it is packed into the flag header of
+     * the structure holding this type, at this field's bit index, in place of bytes before the subtype.
      */
     data class Sealed(
         val discriminators: Map<String, ByteArrayHolder>,
@@ -206,6 +210,8 @@ sealed interface TypeLayout {
         val elements: List<FieldLayout>,
         val lengthPrefix: StringEncodingSettings.LengthPrefix? = null,
         val fallback: String? = null,
+        val fallbackOwnsDiscriminator: Boolean = false,
+        val inFlagsBits: Int? = null,
     ) : TypeLayout {
         override val children: List<FieldLayout> get() = elements
 

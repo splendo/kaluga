@@ -214,6 +214,8 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
             field.valueByteOrder,
             type.lengthPrefix,
             recordDiscriminator,
+            type.fallbackOwnsDiscriminator,
+            type.inFlagsBits,
         )
     }
 
@@ -604,7 +606,12 @@ internal class ViewPlanner(private val layouts: LayoutIndex, private val materia
 
     private fun access(child: FieldLayout, value: ValueType, node: KSNode, headerStart: Int): Access {
         if (value is ValueType.Nested) {
-            if (value.layout.isSealed) return Access.Sealed(sealedContextFor(value.layout, child, node))
+            if (value.layout.isSealed) {
+                // The discriminator of a flag-packed sealed type lives in this frame's header, so its position is read
+                // and written here rather than by the sealed frame, which only knows where its own bytes start.
+                val bits = (child.type as? TypeLayout.Sealed)?.inFlagsBits ?: 0
+                return Access.Sealed(sealedContextFor(value.layout, child, node), if (bits > 0) headerStart + child.bitIndex else -1, bits)
+            }
             if (child.type !is TypeLayout.Structure) unsupported("polymorphic properties", node)
             return Access.Nested(contextFor(value.layout, child, node))
         }

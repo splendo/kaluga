@@ -8,6 +8,9 @@ kaluga {
 
 dependencies {
     implementation(project(":bluetooth:annotations"))
+    // Const-only option names shared with the Gradle plugin; inlined, so not needed at runtime.
+    compileOnly(project(":bluetooth:codegen-options"))
+    testImplementation(project(":bluetooth:codegen-options"))
     implementation(project(":ksp:processor-support"))
     testImplementation(kotlin("test-junit5"))
     testImplementation(project(":bytes:annotations"))

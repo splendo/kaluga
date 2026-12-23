@@ -86,6 +86,13 @@ data class StringEncodingSettings(val endMarking: EndMarking = LengthPrefix.Byte
      */
     sealed interface WithTerminal : EndMarking {
         val terminator: Byte
+
+        /**
+         * Whether decoding also accepts a value whose bytes end before its [terminator] does, taking the end of what
+         * holds it as the end of the String. Encoding always writes the terminator, so this only tolerates a value
+         * written elsewhere by a writer that bounds the String another way.
+         */
+        val optionalTerminator: Boolean get() = false
     }
 
     /**
@@ -181,7 +188,7 @@ data class StringEncodingSettings(val endMarking: EndMarking = LengthPrefix.Byte
     /**
      * An [EndMarking] where the end is marked by a final empty character `\u0000`. If the string contains this character encoding will fail.
      */
-    data object NullTerminated : WithTerminal {
+    data class NullTerminated(override val optionalTerminator: Boolean = false) : WithTerminal {
         override val terminator: Byte = 0x00
     }
 
@@ -228,7 +235,7 @@ data class StringEncodingSettings(val endMarking: EndMarking = LengthPrefix.Byte
      * [terminator] byte, and encoding fails if it does. Use [ByteStuffed] when the content may legitimately contain it.
      * @property terminator the byte marking the end of the string.
      */
-    data class Terminated(override val terminator: Byte) : WithTerminal
+    data class Terminated(override val terminator: Byte, override val optionalTerminator: Boolean = false) : WithTerminal
 }
 
 /**
@@ -705,7 +712,7 @@ fun Sequence<Byte>.decodeString(settings: StringEncodingSettings): String {
                 hasFoundTerminator = !isCharacterByte
                 isCharacterByte
             }.map { (_, byte) -> byte }.toList()
-            require(hasFoundTerminator) { "Does not end with the terminator byte" }
+            require(hasFoundTerminator || endMarking.optionalTerminator) { "Does not end with the terminator byte" }
             stringBytes
         }
 

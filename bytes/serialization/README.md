@@ -75,7 +75,7 @@ If applied to a Boolean, the boolean will be stored as a flag instead of within 
 - Use `@ByteOrder` to change the byte order in which this element is encoded. Nested structures must have the same byte order, though primary types can change.
 - Use `@LengthPrefix` to change the length prefix used in Strings or Collections.
 - Use `@Encoded` to change the encoding used in Strings.
-- Use `@NullTerminated` to change the end marking of a Collection of String to be determined by a null byte instead of a length prefix
+- Use `@NullTerminated` to change the end marking of a Collection of String to be determined by a null byte instead of a length prefix. On a String, combining it (or `@Terminal(byte)`) with `@Unsized` makes the terminator optional on decode, so a value another writer bounded by its own length — writing no terminator — is read all the same; encoding still writes it
 - Use `@Unsigned` to encode numbers as unsigned.
 - Use `@Scalar` to encode numbers as a scalar value. Length can be modified using `@Size`, defaults to ``Length.`16_BIT` `` for Floats and ``Length.`32_BIT` `` for Doubles
 - Use `@MedFloat` to encode numbers as a MedFloat value. Can have its sizing determined by `@Size`. When ``Length.`16_BIT` `` encodes as `com.splendo.kaluga.bytes.medfloat.MedFloat16`, when ``Length.`32_BIT` `` encodes as `com.splendo.kaluga.bytes.medfloat.MedFloat32`.
@@ -101,8 +101,9 @@ In addition to `@SerializedByteValue` above:
 - `@ByOrdinal(offset, size)` — Encode enum ordinals by position instead of the serialName, with an optional offset and custom byte width. A per-variant `@SerializedByteValue` can still override this for that variant.
 - `@SizePolymorphic` — Identify sealed class subtypes by their payload byte count instead of a discriminator byte. Subtypes are fixed-width, except at most one variable-size subtype is allowed as a catch-all fallback for byte counts matching no fixed subtype.
 - `@LengthPrefix` on a sealed class — Write each subtype as a type-length-value record: its discriminator, then the number of bytes that follow (a byte, or 16 bits with `lengthAsShort`), then the subtype. Decoding bounds the subtype by that length, skipping bytes it does not read, so a list of records `@Unsized` runs back to back to the end of what holds it.
-- `@Fallback` — Mark the subtype decoded for any discriminator no other subtype has, laid out after the discriminator like any other subtype, so an unknown record is kept and encoded back unchanged.
-- `@Discriminator` — Mark the one property of a `@Fallback` that holds the discriminator it was read for, which is read from and written to the discriminator rather than laid out in the subtype.
+- `@Fallback` — Mark the subtype decoded for any discriminator no other subtype has, so an unknown record is kept and encoded back unchanged.
+- `@Discriminator` — Mark the one property of a `@Fallback` that holds the discriminator it was read for, which is read from and written to the discriminator rather than laid out in the subtype. The fallback's other properties are then laid out after the discriminator like any other subtype's. A `@Fallback` without one starts at the discriminator instead, which its own leading properties read as ordinary fields, of whatever types spell it out; not with `@LengthPrefix`, which writes a length between the two.
+- `@FlagIndex` on a sealed property — Pack its discriminator into the flag header of the structure holding it rather than writing it before the subtype, across as many bits as the largest `@SerializedByteValue` needs or `@FlagWidth` asks for, so a flag bit selects which fields come next. Every subtype needs a one-byte `@SerializedByteValue` that fits; not with `@Fallback`, `@LengthPrefix`, `@SizePolymorphic` or a nullable property.
 - An open enumeration is a sealed interface of objects with a `@SerializedByteValue` each and a `@Fallback` data class holding nothing but its `@Discriminator`: the discriminator alone on the wire, and a value no object has is kept in the fallback and written back as it was.
 
 ```kotlin

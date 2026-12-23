@@ -64,10 +64,14 @@ sealed interface Marking {
         TextMarking,
         CollectionMarking
 
-    /** A zero byte marks the end. */
+    /**
+     * A zero byte marks the end.
+     * @property optional whether a value ending before the terminator is also read, the end of what holds it taken as
+     * the end of the text. A writer always writes the terminator.
+     */
     @Serializable
     @SerialName("null_terminated")
-    data object NullTerminated : TextMarking
+    data class NullTerminated(val optional: Boolean = false) : TextMarking
 
     /**
      * The bytes are stuffed, so a terminator marks the end.

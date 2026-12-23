@@ -78,6 +78,8 @@ dependencies {
     implementation(libs.kotlin.gradle)
     implementation(libs.google.devtools.ksp.gradle)
     implementation(project(":support"))
+    // Const-only option names shared with the Bluetooth symbol processor; inlined, so not needed at runtime.
+    compileOnly(project(":bluetooth-codegen-options"))
     implementation(libs.kotlinpoet)
     testImplementation(kotlin("test-junit5"))
 }

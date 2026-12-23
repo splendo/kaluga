@@ -106,6 +106,7 @@ internal class BinaryEncoder(
                 }
             },
             discriminatorSink = discriminatorSink,
+            flagSink = builder.takeIf { binaryDescriptor.sealedInFlagsBits != null },
         ) { index ->
             binaryDescriptor.children[index]
         }
@@ -427,6 +428,9 @@ private class BinaryCompositeEncoder(
     override val serializersModule: SerializersModule,
     private val onFinishStructure: () -> Unit,
     private val discriminatorSink: BinaryBuilder? = null,
+    // The builder of the structure holding a sealed type whose discriminator its flag header packs, which this one
+    // nests in and so cannot reach on its own.
+    private val flagSink: BinaryBuilder? = null,
     private val getBinaryDescriptor: (Int) -> BinaryDescriptor,
 ) : CompositeEncoder {
 
@@ -524,11 +528,14 @@ private class BinaryCompositeEncoder(
     /**
      * Encodes [subtype] apart, as its size is needed before it: a type-length-value record writes it after the
      * length of it, and a fallback writes the discriminator its `@Discriminator` field holds before it, refusing one
-     * another subtype has.
+     * another subtype has. A fallback laying the discriminator out itself writes nothing before it, and is refused when
+     * the bytes it starts with are the discriminator of another subtype.
      */
     private fun <T> encodeRecord(subtype: BinaryDescriptor, serializer: SerializationStrategy<T>, value: T) {
         val record = RecordBinaryBuilder()
-        val discriminator = if (subtype.fieldName == binaryDescriptor.polymorphicFallback) RecordBinaryBuilder() else null
+        val isFallback = subtype.fieldName == binaryDescriptor.polymorphicFallback
+        val ownsDiscriminator = isFallback && binaryDescriptor.polymorphicFallbackOwnsDiscriminator
+        val discriminator = if (isFallback && !ownsDiscriminator) RecordBinaryBuilder() else null
         BinaryEncoder(subtype, record, serializersModule, discriminatorSink = discriminator).encodeSerializableValue(serializer, value)
         val type = discriminator?.toByteArray()?.also { type ->
             binaryDescriptor.polymorphicMap.entries.firstOrNull { (_, known) -> known.array.contentEquals(type) }?.let { (name, _) ->
@@ -536,6 +543,11 @@ private class BinaryCompositeEncoder(
             }
         } ?: ByteArray(0)
         val bytes = record.toByteArray()
+        if (ownsDiscriminator) {
+            binaryDescriptor.polymorphicMap.entries.firstOrNull { (_, known) -> bytes.startsWith(known.array) }?.let { (name, _) ->
+                throw IllegalArgumentException("@Fallback ${subtype.fieldName} starts with the discriminator of $name, so it would decode as that")
+            }
+        }
         val lengthPrefix = binaryDescriptor.lengthPrefix
         val length = lengthPrefix?.encodeSize(bytes.size.toUInt(), binaryDescriptor.childByteOrder) ?: ByteArray(0)
         builder.addAction(type.size + length.size + bytes.size) {
@@ -557,8 +569,15 @@ private class BinaryCompositeEncoder(
                 // Size-polymorphic: the payload size is the implicit discriminator — nothing to write.
                 return
             }
-            // A fallback writes the discriminator its @Discriminator field holds with the rest of it.
+            // A fallback writes the discriminator its @Discriminator field holds, or lays it out, with the rest of it.
             if (value == binaryDescriptor.polymorphicFallback) return
+            binaryDescriptor.sealedInFlagsBits?.let { bits ->
+                // Packed into the flag header of the structure holding this one, least significant bit first.
+                val raw = binaryDescriptor.discriminatorValue(value)
+                val sink = checkNotNull(flagSink) { "A flag-packed sealed type is only held by a structure with a flag header" }
+                for (bit in 0 until bits) sink.addFlag(binaryDescriptor.bitIndex + bit, (raw shr bit) and 1 == 1)
+                return
+            }
             // Byte-prefix-based: write the type identifier bytes.
             binaryDescriptor.polymorphicMap[value]?.array?.let {
                 builder.addAction(it.size) {
@@ -574,6 +593,8 @@ private class BinaryCompositeEncoder(
         onFinishStructure()
     }
 }
+
+private fun ByteArray.startsWith(prefix: ByteArray): Boolean = size >= prefix.size && prefix.indices.all { this[it] == prefix[it] }
 
 /** Collects the bytes of one subtype, which only nests the structure it encodes, or of the discriminator of a fallback. */
 private class RecordBinaryBuilder : BinaryBuilder {

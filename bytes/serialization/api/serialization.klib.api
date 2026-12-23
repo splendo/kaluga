@@ -6,6 +6,35 @@
 // - Show declarations: true
 
 // Library unique name: <com.splendo.kaluga.bytes:serialization>
+sealed interface <#A: kotlin/Any?> com.splendo.kaluga.bytes.serialization/BytesResult { // com.splendo.kaluga.bytes.serialization/BytesResult|null[0]
+    final class <#A1: kotlin/Any?> Invalid : com.splendo.kaluga.bytes.serialization/BytesResult<#A1> { // com.splendo.kaluga.bytes.serialization/BytesResult.Invalid|null[0]
+        constructor <init>(kotlin/ByteArray, kotlinx.serialization/SerializationException) // com.splendo.kaluga.bytes.serialization/BytesResult.Invalid.<init>|<init>(kotlin.ByteArray;kotlinx.serialization.SerializationException){}[0]
+
+        final val actual // com.splendo.kaluga.bytes.serialization/BytesResult.Invalid.actual|{}actual[0]
+            final fun <get-actual>(): kotlin/ByteArray // com.splendo.kaluga.bytes.serialization/BytesResult.Invalid.actual.<get-actual>|<get-actual>(){}[0]
+        final val error // com.splendo.kaluga.bytes.serialization/BytesResult.Invalid.error|{}error[0]
+            final fun <get-error>(): kotlinx.serialization/SerializationException // com.splendo.kaluga.bytes.serialization/BytesResult.Invalid.error.<get-error>|<get-error>(){}[0]
+
+        final fun component1(): kotlin/ByteArray // com.splendo.kaluga.bytes.serialization/BytesResult.Invalid.component1|component1(){}[0]
+        final fun component2(): kotlinx.serialization/SerializationException // com.splendo.kaluga.bytes.serialization/BytesResult.Invalid.component2|component2(){}[0]
+        final fun copy(kotlin/ByteArray = ..., kotlinx.serialization/SerializationException = ...): com.splendo.kaluga.bytes.serialization/BytesResult.Invalid<#A1> // com.splendo.kaluga.bytes.serialization/BytesResult.Invalid.copy|copy(kotlin.ByteArray;kotlinx.serialization.SerializationException){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.serialization/BytesResult.Invalid.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.serialization/BytesResult.Invalid.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.serialization/BytesResult.Invalid.toString|toString(){}[0]
+    }
+
+    final value class <#A1: kotlin/Any?> Valid : com.splendo.kaluga.bytes.serialization/BytesResult<#A1> { // com.splendo.kaluga.bytes.serialization/BytesResult.Valid|null[0]
+        constructor <init>(#A1) // com.splendo.kaluga.bytes.serialization/BytesResult.Valid.<init>|<init>(1:0){}[0]
+
+        final val value // com.splendo.kaluga.bytes.serialization/BytesResult.Valid.value|{}value[0]
+            final fun <get-value>(): #A1 // com.splendo.kaluga.bytes.serialization/BytesResult.Valid.value.<get-value>|<get-value>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.serialization/BytesResult.Valid.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.serialization/BytesResult.Valid.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.serialization/BytesResult.Valid.toString|toString(){}[0]
+    }
+}
+
 sealed class com.splendo.kaluga.bytes.serialization/BytesFormat : kotlinx.serialization/BinaryFormat { // com.splendo.kaluga.bytes.serialization/BytesFormat|null[0]
     open val serializersModule // com.splendo.kaluga.bytes.serialization/BytesFormat.serializersModule|{}serializersModule[0]
         open fun <get-serializersModule>(): kotlinx.serialization.modules/SerializersModule // com.splendo.kaluga.bytes.serialization/BytesFormat.serializersModule.<get-serializersModule>|<get-serializersModule>(){}[0]
@@ -31,4 +60,12 @@ sealed class com.splendo.kaluga.bytes.serialization/BytesFormat : kotlinx.serial
     }
 }
 
+final fun <#A: kotlin/Any?, #B: #A> (com.splendo.kaluga.bytes.serialization/BytesResult<#B>).com.splendo.kaluga.bytes.serialization/valueOrDefault(#A): #A // com.splendo.kaluga.bytes.serialization/valueOrDefault|valueOrDefault@com.splendo.kaluga.bytes.serialization.BytesResult<0:1>(0:0){0§<kotlin.Any?>;1§<0:0>}[0]
+final fun <#A: kotlin/Any?, #B: #A> (com.splendo.kaluga.bytes.serialization/BytesResult<#B>).com.splendo.kaluga.bytes.serialization/valueOrElse(kotlin/Function1<kotlin/ByteArray, #A>): #A // com.splendo.kaluga.bytes.serialization/valueOrElse|valueOrElse@com.splendo.kaluga.bytes.serialization.BytesResult<0:1>(kotlin.Function1<kotlin.ByteArray,0:0>){0§<kotlin.Any?>;1§<0:0>}[0]
+final fun <#A: kotlin/Any?, #B: #A> (kotlinx.coroutines.flow/Flow<com.splendo.kaluga.bytes.serialization/BytesResult<#B>>).com.splendo.kaluga.bytes.serialization/valueOrDefault(#A): kotlinx.coroutines.flow/Flow<#A> // com.splendo.kaluga.bytes.serialization/valueOrDefault|valueOrDefault@kotlinx.coroutines.flow.Flow<com.splendo.kaluga.bytes.serialization.BytesResult<0:1>>(0:0){0§<kotlin.Any?>;1§<0:0>}[0]
+final fun <#A: kotlin/Any?, #B: #A> (kotlinx.coroutines.flow/Flow<com.splendo.kaluga.bytes.serialization/BytesResult<#B>>).com.splendo.kaluga.bytes.serialization/valueOrElse(kotlin.coroutines/SuspendFunction1<kotlin/ByteArray, #A>): kotlinx.coroutines.flow/Flow<#A> // com.splendo.kaluga.bytes.serialization/valueOrElse|valueOrElse@kotlinx.coroutines.flow.Flow<com.splendo.kaluga.bytes.serialization.BytesResult<0:1>>(kotlin.coroutines.SuspendFunction1<kotlin.ByteArray,0:0>){0§<kotlin.Any?>;1§<0:0>}[0]
+final fun <#A: kotlin/Any?> (com.splendo.kaluga.bytes.serialization/BytesFormat).com.splendo.kaluga.bytes.serialization/safeDecode(kotlinx.serialization/DeserializationStrategy<#A>, kotlin/ByteArray): com.splendo.kaluga.bytes.serialization/BytesResult<#A> // com.splendo.kaluga.bytes.serialization/safeDecode|safeDecode@com.splendo.kaluga.bytes.serialization.BytesFormat(kotlinx.serialization.DeserializationStrategy<0:0>;kotlin.ByteArray){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (kotlinx.coroutines.flow/Flow<com.splendo.kaluga.bytes.serialization/BytesResult<#A>>).com.splendo.kaluga.bytes.serialization/onInvalid(kotlin.coroutines/SuspendFunction2<kotlin/ByteArray, kotlinx.serialization/SerializationException, kotlin/Unit>): kotlinx.coroutines.flow/Flow<com.splendo.kaluga.bytes.serialization/BytesResult<#A>> // com.splendo.kaluga.bytes.serialization/onInvalid|onInvalid@kotlinx.coroutines.flow.Flow<com.splendo.kaluga.bytes.serialization.BytesResult<0:0>>(kotlin.coroutines.SuspendFunction2<kotlin.ByteArray,kotlinx.serialization.SerializationException,kotlin.Unit>){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (kotlinx.coroutines.flow/Flow<com.splendo.kaluga.bytes.serialization/BytesResult<#A>>).com.splendo.kaluga.bytes.serialization/valueOrNull(): kotlinx.coroutines.flow/Flow<#A?> // com.splendo.kaluga.bytes.serialization/valueOrNull|valueOrNull@kotlinx.coroutines.flow.Flow<com.splendo.kaluga.bytes.serialization.BytesResult<0:0>>(){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (kotlinx.coroutines.flow/Flow<com.splendo.kaluga.bytes.serialization/BytesResult<#A>>).com.splendo.kaluga.bytes.serialization/values(): kotlinx.coroutines.flow/Flow<#A> // com.splendo.kaluga.bytes.serialization/values|values@kotlinx.coroutines.flow.Flow<com.splendo.kaluga.bytes.serialization.BytesResult<0:0>>(){0§<kotlin.Any?>}[0]
 final fun com.splendo.kaluga.bytes.serialization/layoutDumpOf(kotlinx.serialization.descriptors/SerialDescriptor, kotlinx.serialization.modules/SerializersModule = ...): kotlin/String // com.splendo.kaluga.bytes.serialization/layoutDumpOf|layoutDumpOf(kotlinx.serialization.descriptors.SerialDescriptor;kotlinx.serialization.modules.SerializersModule){}[0]

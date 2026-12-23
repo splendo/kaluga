@@ -377,8 +377,10 @@ internal class SchemaExporter private constructor(private val index: LayoutIndex
                     is StringEncodingSettings.LengthPrefix.WithOverflow -> Type.Sealed.LengthPrefix.OVERFLOW
                 }
             },
+            flagBits = layout.inFlagsBits,
             base = base?.name,
             fallback = layout.fallback?.let { optionName(it) },
+            fallbackOwnsDiscriminator = layout.fallbackOwnsDiscriminator,
             sizeDispatch = layout.sizeDispatch.takeIf { it.isNotEmpty() }?.mapValues { (_, name) -> optionName(name) },
             sizeFallback = layout.sizeFallback?.let { optionName(it) },
             discriminators = discriminators(layout.discriminators),
@@ -558,7 +560,7 @@ internal class SchemaExporter private constructor(private val index: LayoutIndex
         is StringEncodingSettings.LengthPrefix.ByteLength -> Marking.Prefix8
         is StringEncodingSettings.LengthPrefix.ShortLength -> Marking.Prefix16
         is StringEncodingSettings.LengthPrefix.WithOverflow -> Marking.PrefixOverflow(marking.sentinel.hex())
-        is StringEncodingSettings.NullTerminated -> Marking.NullTerminated
+        is StringEncodingSettings.NullTerminated -> Marking.NullTerminated(marking.optionalTerminator)
         is StringEncodingSettings.Terminated -> Marking.Terminated(marking.terminator.hex())
         is StringEncodingSettings.ByteStuffed -> Marking.Stuffed(stuffing(marking.scheme), marking.terminator.hex())
         is StringEncodingSettings.NoMarking -> Marking.Unmarked

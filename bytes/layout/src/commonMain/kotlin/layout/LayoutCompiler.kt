@@ -268,6 +268,13 @@ object LayoutCompiler {
         val enumMap = enumMap(shape, valueByteOrder)
         val polymorphicMap = polymorphicMap(shape, valueByteOrder)
         val (sizePolymorphicMap, sizePolymorphicFallback) = sizePolymorphicInfo(shape)
+        // A sealed type with an explicit FlagIndex is told apart by its discriminator packed into the flag header,
+        // across enough bits for every subtype's @SerializedByteValue, rather than by bytes before its subtype.
+        val sealedInFlagsBits = if (kind == TypeKind.SEALED && customIndex != null) {
+            sealedFlagBits(shape, fieldName, polymorphicMap, annotations, isNullable).also { desiredFlagBitWidth.raise(it) }
+        } else {
+            null
+        }
 
         val frame = frameSettings(annotations)
 
@@ -343,7 +350,7 @@ object LayoutCompiler {
 
             TypeKind.MAP -> TypeLayout.MapLayout(collectionSettings!!, children[0], children[1])
 
-            TypeKind.SEALED -> sealedType(shape, byteOrder, polymorphicMap, sizePolymorphicMap, sizePolymorphicFallback, children)
+            TypeKind.SEALED -> sealedType(shape, byteOrder, polymorphicMap, sizePolymorphicMap, sizePolymorphicFallback, children, sealedInFlagsBits)
 
             TypeKind.OPEN -> TypeLayout.Open(polymorphicMap, children)
 
@@ -709,6 +716,7 @@ object LayoutCompiler {
         return when (kind) {
             TypeKind.STRING -> {
                 val encoding = annotations.filterIsInstance<Encoded>().firstOrNull()?.encoding ?: Encoding.UTF_8
+                val unsized = annotations.filterIsInstance<Unsized>().isNotEmpty()
                 val settings = when {
                     // A byte-stuffing annotation is itself a terminated marking, so @NullTerminated is not required.
                     byteStuffing != null -> {
@@ -736,9 +744,10 @@ object LayoutCompiler {
                     }
 
                     // @Terminal without stuffing is a plain byte-terminated string: the content must not encode the terminator.
-                    terminal != null -> StringSettings(encoding, StringEncodingSettings.Terminated(terminal))
+                    // With @Unsized the terminator is optional on decode: the bytes holding the String may end before it.
+                    terminal != null -> StringSettings(encoding, StringEncodingSettings.Terminated(terminal, unsized))
 
-                    annotations.filterIsInstance<NullTerminated>().isNotEmpty() -> StringSettings(encoding, StringEncodingSettings.NullTerminated)
+                    annotations.filterIsInstance<NullTerminated>().isNotEmpty() -> StringSettings(encoding, StringEncodingSettings.NullTerminated(unsized))
 
                     annotations.filterIsInstance<LengthPrefix>().isNotEmpty() -> {
                         val lengthPrefix = annotations.filterIsInstance<LengthPrefix>().first()
@@ -747,7 +756,7 @@ object LayoutCompiler {
 
                     supportedLengths.size == 1 -> StringSettings(encoding, StringEncodingSettings.FixedLength(supportedLengths.first().bytes))
 
-                    annotations.filterIsInstance<Unsized>().isNotEmpty() -> StringSettings(encoding, StringEncodingSettings.NoMarking)
+                    unsized -> StringSettings(encoding, StringEncodingSettings.NoMarking)
 
                     else -> StringSettings(encoding, StringEncodingSettings.LengthPrefix.ByteLength)
                 }
@@ -988,10 +997,54 @@ object LayoutCompiler {
     }
 
     /**
+     * The width of the flag header field the discriminator of the sealed [shape] is packed into, given its
+     * [discriminators]: the `@FlagWidth` of the property, or else as many bits as its largest discriminator needs.
+     * Every subtype holds a single-byte `@SerializedByteValue` that fits in those bits, since the header has no room
+     * for more and nothing is written before the subtype to tell them apart by.
+     */
+    private fun sealedFlagBits(shape: TypeShape, fieldName: String, discriminators: Map<String, ByteArrayHolder>, annotations: List<Annotation>, isNullable: Boolean): Int {
+        val name = shape.serialName
+        if (isNullable) {
+            throw InvalidSealedLayout("'$fieldName' holds the discriminator of '$name' in the flag header, which has no room for a presence bit as well, so it cannot be nullable")
+        }
+        listOfNotNull(
+            "@SizePolymorphic".takeIf { shape.annotations.any { it is SizePolymorphic } },
+            "@LengthPrefix".takeIf { shape.annotations.any { it is LengthPrefix } },
+        ).firstOrNull()?.let {
+            throw InvalidSealedLayout("'$fieldName' holds the discriminator of '$name' in the flag header, so '$name' cannot be told apart by $it")
+        }
+        val options = (0..<shape.element(1).elementsCount).map { shape.element(1).element(it) }
+        options.firstOrNull { option -> option.annotations.any { it is Fallback } }?.let {
+            throw InvalidSealedLayout(
+                "@Fallback '${it.serialName}' holds a discriminator no other subtype of '$name' has, which the flag header of '$fieldName' has no room for; " +
+                    "give every subtype a @SerializedByteValue of its own",
+            )
+        }
+        val values = options.map { option ->
+            val bytes = discriminators[option.serialName]?.array?.takeIf { option.annotations.any { annotation -> annotation is SerializedByteValue } }
+                ?: throw InvalidSealedLayout("'${option.serialName}' needs a @SerializedByteValue to be told apart by the flag header of '$fieldName'")
+            bytes.singleOrNull()?.toInt()?.and(0xFF)
+                ?: throw InvalidSealedLayout(
+                    "The @SerializedByteValue of '${option.serialName}' is ${bytes.size} bytes, but the flag header of '$fieldName' holds a discriminator of one byte",
+                )
+        }
+        val largest = values.maxOrNull() ?: throw InvalidSealedLayout("'$name' has no subtypes to tell apart by the flag header of '$fieldName'")
+        val bits = annotations.filterIsInstance<FlagWidth>().firstOrNull()?.bits ?: maxOf(1, flagWidthForCases(largest + 1))
+        values.zip(options).firstOrNull { (value, _) -> value >= (1 shl bits) }?.let { (value, option) ->
+            throw InvalidSealedLayout(
+                "The @SerializedByteValue $value of '${option.serialName}' does not fit in the $bits bit(s) the flag header of '$fieldName' holds its discriminator in",
+            )
+        }
+        return bits
+    }
+
+    /**
      * The [TypeLayout.Sealed] of [shape], accumulated in [byteOrder]: with a class `@LengthPrefix` its subtypes are
      * type-length-value records, and a `@Fallback` subtype reads every discriminator the others do not have. The
      * fallback is laid out like any other subtype but for its `@Discriminator` field, which becomes a
-     * [TypeLayout.Discriminator] taking no bytes of its own.
+     * [TypeLayout.Discriminator] taking no bytes of its own; a fallback without one keeps every field it declares and
+     * covers the discriminator with the leading ones. With [inFlagsBits] the discriminator is packed into the flag
+     * header of the structure holding the type instead of written before its subtype.
      */
     private fun sealedType(
         shape: TypeShape,
@@ -1000,6 +1053,7 @@ object LayoutCompiler {
         sizeDispatch: Map<Int, String>,
         sizeFallback: String?,
         children: List<FieldLayout>,
+        inFlagsBits: Int?,
     ): TypeLayout.Sealed {
         val sealedShape = shape.element(1)
         val name = shape.serialName
@@ -1025,20 +1079,35 @@ object LayoutCompiler {
                 )
             }
         }
-        if (fallback == null) return TypeLayout.Sealed(discriminators, sizeDispatch, sizeFallback, children, lengthPrefix)
+        if (fallback == null) return TypeLayout.Sealed(discriminators, sizeDispatch, sizeFallback, children, lengthPrefix, inFlagsBits = inFlagsBits)
 
         val fallbackName = fallback.serialName
         if (sizePolymorphic) throw InvalidSealedLayout("@Fallback '$fallbackName' needs subtypes told apart by a discriminator, not by @SizePolymorphic")
         if (fallback.annotations.any { it is SerializedByteValue }) {
             throw InvalidSealedLayout("@Fallback '$fallbackName' reads the discriminators of other subtypes, so it has no @SerializedByteValue")
         }
+        val marked = fallback.discriminatorElements()
+        // Without a @Discriminator property to hold it, the discriminator stays where it is and the fallback's own
+        // leading properties lay it out. A length between the two leaves them nothing to cover it with.
+        if (marked.isEmpty() && lengthPrefix == null) {
+            if (byteOrder != ByteOrder.LEAST_SIGNIFICANT_FIRST) {
+                throw InvalidSealedLayout(
+                    "@Fallback '$fallbackName' has no @Discriminator property, so it lays the discriminator out itself, which '$name' reads from the bytes it starts " +
+                        "with; that needs a frame accumulated LEAST_SIGNIFICANT_FIRST, so use @ByteOrder(excludeStructure = true) for big-endian values",
+                )
+            }
+            return TypeLayout.Sealed(discriminators, sizeDispatch, sizeFallback, children, lengthPrefix, fallbackName, fallbackOwnsDiscriminator = true)
+        }
         val width = discriminators.values.map { it.array.size }.distinct().singleOrNull()
             ?: throw InvalidSealedLayout("@Fallback '$fallbackName' needs other subtypes of '$name' with discriminators of one size, which its @Discriminator property holds")
-        val marked = fallback.discriminatorElements()
         if (marked.size != 1) {
             throw InvalidSealedLayout(
                 "@Fallback '$fallbackName' needs exactly one @Discriminator property to hold the discriminator it was read for, " +
-                    if (marked.isEmpty()) "but has none" else "but has ${marked.joinToString { "'${fallback.elementName(it)}'" }}",
+                    if (marked.isEmpty()) {
+                        "but has none; '$name' writes a length between the discriminator and the subtype, leaving the subtype no bytes of it to lay out itself"
+                    } else {
+                        "but has ${marked.joinToString { "'${fallback.elementName(it)}'" }}"
+                    },
             )
         }
         val value = children[1]

@@ -87,7 +87,12 @@ internal class BinaryDecoder(
                 structureSettings = binaryDescriptor.structureSettings.copy(prefix = null, postfix = null),
             )
             BinaryCompositeDecoder.Class(binaryDescriptor, subDecoder.beginStructure(innerDescriptor), serializersModule, discriminator)
-        } ?: BinaryCompositeDecoder.Class(binaryDescriptor, decoder.beginStructure(binaryDescriptor), serializersModule, discriminator)
+        } ?: run {
+            // The flag header holding a sealed type's discriminator is the one of the structure around it, which the
+            // decoder of the sealed type itself nests in and so cannot reach.
+            val parentFlags = decoder.flags.takeIf { binaryDescriptor.sealedInFlagsBits != null }
+            BinaryCompositeDecoder.Class(binaryDescriptor, decoder.beginStructure(binaryDescriptor), serializersModule, discriminator, parentFlags)
+        }
     }
 
     // For a byte-stuffed structure, un-stuff its body + checksum into a fresh sub-decoder that then decodes it as a
@@ -256,6 +261,8 @@ private sealed class BinaryCompositeDecoder(protected val binaryDescriptor: Bina
         private val decoder: BinaryDescriptorDecoder,
         serializersModule: SerializersModule,
         private val discriminator: ByteArray? = null,
+        // The flag header of the structure around a sealed type whose discriminator it packs.
+        private val parentFlags: BooleanArray? = null,
     ) : BinaryCompositeDecoder(binaryDescriptor, serializersModule) {
 
         var currentIndex = 0
@@ -302,13 +309,21 @@ private sealed class BinaryCompositeDecoder(protected val binaryDescriptor: Bina
 
         /**
          * The subtype the discriminator at the decoder names. A discriminator no other subtype has is kept for the
-         * fallback's `@Discriminator` field, and when a length bounds the value, its bytes are kept for
-         * [subtypeDecoder].
+         * fallback's `@Discriminator` field, or left where it is for a fallback that lays it out itself, and when a
+         * length bounds the value, its bytes are kept for [subtypeDecoder].
          */
         override fun decodeSubtypeName(descriptor: SerialDescriptor, index: Int): String {
+            binaryDescriptor.sealedInFlagsBits?.let { bits ->
+                // Packed into the flag header of the structure around this one, least significant bit first.
+                val flags = checkNotNull(parentFlags) { "A flag-packed sealed type is only held by a structure with a flag header" }
+                val raw = (0 until bits).fold(0) { value, bit -> if (flags.getOrElse(binaryDescriptor.bitIndex + bit) { false }) value or (1 shl bit) else value }
+                return binaryDescriptor.subtypeOfDiscriminatorValue(raw)
+                    ?: throw NoSuchElementException("No subtype of ${descriptor.serialName} has the discriminator $raw its flag header holds")
+            }
             val name = binaryDescriptor.polymorphicMap.firstNotNullOfOrNull { (key, value) -> key.takeIf { decoder.peekNextIs(value.array, true) } }
             val fallback = binaryDescriptor.polymorphicFallback
             if (name == null && fallback == null) throw NoSuchElementException("No subtype of ${descriptor.serialName} has the discriminator at ${decoder.currentOffset}")
+            if (name == null && binaryDescriptor.polymorphicFallbackOwnsDiscriminator) return fallback!!
             if (name == null) fallbackDiscriminator = decoder.nextBytes(binaryDescriptor.polymorphicMap.values.first().array.size)
             val lengthPrefix = binaryDescriptor.lengthPrefix ?: return name ?: fallback!!
             val length = decoder.nextBytes(lengthPrefix.expectedByteSize(0u))

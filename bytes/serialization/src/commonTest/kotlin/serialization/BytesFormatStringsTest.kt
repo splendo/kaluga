@@ -26,9 +26,11 @@ import com.splendo.kaluga.bytes.annotations.Length
 import com.splendo.kaluga.bytes.annotations.LengthPrefix
 import com.splendo.kaluga.bytes.annotations.NullTerminated
 import com.splendo.kaluga.bytes.annotations.Size
+import com.splendo.kaluga.bytes.annotations.Terminal
 import com.splendo.kaluga.bytes.annotations.Unsized
 import kotlinx.serialization.Serializable
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import com.splendo.kaluga.bytes.layout.InvalidByteOrderException
 
@@ -56,6 +58,16 @@ class BytesFormatStringsTest : BytesFormatTestBase(BytesFormatBackend.Factory) {
 
         @Serializable
         data class ContentAfterUnsized(@Unsized val string: String, val otherContent: Byte)
+
+        // A characteristic another writer bounds by its own length, which may terminate the text with 0x00 or not.
+        @Serializable
+        data class OptionallyTerminated(@Unsized @NullTerminated val name: String)
+
+        @Serializable
+        data class OptionallyTerminal(@Unsized @Terminal(0x7C) val name: String)
+
+        @Serializable
+        data class StrictlyTerminated(@NullTerminated val name: String)
 
         // A plain Boolean (no @FlagIndex/@FlagWidth) has no flag slot, so it is encoded into the body via
         // addBit rather than addAction. Placing one after an @Unsized String must still be rejected: there is
@@ -87,7 +99,7 @@ class BytesFormatStringsTest : BytesFormatTestBase(BytesFormatBackend.Factory) {
                 add("Sentence D", StringEncodingSettings(encoding = Encoding.ASCII))
                 add("Sentence E")
                 add("Sentence F", StringEncodingSettings(encoding = Encoding.UTF_16))
-                add("Sentence G", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
+                add("Sentence G", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
                 add(
                     "Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim. Donec.",
                     StringEncodingSettings(endMarking = StringEncodingSettings.LengthPrefix.WithOverflow()),
@@ -130,6 +142,30 @@ class BytesFormatStringsTest : BytesFormatTestBase(BytesFormatBackend.Factory) {
         )
         assertFailsWith<IllegalArgumentException> {
             BytesFormat.encodeToByteArray(Latin1StringFixtures.Container.serializer(), Latin1StringFixtures.Container("€", "", ""))
+        }
+    }
+
+    @Test
+    fun readsAnOptionallyTerminatedStringThatEndsWithoutItsTerminator() {
+        val optional = EncodeStringFixtures.OptionallyTerminated.serializer()
+        // Encoding is unchanged: the terminator is always written, so a value read back round-trips through it.
+        validateEncoding(EncodeStringFixtures.OptionallyTerminated("Acme"), optional, byteArrayOf(0x41, 0x63, 0x6D, 0x65, 0x00))
+
+        // A device that bounds the value by the length of its read, writing no terminator, is read all the same.
+        assertEquals(
+            EncodeStringFixtures.OptionallyTerminated("Acme"),
+            BytesFormat.decodeFromByteArray(optional, byteArrayOf(0x41, 0x63, 0x6D, 0x65)),
+        )
+        assertEquals(EncodeStringFixtures.OptionallyTerminated(""), BytesFormat.decodeFromByteArray(optional, byteArrayOf()))
+
+        // @Unsized @Terminal is the same for any other terminator byte.
+        val terminal = EncodeStringFixtures.OptionallyTerminal.serializer()
+        validateEncoding(EncodeStringFixtures.OptionallyTerminal("Acme"), terminal, byteArrayOf(0x41, 0x63, 0x6D, 0x65, 0x7C))
+        assertEquals(EncodeStringFixtures.OptionallyTerminal("Acme"), BytesFormat.decodeFromByteArray(terminal, byteArrayOf(0x41, 0x63, 0x6D, 0x65)))
+
+        // Without @Unsized the same bytes are refused, as they always were.
+        assertFailsWith<IllegalArgumentException> {
+            BytesFormat.decodeFromByteArray(EncodeStringFixtures.StrictlyTerminated.serializer(), byteArrayOf(0x41, 0x63, 0x6D, 0x65))
         }
     }
 

@@ -161,6 +161,32 @@ sealed interface com.splendo.kaluga.bytes.schema/Marking { // com.splendo.kaluga
         }
     }
 
+    final class NullTerminated : com.splendo.kaluga.bytes.schema/TextMarking { // com.splendo.kaluga.bytes.schema/Marking.NullTerminated|null[0]
+        constructor <init>(kotlin/Boolean = ...) // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.<init>|<init>(kotlin.Boolean){}[0]
+
+        final val optional // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.optional|{}optional[0]
+            final fun <get-optional>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.optional.<get-optional>|<get-optional>(){}[0]
+
+        final fun component1(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.component1|component1(){}[0]
+        final fun copy(kotlin/Boolean = ...): com.splendo.kaluga.bytes.schema/Marking.NullTerminated // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.copy|copy(kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Marking.NullTerminated> { // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Marking.NullTerminated // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Marking.NullTerminated) // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Marking.NullTerminated){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.NullTerminated> // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.Companion.serializer|serializer(){}[0]
+        }
+    }
+
     final class PrefixOverflow : com.splendo.kaluga.bytes.schema/CollectionMarking, com.splendo.kaluga.bytes.schema/TextMarking { // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow|null[0]
         constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.<init>|<init>(kotlin.String){}[0]
 
@@ -242,14 +268,6 @@ sealed interface com.splendo.kaluga.bytes.schema/Marking { // com.splendo.kaluga
         final object Companion { // com.splendo.kaluga.bytes.schema/Marking.Terminated.Companion|null[0]
             final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.Terminated> // com.splendo.kaluga.bytes.schema/Marking.Terminated.Companion.serializer|serializer(){}[0]
         }
-    }
-
-    final object NullTerminated : com.splendo.kaluga.bytes.schema/TextMarking, kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Marking.NullTerminated|null[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.hashCode|hashCode(){}[0]
-        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.NullTerminated> // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.serializer|serializer(){}[0]
-        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
-        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.toString|toString(){}[0]
     }
 
     final object Prefix16 : com.splendo.kaluga.bytes.schema/CollectionMarking, com.splendo.kaluga.bytes.schema/TextMarking, kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Marking.Prefix16|null[0]
@@ -862,7 +880,7 @@ sealed interface com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.by
     }
 
     final class Sealed : com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.bytes.schema/Type.Sealed|null[0]
-        constructor <init>(com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/Int, kotlin/String>? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String>, kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field>) // com.splendo.kaluga.bytes.schema/Type.Sealed.<init>|<init>(com.splendo.kaluga.bytes.schema.Type.Sealed.LengthPrefix?;kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.Int,kotlin.String>?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.List<com.splendo.kaluga.bytes.schema.Field>){}[0]
+        constructor <init>(com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix? = ..., kotlin/Int? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Boolean = ..., kotlin.collections/Map<kotlin/Int, kotlin/String>? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String>, kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field>) // com.splendo.kaluga.bytes.schema/Type.Sealed.<init>|<init>(com.splendo.kaluga.bytes.schema.Type.Sealed.LengthPrefix?;kotlin.Int?;kotlin.String?;kotlin.String?;kotlin.Boolean;kotlin.collections.Map<kotlin.Int,kotlin.String>?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.List<com.splendo.kaluga.bytes.schema.Field>){}[0]
 
         final val base // com.splendo.kaluga.bytes.schema/Type.Sealed.base|{}base[0]
             final fun <get-base>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.base.<get-base>|<get-base>(){}[0]
@@ -870,6 +888,10 @@ sealed interface com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.by
             final fun <get-discriminators>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.splendo.kaluga.bytes.schema/Type.Sealed.discriminators.<get-discriminators>|<get-discriminators>(){}[0]
         final val fallback // com.splendo.kaluga.bytes.schema/Type.Sealed.fallback|{}fallback[0]
             final fun <get-fallback>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.fallback.<get-fallback>|<get-fallback>(){}[0]
+        final val fallbackOwnsDiscriminator // com.splendo.kaluga.bytes.schema/Type.Sealed.fallbackOwnsDiscriminator|{}fallbackOwnsDiscriminator[0]
+            final fun <get-fallbackOwnsDiscriminator>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Sealed.fallbackOwnsDiscriminator.<get-fallbackOwnsDiscriminator>|<get-fallbackOwnsDiscriminator>(){}[0]
+        final val flagBits // com.splendo.kaluga.bytes.schema/Type.Sealed.flagBits|{}flagBits[0]
+            final fun <get-flagBits>(): kotlin/Int? // com.splendo.kaluga.bytes.schema/Type.Sealed.flagBits.<get-flagBits>|<get-flagBits>(){}[0]
         final val lengthPrefix // com.splendo.kaluga.bytes.schema/Type.Sealed.lengthPrefix|{}lengthPrefix[0]
             final fun <get-lengthPrefix>(): com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix? // com.splendo.kaluga.bytes.schema/Type.Sealed.lengthPrefix.<get-lengthPrefix>|<get-lengthPrefix>(){}[0]
         final val options // com.splendo.kaluga.bytes.schema/Type.Sealed.options|{}options[0]
@@ -880,13 +902,15 @@ sealed interface com.splendo.kaluga.bytes.schema/Type { // com.splendo.kaluga.by
             final fun <get-sizeFallback>(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.sizeFallback.<get-sizeFallback>|<get-sizeFallback>(){}[0]
 
         final fun component1(): com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix? // com.splendo.kaluga.bytes.schema/Type.Sealed.component1|component1(){}[0]
-        final fun component2(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.component2|component2(){}[0]
+        final fun component2(): kotlin/Int? // com.splendo.kaluga.bytes.schema/Type.Sealed.component2|component2(){}[0]
         final fun component3(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.component3|component3(){}[0]
-        final fun component4(): kotlin.collections/Map<kotlin/Int, kotlin/String>? // com.splendo.kaluga.bytes.schema/Type.Sealed.component4|component4(){}[0]
-        final fun component5(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.component5|component5(){}[0]
-        final fun component6(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.splendo.kaluga.bytes.schema/Type.Sealed.component6|component6(){}[0]
-        final fun component7(): kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> // com.splendo.kaluga.bytes.schema/Type.Sealed.component7|component7(){}[0]
-        final fun copy(com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/Int, kotlin/String>? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ..., kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> = ...): com.splendo.kaluga.bytes.schema/Type.Sealed // com.splendo.kaluga.bytes.schema/Type.Sealed.copy|copy(com.splendo.kaluga.bytes.schema.Type.Sealed.LengthPrefix?;kotlin.String?;kotlin.String?;kotlin.collections.Map<kotlin.Int,kotlin.String>?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.List<com.splendo.kaluga.bytes.schema.Field>){}[0]
+        final fun component4(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.component4|component4(){}[0]
+        final fun component5(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Sealed.component5|component5(){}[0]
+        final fun component6(): kotlin.collections/Map<kotlin/Int, kotlin/String>? // com.splendo.kaluga.bytes.schema/Type.Sealed.component6|component6(){}[0]
+        final fun component7(): kotlin/String? // com.splendo.kaluga.bytes.schema/Type.Sealed.component7|component7(){}[0]
+        final fun component8(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.splendo.kaluga.bytes.schema/Type.Sealed.component8|component8(){}[0]
+        final fun component9(): kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> // com.splendo.kaluga.bytes.schema/Type.Sealed.component9|component9(){}[0]
+        final fun copy(com.splendo.kaluga.bytes.schema/Type.Sealed.LengthPrefix? = ..., kotlin/Int? = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/Boolean = ..., kotlin.collections/Map<kotlin/Int, kotlin/String>? = ..., kotlin/String? = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ..., kotlin.collections/List<com.splendo.kaluga.bytes.schema/Field> = ...): com.splendo.kaluga.bytes.schema/Type.Sealed // com.splendo.kaluga.bytes.schema/Type.Sealed.copy|copy(com.splendo.kaluga.bytes.schema.Type.Sealed.LengthPrefix?;kotlin.Int?;kotlin.String?;kotlin.String?;kotlin.Boolean;kotlin.collections.Map<kotlin.Int,kotlin.String>?;kotlin.String?;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.collections.List<com.splendo.kaluga.bytes.schema.Field>){}[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Type.Sealed.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Type.Sealed.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Type.Sealed.toString|toString(){}[0]

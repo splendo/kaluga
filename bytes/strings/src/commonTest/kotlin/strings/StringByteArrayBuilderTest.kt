@@ -32,13 +32,13 @@ class StringByteArrayBuilderTest {
             add('a')
             add('b', Encoding.UTF_16)
             add("Hello World")
-            add("Foo Bar", StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_16))
+            add("Foo Bar", StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_16))
         }
 
         assertContentEquals(
             byteArrayOf(0x01, 0x61, 0x62, 0x00) +
                 "Hello World".toByteArray(StringEncodingSettings(), ByteOrder.LEAST_SIGNIFICANT_FIRST) +
-                "Foo Bar".toByteArray(StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_16), ByteOrder.LEAST_SIGNIFICANT_FIRST),
+                "Foo Bar".toByteArray(StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_16), ByteOrder.LEAST_SIGNIFICANT_FIRST),
             byteArray,
         )
     }
@@ -50,11 +50,11 @@ class StringByteArrayBuilderTest {
             add('a')
             add('b', Encoding.UTF_16)
             add("Hello World")
-            add("Foo Bar", StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_16))
+            add("Foo Bar", StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_16))
         }
 
         assertContentEquals(
-            "Foo Bar".toByteArray(StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_16), ByteOrder.MOST_SIGNIFICANT_FIRST) +
+            "Foo Bar".toByteArray(StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_16), ByteOrder.MOST_SIGNIFICANT_FIRST) +
                 "Hello World".toByteArray(StringEncodingSettings(), ByteOrder.MOST_SIGNIFICANT_FIRST) +
                 byteArrayOf(0x00, 0x62, 0x61, 0x01),
             byteArray,
@@ -76,7 +76,7 @@ class StringByteArrayBuilderTest {
 
     @Test
     fun buildStringsAcrossChunks() {
-        val nullTerminated = StringEncodingSettings(StringEncodingSettings.NullTerminated)
+        val nullTerminated = StringEncodingSettings(StringEncodingSettings.NullTerminated())
         val stuffed = StringEncodingSettings(StringEncodingSettings.ByteStuffed.Delimited(ByteStuffingScheme.Cobs))
         for (order in ByteOrder.entries) {
             val parts = listOf(

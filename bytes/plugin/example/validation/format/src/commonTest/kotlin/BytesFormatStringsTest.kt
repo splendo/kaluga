@@ -27,6 +27,7 @@ import com.splendo.kaluga.bytes.serialization.DataAfterUnconstrainedData
 import com.splendo.kaluga.bytes.strings.add
 import com.splendo.kaluga.bytes.stuffing.ByteStuffingScheme
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlinx.serialization.serializer
 
@@ -58,7 +59,7 @@ abstract class StringsSuite(backendFactory: ByteLayoutBackendFactory) : BytesFor
                 add("Sentence D", StringEncodingSettings(encoding = Encoding.ASCII))
                 add("Sentence E")
                 add("Sentence F", StringEncodingSettings(encoding = Encoding.UTF_16))
-                add("Sentence G", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
+                add("Sentence G", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
                 add(
                     "Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim. Donec.",
                     StringEncodingSettings(endMarking = StringEncodingSettings.LengthPrefix.WithOverflow()),
@@ -80,7 +81,7 @@ abstract class StringsSuite(backendFactory: ByteLayoutBackendFactory) : BytesFor
             buildByteArray {
                 add(true)
                 add("café", latin1(StringEncodingSettings.LengthPrefix.ByteLength))
-                add("ñ", latin1(StringEncodingSettings.NullTerminated))
+                add("ñ", latin1(StringEncodingSettings.NullTerminated()))
                 add("ÿ", latin1(StringEncodingSettings.FixedLength(2)))
                 add("\u0000é", latin1(StringEncodingSettings.ByteStuffed.Delimited(ByteStuffingScheme.Cobs)))
                 add("Ü", latin1(StringEncodingSettings.LengthPrefix.ByteLength))
@@ -105,6 +106,16 @@ abstract class StringsSuite(backendFactory: ByteLayoutBackendFactory) : BytesFor
             MsbExcludeStructureLengthPrefixAndNullTerminatedStringRoundTripsFixturesMsbStringFrameData.serializer(),
             byteArrayOf(0x02, 0x41, 0x42, 0x43, 0x44, 0x00),
         )
+    }
+
+    @Test
+    fun readsAnOptionallyTerminatedStringThatEndsWithoutItsTerminator() {
+        val serializer = EncodeStringFixturesOptionallyTerminatedData.serializer()
+        // Encoding is unchanged: the terminator is always written.
+        validateEncoding(EncodeStringFixturesOptionallyTerminatedData("Acme"), serializer, byteArrayOf(0x41, 0x63, 0x6D, 0x65, 0x00))
+        // A device bounding the value by the length of its read, writing no terminator, is read all the same.
+        assertEquals(EncodeStringFixturesOptionallyTerminatedData("Acme"), createBackend().decode(serializer, byteArrayOf(0x41, 0x63, 0x6D, 0x65)))
+        assertEquals(EncodeStringFixturesOptionallyTerminatedData(""), createBackend().decode(serializer, byteArrayOf()))
     }
 
     @Test

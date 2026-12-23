@@ -22,6 +22,10 @@ import com.splendo.kaluga.bluetooth.device.ConnectionSettings
 import com.splendo.kaluga.bluetooth.device.DeviceAction
 import com.splendo.kaluga.bluetooth.device.DeviceConnectionManager
 import com.splendo.kaluga.bytes.serialization.BytesFormat
+import com.splendo.kaluga.bytes.serialization.BytesResult
+import com.splendo.kaluga.bytes.serialization.safeDecode
+import com.splendo.kaluga.bytes.serialization.valueOrDefault
+import com.splendo.kaluga.bytes.serialization.valueOrElse
 import com.splendo.kaluga.logging.Logger
 import kotlinx.atomicfu.atomic
 import kotlinx.atomicfu.update
@@ -168,6 +172,37 @@ open class RemoteCharacteristic internal constructor(
      * @return [SubscriptionResult.DidSubscribe] if subscription was successful, or [SubscriptionResult.FailedToSubscribe] if subscription failed.
      */
     suspend inline fun <reified T> subscribe(format: BytesFormat = BytesFormat, noinline onUpdate: (T) -> Unit) = subscribe(format.serializer<T>(), format, onUpdate)
+
+    /**
+     * Attempts to subscribe to the characteristic.
+     * Each update is decoded by [BytesFormat.safeDecode], so a notification whose bytes do not hold a [T] reaches
+     * [onUpdate] as a [BytesResult.Invalid] holding them instead of throwing out of the notification.
+     * Use [valueOrElse] or [valueOrDefault] to get a [T] regardless.
+     * @param T the type of the value to be decoded from the [ByteArray] value of the characteristic.
+     * @param deserializationStrategy the [DeserializationStrategy] to use to decode the [ByteArray] value of the characteristic.
+     * @param format the [BytesFormat] to use to decode the [ByteArray] value of the characteristic.
+     * @param onUpdate called with the [BytesResult] of [T] whenever the value of the characteristic changes.
+     * @return [SubscriptionResult.DidSubscribe] if subscription was successful, or [SubscriptionResult.FailedToSubscribe] if subscription failed.
+     */
+    suspend fun <T> safeSubscribe(deserializationStrategy: DeserializationStrategy<T>, format: BytesFormat = BytesFormat, onUpdate: (BytesResult<T>) -> Unit): SubscriptionResult =
+        subscribe {
+            onUpdate(
+                format.safeDecode(deserializationStrategy, it),
+            )
+        }
+
+    /**
+     * Attempts to subscribe to the characteristic.
+     * Each update is decoded by [BytesFormat.safeDecode], so a notification whose bytes do not hold a [T] reaches
+     * [onUpdate] as a [BytesResult.Invalid] holding them instead of throwing out of the notification.
+     * Use [valueOrElse] or [valueOrDefault] to get a [T] regardless.
+     * @param T the type of the value to be decoded from the [ByteArray] value of the characteristic.
+     * @param format the [BytesFormat] to use to decode the [ByteArray] value of the characteristic.
+     * @param onUpdate called with the [BytesResult] of [T] whenever the value of the characteristic changes.
+     * @return [SubscriptionResult.DidSubscribe] if subscription was successful, or [SubscriptionResult.FailedToSubscribe] if subscription failed.
+     */
+    suspend inline fun <reified T> safeSubscribe(format: BytesFormat = BytesFormat, noinline onUpdate: (BytesResult<T>) -> Unit) =
+        safeSubscribe(format.serializer<T>(), format, onUpdate)
 
     /**
      * Enables notification or indication for this [RemoteCharacteristic].
