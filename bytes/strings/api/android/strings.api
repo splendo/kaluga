@@ -62,6 +62,7 @@ public final class com/splendo/kaluga/bytes/strings/StringEncodingSettings {
 }
 
 public abstract class com/splendo/kaluga/bytes/strings/StringEncodingSettings$ByteStuffed : com/splendo/kaluga/bytes/strings/StringEncodingSettings$WithTerminal {
+	public fun getOptionalTerminator ()Z
 	public abstract fun getScheme ()Lcom/splendo/kaluga/bytes/stuffing/ByteStuffingScheme;
 }
 
@@ -153,26 +154,40 @@ public final class com/splendo/kaluga/bytes/strings/StringEncodingSettings$NoMar
 }
 
 public final class com/splendo/kaluga/bytes/strings/StringEncodingSettings$NullTerminated : com/splendo/kaluga/bytes/strings/StringEncodingSettings$WithTerminal {
-	public static final field INSTANCE Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$NullTerminated;
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$NullTerminated;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$NullTerminated;ZILjava/lang/Object;)Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$NullTerminated;
 	public fun equals (Ljava/lang/Object;)Z
+	public fun getOptionalTerminator ()Z
 	public fun getTerminator ()B
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/splendo/kaluga/bytes/strings/StringEncodingSettings$Terminated : com/splendo/kaluga/bytes/strings/StringEncodingSettings$WithTerminal {
-	public fun <init> (B)V
+	public fun <init> (BZ)V
+	public synthetic fun <init> (BZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()B
-	public final fun copy (B)Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$Terminated;
-	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$Terminated;BILjava/lang/Object;)Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$Terminated;
+	public final fun component2 ()Z
+	public final fun copy (BZ)Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$Terminated;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$Terminated;BZILjava/lang/Object;)Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$Terminated;
 	public fun equals (Ljava/lang/Object;)Z
+	public fun getOptionalTerminator ()Z
 	public fun getTerminator ()B
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
 public abstract interface class com/splendo/kaluga/bytes/strings/StringEncodingSettings$WithTerminal : com/splendo/kaluga/bytes/strings/StringEncodingSettings$EndMarking {
+	public fun getOptionalTerminator ()Z
 	public abstract fun getTerminator ()B
+}
+
+public final class com/splendo/kaluga/bytes/strings/StringEncodingSettings$WithTerminal$DefaultImpls {
+	public static fun getOptionalTerminator (Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$WithTerminal;)Z
 }
 
 public final class com/splendo/kaluga/bytes/strings/StringExtensionsKt {

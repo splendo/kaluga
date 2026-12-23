@@ -55,7 +55,7 @@ object ViewStrings {
             else -> {
                 val size = size(b, pos, lim, settings)
                 val from = if (endMarking is StringEncodingSettings.LengthPrefix) pos + lengthPrefixSize(b, pos, endMarking) else pos
-                val to = if (endMarking is StringEncodingSettings.WithTerminal) pos + size - 1 else pos + size
+                val to = pos + size - terminatorBytes(b, pos, lim, settings)
                 decoding { b.decodeCharacters(from, to, settings.encoding, trimTrailingNulls = endMarking is StringEncodingSettings.FixedLength) }
             }
         }
@@ -74,7 +74,7 @@ object ViewStrings {
         }
         val size = size(b, pos, lim, settings)
         val from = if (endMarking is StringEncodingSettings.LengthPrefix) pos + lengthPrefixSize(b, pos, endMarking) else pos
-        val to = if (endMarking is StringEncodingSettings.WithTerminal) pos + size - 1 else pos + size
+        val to = pos + size - terminatorBytes(b, pos, lim, settings)
         when (settings.encoding) {
             Encoding.ASCII, Encoding.ISO_8859_1 -> Unit
 
@@ -106,7 +106,7 @@ object ViewStrings {
         val content = when (endMarking) {
             is StringEncodingSettings.ByteStuffed -> ViewStuffing.unstuff(b, pos, lim, endMarking.scheme, endMarking.terminator).size
             is StringEncodingSettings.LengthPrefix -> size(b, pos, lim, settings) - lengthPrefixSize(b, pos, endMarking)
-            is StringEncodingSettings.WithTerminal -> size(b, pos, lim, settings) - 1
+            is StringEncodingSettings.WithTerminal -> size(b, pos, lim, settings) - terminatorBytes(b, pos, lim, settings)
             else -> size(b, pos, lim, settings)
         }
         if (content > maxLength) throw MaxLengthExceeded(name, maxLength, content)
@@ -153,6 +153,28 @@ object ViewStrings {
         return size(pos - lim, settings) { b[pos - 1 - it] }
     }
 
+    /**
+     * The index of the [endMarking]'s terminator among the [available] bytes [byte] reads, or -1 where they hold none.
+     * A UTF-16 code unit arrives low byte first, so a `0x00` at an odd index is a high byte, not the terminator.
+     */
+    private inline fun terminatorIndex(available: Int, endMarking: StringEncodingSettings.WithTerminal, encoding: Encoding, byte: (Int) -> Byte): Int {
+        val allowUtf16NullByte = endMarking is StringEncodingSettings.NullTerminated && encoding == Encoding.UTF_16
+        var index = 0
+        while (index < available) {
+            if (!((allowUtf16NullByte && index % 2 != 0) || byte(index) != endMarking.terminator)) return index
+            index++
+        }
+        return -1
+    }
+
+    /** The bytes the terminator of the string at [pos] takes: one, or none where an optional terminator is absent. */
+    private fun terminatorBytes(b: ByteArray, pos: Int, lim: Int, settings: StringEncodingSettings): Int {
+        val endMarking = settings.endMarking
+        if (endMarking !is StringEncodingSettings.WithTerminal) return 0
+        if (!endMarking.optionalTerminator) return 1
+        return if (terminatorIndex(lim - pos, endMarking, settings.encoding) { b[pos + it] } >= 0) 1 else 0
+    }
+
     // [byte] is the string's byte at an index in the order the decoder reads them.
     private inline fun size(available: Int, settings: StringEncodingSettings, byte: (Int) -> Byte): Int = decoding {
         when (val endMarking = settings.endMarking) {
@@ -185,15 +207,10 @@ object ViewStrings {
             is StringEncodingSettings.ByteStuffed -> throw UnsupportedOperationException("BytesFormat only stuffs strings encoded LEAST_SIGNIFICANT_FIRST")
 
             is StringEncodingSettings.WithTerminal -> {
-                val allowUtf16NullByte = endMarking is StringEncodingSettings.NullTerminated && settings.encoding == Encoding.UTF_16
-                var index = 0
-                var found = -1
-                while (index < available && found < 0) {
-                    if (!((allowUtf16NullByte && index % 2 != 0) || byte(index) != endMarking.terminator)) found = index + 1
-                    index++
-                }
-                require(found >= 0) { "Does not end with the terminator byte" }
-                found
+                val at = terminatorIndex(available, endMarking, settings.encoding, byte)
+                require(at >= 0 || endMarking.optionalTerminator) { "Does not end with the terminator byte" }
+                // An optional terminator the value ends without leaves every byte of it to the characters.
+                if (at >= 0) at + 1 else available
             }
 
             is StringEncodingSettings.NoMarking -> available

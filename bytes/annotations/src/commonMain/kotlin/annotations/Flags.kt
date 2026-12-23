@@ -204,6 +204,13 @@ annotation class Encoded(val encoding: Encoding = Encoding.UTF_8)
  * - Encoding a String and it contains `\u0000`
  * - Encoding a List and an encoded item starts with `0x00`
  * - Encoding a Map and an encoded key starts with `0x00`
+ *
+ * Combined with [Unsized] on a String the terminator becomes optional on decode: a value whose bytes end before the
+ * terminator does is read all the same, the end of what holds it taken as the end of the String. Encoding is unchanged,
+ * so a value read without a terminator is written back with one. That is for reading what another writer produced — a
+ * value whose length is already known from the bytes holding it, such as a GATT characteristic read, where a device may
+ * terminate or pad the text with `0x00` or write neither. Without [Unsized] a String that ends before its terminator is
+ * refused. The pair does not apply to a Collection, which [Unsized] alone leaves unmarked.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @SerialInfo

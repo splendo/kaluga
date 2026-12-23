@@ -155,7 +155,7 @@ class ViewAllocationTest {
         for (settings in listOf(
             StringEncodingSettings(StringEncodingSettings.LengthPrefix.ByteLength),
             StringEncodingSettings(StringEncodingSettings.LengthPrefix.ShortLength, Encoding.UTF_16),
-            StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.ASCII),
+            StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.ASCII),
             StringEncodingSettings(StringEncodingSettings.FixedLength(8)),
         )) {
             val encoded = ViewStrings.sizeOf("hello", settings).let {

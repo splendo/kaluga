@@ -389,10 +389,10 @@ class BytesFormatCollectionsTest : BytesFormatTestBase(BytesFormatBackend.Factor
                 add(MutableList(500) { "O" }.joinToString(), settings = StringEncodingSettings(endMarking = StringEncodingSettings.LengthPrefix.WithOverflow()))
                 add("P", settings = StringEncodingSettings(endMarking = StringEncodingSettings.LengthPrefix.WithOverflow()))
                 add(uByte = 4u)
-                add("Q", settings = StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
-                add("R", settings = StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
-                add("S", settings = StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
-                add("T", settings = StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
+                add("Q", settings = StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
+                add("R", settings = StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
+                add("S", settings = StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
+                add("T", settings = StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
                 add(uByte = 4u)
                 add(true)
                 add("U")
@@ -852,10 +852,10 @@ class BytesFormatCollectionsTest : BytesFormatTestBase(BytesFormatBackend.Factor
                 add("Long", StringEncodingSettings(endMarking = StringEncodingSettings.LengthPrefix.ShortLength))
                 add(MutableList(1000) { "A" }.joinToString(), StringEncodingSettings(endMarking = StringEncodingSettings.LengthPrefix.WithOverflow()))
                 add(uByte = 2u)
-                add("", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
-                add("Empty", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
-                add("Empty", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
-                add("", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
+                add("", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
+                add("Empty", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
+                add("Empty", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
+                add("", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
                 add(uByte = 3u)
                 add(true)
                 add("Key")
@@ -899,9 +899,9 @@ class BytesFormatCollectionsTest : BytesFormatTestBase(BytesFormatBackend.Factor
             buildByteArray {
                 add(uByte = 2u)
                 add("Key") // default ByteLength prefix
-                add("Value", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
+                add("Value", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
                 add("Other") // default ByteLength prefix
-                add("Thing", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
+                add("Thing", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
             },
         )
 
@@ -912,9 +912,9 @@ class BytesFormatCollectionsTest : BytesFormatTestBase(BytesFormatBackend.Factor
             EncodeValueOnlyNullTerminatedMapFixtures.KeyNullTerminatedMapContainer.serializer(),
             buildByteArray {
                 add(uByte = 2u)
-                add("Key", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
+                add("Key", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
                 add("Value") // default ByteLength prefix
-                add("Other", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated))
+                add("Other", StringEncodingSettings(endMarking = StringEncodingSettings.NullTerminated()))
                 add("Thing") // default ByteLength prefix
             },
         )

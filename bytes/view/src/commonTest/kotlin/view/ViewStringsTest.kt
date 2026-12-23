@@ -49,7 +49,7 @@ class ViewStringsTest {
         roundTrip("héllo", StringEncodingSettings(StringEncodingSettings.LengthPrefix.ShortLength, Encoding.UTF_16))
         roundTrip("x".repeat(300), StringEncodingSettings(StringEncodingSettings.LengthPrefix.WithOverflow()))
         roundTrip("short", StringEncodingSettings(StringEncodingSettings.LengthPrefix.WithOverflow(0xFE.toByte())))
-        roundTrip("zé", StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_16))
+        roundTrip("zé", StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_16))
         roundTrip("abc", StringEncodingSettings(StringEncodingSettings.Terminated(0x7C), Encoding.ASCII))
         roundTrip("ab", StringEncodingSettings(StringEncodingSettings.FixedLength(4)))
         roundTrip("A|B", StringEncodingSettings(StringEncodingSettings.ByteStuffed.Delimited(ByteStuffingScheme.Xor(0x7D, 0x7C)), Encoding.ASCII))
@@ -62,7 +62,7 @@ class ViewStringsTest {
         val allChars = CharArray(256) { it.toChar() }.concatToString()
         roundTrip(allChars, StringEncodingSettings(StringEncodingSettings.LengthPrefix.ShortLength, Encoding.ISO_8859_1))
         roundTrip(allChars, StringEncodingSettings(StringEncodingSettings.NoMarking, Encoding.ISO_8859_1))
-        roundTrip(allChars.drop(1), StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.ISO_8859_1))
+        roundTrip(allChars.drop(1), StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.ISO_8859_1))
         roundTrip("ÿé", StringEncodingSettings(StringEncodingSettings.FixedLength(4), Encoding.ISO_8859_1))
         roundTrip(allChars, StringEncodingSettings(StringEncodingSettings.ByteStuffed.Delimited(ByteStuffingScheme.Cobs), Encoding.ISO_8859_1))
         val prefixed = StringEncodingSettings(StringEncodingSettings.LengthPrefix.ByteLength, Encoding.ISO_8859_1)
@@ -82,11 +82,35 @@ class ViewStringsTest {
     }
 
     @Test
+    fun readsAnOptionallyTerminatedStringThatEndsWithoutItsTerminator() {
+        // The settings an @Unsized @NullTerminated / @Unsized @Terminal property compiles to.
+        listOf(Encoding.UTF_8, Encoding.ASCII, Encoding.ISO_8859_1, Encoding.UTF_16).forEach { encoding ->
+            val optional = StringEncodingSettings(StringEncodingSettings.NullTerminated(optionalTerminator = true), encoding)
+            val strict = StringEncodingSettings(StringEncodingSettings.NullTerminated(), encoding)
+            val terminated = "Acme".toByteArray(strict, lsb)
+            val bare = terminated.copyOfRange(0, terminated.size - 1)
+
+            assertEquals("Acme", ViewStrings.read(terminated, 0, terminated.size, optional), "$encoding terminated")
+            assertEquals(terminated.size, ViewStrings.size(terminated, 0, terminated.size, optional), "$encoding terminated size")
+            // Ending without the terminator, every byte belongs to the characters — in UTF-16 the last is a 0x00 high byte.
+            assertEquals("Acme", ViewStrings.read(bare, 0, bare.size, optional), "$encoding bare")
+            assertEquals(bare.size, ViewStrings.size(bare, 0, bare.size, optional), "$encoding bare size")
+            ViewStrings.check(bare, 0, bare.size, optional)
+            assertFailsWith<ByteArrayEndedBeforeSerializationCompleted>("$encoding bare, strict") { ViewStrings.read(bare, 0, bare.size, strict) }
+
+            // Writing is unchanged, so a value read without a terminator is written back with one.
+            val written = ByteArray(ViewStrings.sizeOf("Acme", optional))
+            ViewStrings.write(written, 0, written.size, "Acme", optional, lsb)
+            assertContentEquals(terminated, written, "$encoding write")
+        }
+    }
+
+    @Test
     fun readsStringsOfMirroredFramesFromTheEnd() {
         for (settings in listOf(
             StringEncodingSettings(),
             StringEncodingSettings(StringEncodingSettings.LengthPrefix.WithOverflow()),
-            StringEncodingSettings(StringEncodingSettings.NullTerminated),
+            StringEncodingSettings(StringEncodingSettings.NullTerminated()),
         )) {
             val value = if (settings.endMarking is StringEncodingSettings.LengthPrefix.WithOverflow) "x".repeat(300) else "héllo"
             val encoded = value.toByteArray(settings, ByteOrder.MOST_SIGNIFICANT_FIRST)
@@ -114,7 +138,7 @@ class ViewStringsTest {
         assertFailsWith<ByteArrayEndedBeforeSerializationCompleted> { ViewStrings.read(byteArrayOf(5, 0x61), 0, 2, settings) }
         // A one byte length is unsigned.
         assertEquals(129, ViewStrings.size(byteArrayOf(0x80.toByte()) + ByteArray(128), 0, 129, settings))
-        val terminated = StringEncodingSettings(StringEncodingSettings.NullTerminated)
+        val terminated = StringEncodingSettings(StringEncodingSettings.NullTerminated())
         assertFailsWith<ByteArrayEndedBeforeSerializationCompleted> { ViewStrings.size(byteArrayOf(0x61, 0x62), 0, 2, terminated) }
         assertFailsWith<IllegalArgumentException> { ViewStrings.write(ByteArray(4), 0, 4, "a\u0000", terminated, lsb) }
     }

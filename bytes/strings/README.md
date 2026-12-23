@@ -21,10 +21,10 @@ dependencies {
 ```
 
 ## Usage
-An `Encoding` (`UTF_8`, `UTF_16`, `ASCII` or `ISO_8859_1`, i.e. Latin-1) determines how characters are encoded. `StringEncodingSettings` combines an `Encoding` with an `EndMarking` that determines how the end of a String is marked, such as a length prefix (`LengthPrefix`), a terminating byte (`NullTerminated`, `Terminated`), a byte-stuffed region (`ByteStuffed`), a fixed number of characters padded with null characters (`FixedLength`) or no marking at all (`NoMarking`).
+An `Encoding` (`UTF_8`, `UTF_16`, `ASCII` or `ISO_8859_1`, i.e. Latin-1) determines how characters are encoded. `StringEncodingSettings` combines an `Encoding` with an `EndMarking` that determines how the end of a String is marked, such as a length prefix (`LengthPrefix`), a terminating byte (`NullTerminated` or `Terminated`, whose `optionalTerminator` also reads a value that ends without one), a byte-stuffed region (`ByteStuffed`), a fixed number of characters padded with null characters (`FixedLength`) or no marking at all (`NoMarking`).
 
 ```kotlin
-val settings = StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_8)
+val settings = StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_8)
 val bytes = "Hello".toByteArray(settings, ByteOrder.LEAST_SIGNIFICANT_FIRST)
 val decoded = bytes.decodeString(settings, ByteOrder.LEAST_SIGNIFICANT_FIRST)
 ```

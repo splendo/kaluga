@@ -75,7 +75,7 @@ If applied to a Boolean, the boolean will be stored as a flag instead of within 
 - Use `@ByteOrder` to change the byte order in which this element is encoded. Nested structures must have the same byte order, though primary types can change.
 - Use `@LengthPrefix` to change the length prefix used in Strings or Collections.
 - Use `@Encoded` to change the encoding used in Strings.
-- Use `@NullTerminated` to change the end marking of a Collection of String to be determined by a null byte instead of a length prefix
+- Use `@NullTerminated` to change the end marking of a Collection of String to be determined by a null byte instead of a length prefix. On a String, combining it (or `@Terminal(byte)`) with `@Unsized` makes the terminator optional on decode, so a value another writer bounded by its own length — writing no terminator — is read all the same; encoding still writes it
 - Use `@Unsigned` to encode numbers as unsigned.
 - Use `@Scalar` to encode numbers as a scalar value. Length can be modified using `@Size`, defaults to ``Length.`16_BIT` `` for Floats and ``Length.`32_BIT` `` for Doubles
 - Use `@MedFloat` to encode numbers as a MedFloat value. Can have its sizing determined by `@Size`. When ``Length.`16_BIT` `` encodes as `com.splendo.kaluga.bytes.medfloat.MedFloat16`, when ``Length.`32_BIT` `` encodes as `com.splendo.kaluga.bytes.medfloat.MedFloat32`.

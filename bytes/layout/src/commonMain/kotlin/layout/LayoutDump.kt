@@ -134,7 +134,7 @@ private fun StringEncodingSettings.EndMarking.describe(): String = when (this) {
     is StringEncodingSettings.LengthPrefix.ByteLength -> "prefix8"
     is StringEncodingSettings.LengthPrefix.ShortLength -> "prefix16"
     is StringEncodingSettings.LengthPrefix.WithOverflow -> "prefixOverflow(${sentinel.hex()})"
-    is StringEncodingSettings.NullTerminated -> "nullTerminated"
+    is StringEncodingSettings.NullTerminated -> if (optionalTerminator) "nullTerminated(optional)" else "nullTerminated"
     is StringEncodingSettings.Terminated -> "terminated(${terminator.hex()})"
     is StringEncodingSettings.ByteStuffed -> "stuffed(${scheme.describe()} terminator=${terminator.hex()})"
     is StringEncodingSettings.NoMarking -> "unmarked"

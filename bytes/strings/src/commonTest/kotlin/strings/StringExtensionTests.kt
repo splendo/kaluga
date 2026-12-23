@@ -294,49 +294,49 @@ class StringExtensionTests {
     @Test
     fun encodeNullTerminated() {
         SHORT_STRING.encodeDecode(
-            StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_8),
+            StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_8),
             ByteOrder.LEAST_SIGNIFICANT_FIRST,
             SHORT_STRING.encodeToByteArray() + 0x00.toByte(),
         )
 
         SHORT_STRING.encodeDecode(
-            StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_8),
+            StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_8),
             ByteOrder.MOST_SIGNIFICANT_FIRST,
             byteArrayOf(0x00.toByte()) + SHORT_STRING.encodeToByteArray().reversedArray(),
         )
 
         SHORT_STRING.encodeDecode(
-            StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_16),
+            StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_16),
             ByteOrder.LEAST_SIGNIFICANT_FIRST,
             SHORT_STRING.fold(byteArrayOf()) { acc, character -> acc + character.toUTF16(ByteOrder.LEAST_SIGNIFICANT_FIRST) } + 0x00.toByte(),
         )
 
         SHORT_STRING.encodeDecode(
-            StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_16),
+            StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_16),
             ByteOrder.MOST_SIGNIFICANT_FIRST,
             byteArrayOf(0x00.toByte()) + SHORT_STRING.fold(byteArrayOf()) { acc, character -> character.toUTF16(ByteOrder.MOST_SIGNIFICANT_FIRST) + acc },
         )
 
         SHORT_STRING.encodeDecode(
-            StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.ASCII),
+            StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.ASCII),
             ByteOrder.LEAST_SIGNIFICANT_FIRST,
             SHORT_STRING.map { it.toAscii() }.toByteArray() + 0x00.toByte(),
         )
 
         SHORT_STRING.encodeDecode(
-            StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.ASCII),
+            StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.ASCII),
             ByteOrder.MOST_SIGNIFICANT_FIRST,
             byteArrayOf(0x00.toByte()) + SHORT_STRING.reversed().map { it.toAscii() }.toByteArray(),
         )
 
         assertFails {
-            "Empty\u0000Test".toByteArray(StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_8), ByteOrder.LEAST_SIGNIFICANT_FIRST)
+            "Empty\u0000Test".toByteArray(StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_8), ByteOrder.LEAST_SIGNIFICANT_FIRST)
         }
         assertFails {
-            "Empty\u0000Test".toByteArray(StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_16), ByteOrder.LEAST_SIGNIFICANT_FIRST)
+            "Empty\u0000Test".toByteArray(StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_16), ByteOrder.LEAST_SIGNIFICANT_FIRST)
         }
         assertFails {
-            "Empty\u0000Test".toByteArray(StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.ASCII), ByteOrder.LEAST_SIGNIFICANT_FIRST)
+            "Empty\u0000Test".toByteArray(StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.ASCII), ByteOrder.LEAST_SIGNIFICANT_FIRST)
         }
     }
 
@@ -511,7 +511,7 @@ class StringExtensionTests {
 
     @Test
     fun nullTerminatedUTF16RejectsNullLowByte() {
-        val settings = StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_16)
+        val settings = StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_16)
         // U+0100 encodes as 0x00 0x01: the leading 0x00 would read as the terminator, so encoding must refuse it.
         for (order in ByteOrder.entries) {
             assertFailsWith<IllegalArgumentException> { "Ā".toByteArray(settings, order) }
@@ -524,7 +524,7 @@ class StringExtensionTests {
         "Ā".encodeDecode(stuffed, ByteOrder.LEAST_SIGNIFICANT_FIRST, byteArrayOf(0x7D, 0x20, 0x01, 0x00))
         // UTF-8 and ASCII only produce a 0x00 byte for U+0000, so other characters stay allowed.
         "Ā".encodeDecode(
-            StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.UTF_8),
+            StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.UTF_8),
             ByteOrder.LEAST_SIGNIFICANT_FIRST,
             byteArrayOf(0xC4.toByte(), 0x80.toByte(), 0x00),
         )
@@ -603,7 +603,7 @@ class StringExtensionTests {
             byteArrayOf(0x03, 0xE9.toByte(), 0x74, 0xE9.toByte()),
         )
         val withoutNull = allChars.drop(1)
-        val nullTerminated = StringEncodingSettings(StringEncodingSettings.NullTerminated, Encoding.ISO_8859_1)
+        val nullTerminated = StringEncodingSettings(StringEncodingSettings.NullTerminated(), Encoding.ISO_8859_1)
         assertEquals(withoutNull, withoutNull.toByteArray(nullTerminated, ByteOrder.LEAST_SIGNIFICANT_FIRST).decodeString(nullTerminated, ByteOrder.LEAST_SIGNIFICANT_FIRST))
     }
 
@@ -614,6 +614,29 @@ class StringExtensionTests {
         assertEquals("Non-Latin-1 character: '€' (0x20ac)", error.message)
         assertEquals(null, "€".toLatin1OrNull(ByteOrder.LEAST_SIGNIFICANT_FIRST))
         assertContentEquals(byteArrayOf(0xFF.toByte()), "ÿ".toLatin1OrNull(ByteOrder.LEAST_SIGNIFICANT_FIRST))
+    }
+
+    @Test
+    fun optionalTerminatorReadsAValueThatEndsWithoutOne() {
+        listOf(Encoding.UTF_8, Encoding.ASCII, Encoding.ISO_8859_1, Encoding.UTF_16).forEach { encoding ->
+            val strict = StringEncodingSettings(StringEncodingSettings.NullTerminated(), encoding)
+            val optional = StringEncodingSettings(StringEncodingSettings.NullTerminated(optionalTerminator = true), encoding)
+            val terminated = "Acme".toByteArray(strict, ByteOrder.LEAST_SIGNIFICANT_FIRST)
+            val bare = terminated.copyOfRange(0, terminated.size - 1)
+
+            // A terminated value reads the same either way; one ending without the terminator only with an optional one.
+            assertEquals("Acme", terminated.decodeString(optional, ByteOrder.LEAST_SIGNIFICANT_FIRST), "$encoding terminated")
+            assertEquals("Acme", bare.decodeString(optional, ByteOrder.LEAST_SIGNIFICANT_FIRST), "$encoding bare")
+            assertFailsWith<IllegalArgumentException>("$encoding bare, strict") { bare.decodeString(strict, ByteOrder.LEAST_SIGNIFICANT_FIRST) }
+
+            // Encoding is unchanged, so a value read without a terminator is written back with one.
+            assertContentEquals(terminated, "Acme".toByteArray(optional, ByteOrder.LEAST_SIGNIFICANT_FIRST), "$encoding encode")
+        }
+
+        // Any other terminator byte behaves the same.
+        val pipe = StringEncodingSettings(StringEncodingSettings.Terminated(0x7C, optionalTerminator = true), Encoding.ASCII)
+        assertEquals("Acme", byteArrayOf(0x41, 0x63, 0x6D, 0x65).decodeString(pipe, ByteOrder.LEAST_SIGNIFICANT_FIRST))
+        assertEquals("Acme", byteArrayOf(0x41, 0x63, 0x6D, 0x65, 0x7C).decodeString(pipe, ByteOrder.LEAST_SIGNIFICANT_FIRST))
     }
 
     private fun String.encodeDecode(settings: StringEncodingSettings, order: ByteOrder, expectedBytes: ByteArray, expectedString: String = this) {

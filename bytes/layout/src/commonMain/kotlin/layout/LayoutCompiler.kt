@@ -716,6 +716,7 @@ object LayoutCompiler {
         return when (kind) {
             TypeKind.STRING -> {
                 val encoding = annotations.filterIsInstance<Encoded>().firstOrNull()?.encoding ?: Encoding.UTF_8
+                val unsized = annotations.filterIsInstance<Unsized>().isNotEmpty()
                 val settings = when {
                     // A byte-stuffing annotation is itself a terminated marking, so @NullTerminated is not required.
                     byteStuffing != null -> {
@@ -743,9 +744,10 @@ object LayoutCompiler {
                     }
 
                     // @Terminal without stuffing is a plain byte-terminated string: the content must not encode the terminator.
-                    terminal != null -> StringSettings(encoding, StringEncodingSettings.Terminated(terminal))
+                    // With @Unsized the terminator is optional on decode: the bytes holding the String may end before it.
+                    terminal != null -> StringSettings(encoding, StringEncodingSettings.Terminated(terminal, unsized))
 
-                    annotations.filterIsInstance<NullTerminated>().isNotEmpty() -> StringSettings(encoding, StringEncodingSettings.NullTerminated)
+                    annotations.filterIsInstance<NullTerminated>().isNotEmpty() -> StringSettings(encoding, StringEncodingSettings.NullTerminated(unsized))
 
                     annotations.filterIsInstance<LengthPrefix>().isNotEmpty() -> {
                         val lengthPrefix = annotations.filterIsInstance<LengthPrefix>().first()
@@ -754,7 +756,7 @@ object LayoutCompiler {
 
                     supportedLengths.size == 1 -> StringSettings(encoding, StringEncodingSettings.FixedLength(supportedLengths.first().bytes))
 
-                    annotations.filterIsInstance<Unsized>().isNotEmpty() -> StringSettings(encoding, StringEncodingSettings.NoMarking)
+                    unsized -> StringSettings(encoding, StringEncodingSettings.NoMarking)
 
                     else -> StringSettings(encoding, StringEncodingSettings.LengthPrefix.ByteLength)
                 }

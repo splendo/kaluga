@@ -161,6 +161,32 @@ sealed interface com.splendo.kaluga.bytes.schema/Marking { // com.splendo.kaluga
         }
     }
 
+    final class NullTerminated : com.splendo.kaluga.bytes.schema/TextMarking { // com.splendo.kaluga.bytes.schema/Marking.NullTerminated|null[0]
+        constructor <init>(kotlin/Boolean = ...) // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.<init>|<init>(kotlin.Boolean){}[0]
+
+        final val optional // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.optional|{}optional[0]
+            final fun <get-optional>(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.optional.<get-optional>|<get-optional>(){}[0]
+
+        final fun component1(): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.component1|component1(){}[0]
+        final fun copy(kotlin/Boolean = ...): com.splendo.kaluga.bytes.schema/Marking.NullTerminated // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.copy|copy(kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<com.splendo.kaluga.bytes.schema/Marking.NullTerminated> { // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.$serializer|null[0]
+            final val descriptor // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): com.splendo.kaluga.bytes.schema/Marking.NullTerminated // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, com.splendo.kaluga.bytes.schema/Marking.NullTerminated) // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;com.splendo.kaluga.bytes.schema.Marking.NullTerminated){}[0]
+        }
+
+        final object Companion { // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.NullTerminated> // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.Companion.serializer|serializer(){}[0]
+        }
+    }
+
     final class PrefixOverflow : com.splendo.kaluga.bytes.schema/CollectionMarking, com.splendo.kaluga.bytes.schema/TextMarking { // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow|null[0]
         constructor <init>(kotlin/String) // com.splendo.kaluga.bytes.schema/Marking.PrefixOverflow.<init>|<init>(kotlin.String){}[0]
 
@@ -242,14 +268,6 @@ sealed interface com.splendo.kaluga.bytes.schema/Marking { // com.splendo.kaluga
         final object Companion { // com.splendo.kaluga.bytes.schema/Marking.Terminated.Companion|null[0]
             final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.Terminated> // com.splendo.kaluga.bytes.schema/Marking.Terminated.Companion.serializer|serializer(){}[0]
         }
-    }
-
-    final object NullTerminated : com.splendo.kaluga.bytes.schema/TextMarking, kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Marking.NullTerminated|null[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.hashCode|hashCode(){}[0]
-        final fun serializer(): kotlinx.serialization/KSerializer<com.splendo.kaluga.bytes.schema/Marking.NullTerminated> // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.serializer|serializer(){}[0]
-        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
-        final fun toString(): kotlin/String // com.splendo.kaluga.bytes.schema/Marking.NullTerminated.toString|toString(){}[0]
     }
 
     final object Prefix16 : com.splendo.kaluga.bytes.schema/CollectionMarking, com.splendo.kaluga.bytes.schema/TextMarking, kotlinx.serialization.internal/SerializerFactory { // com.splendo.kaluga.bytes.schema/Marking.Prefix16|null[0]

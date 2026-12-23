@@ -64,6 +64,17 @@ object EncodeStringFixtures {
         @NullTerminated val content: String
     }
 
+    /**
+     * A characteristic another writer bounds by the length of its own read, as a GATT device information string is:
+     * it may terminate or pad the text with `0x00`, or write neither.
+     */
+    @BytesLayout
+    interface OptionallyTerminated {
+        @Unsized
+        @NullTerminated
+        val name: String
+    }
+
     // A @BytesLayout with this configuration is rejected at compile time; kept as a kotlinx class for the runtime check.
     @Serializable
     data class ContentAfterUnsized(@Unsized val string: String, val otherContent: Byte)

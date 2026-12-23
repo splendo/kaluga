@@ -3444,7 +3444,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         is StringEncodingSettings.LengthPrefix.ByteLength -> CodeBlock.of("%T.ByteLength", LENGTH_PREFIX)
         is StringEncodingSettings.LengthPrefix.ShortLength -> CodeBlock.of("%T.ShortLength", LENGTH_PREFIX)
         is StringEncodingSettings.LengthPrefix.WithOverflow -> CodeBlock.of("%T.WithOverflow(%L)", LENGTH_PREFIX, endMarking.sentinel.literal())
-        is StringEncodingSettings.NullTerminated -> CodeBlock.of("%T.NullTerminated", STRING_SETTINGS)
+        is StringEncodingSettings.NullTerminated -> CodeBlock.of("%T.NullTerminated(%L)", STRING_SETTINGS, endMarking.optionalTerminator)
         is StringEncodingSettings.NoMarking -> CodeBlock.of("%T.NoMarking", STRING_SETTINGS)
         is StringEncodingSettings.FixedLength -> CodeBlock.of("%T.FixedLength(%L)", STRING_SETTINGS, endMarking.length)
         is StringEncodingSettings.Terminated -> CodeBlock.of("%T.Terminated(%L)", STRING_SETTINGS, endMarking.terminator.literal())

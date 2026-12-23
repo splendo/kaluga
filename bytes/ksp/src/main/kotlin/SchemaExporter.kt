@@ -560,7 +560,7 @@ internal class SchemaExporter private constructor(private val index: LayoutIndex
         is StringEncodingSettings.LengthPrefix.ByteLength -> Marking.Prefix8
         is StringEncodingSettings.LengthPrefix.ShortLength -> Marking.Prefix16
         is StringEncodingSettings.LengthPrefix.WithOverflow -> Marking.PrefixOverflow(marking.sentinel.hex())
-        is StringEncodingSettings.NullTerminated -> Marking.NullTerminated
+        is StringEncodingSettings.NullTerminated -> Marking.NullTerminated(marking.optionalTerminator)
         is StringEncodingSettings.Terminated -> Marking.Terminated(marking.terminator.hex())
         is StringEncodingSettings.ByteStuffed -> Marking.Stuffed(stuffing(marking.scheme), marking.terminator.hex())
         is StringEncodingSettings.NoMarking -> Marking.Unmarked
