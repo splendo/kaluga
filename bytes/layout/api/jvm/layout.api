@@ -607,22 +607,26 @@ public final class com/splendo/kaluga/bytes/layout/TypeLayout$OtherFlags : com/s
 }
 
 public final class com/splendo/kaluga/bytes/layout/TypeLayout$Sealed : com/splendo/kaluga/bytes/layout/TypeLayout {
-	public fun <init> (Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/util/List;Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/util/List;Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/util/List;Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;Ljava/lang/String;ZLjava/lang/Integer;)V
+	public synthetic fun <init> (Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/util/List;Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;Ljava/lang/String;ZLjava/lang/Integer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/util/Map;
 	public final fun component2 ()Ljava/util/Map;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/util/List;
 	public final fun component5 ()Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;
 	public final fun component6 ()Ljava/lang/String;
-	public final fun copy (Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/util/List;Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;Ljava/lang/String;)Lcom/splendo/kaluga/bytes/layout/TypeLayout$Sealed;
-	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/layout/TypeLayout$Sealed;Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/util/List;Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;Ljava/lang/String;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/layout/TypeLayout$Sealed;
+	public final fun component7 ()Z
+	public final fun component8 ()Ljava/lang/Integer;
+	public final fun copy (Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/util/List;Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;Ljava/lang/String;ZLjava/lang/Integer;)Lcom/splendo/kaluga/bytes/layout/TypeLayout$Sealed;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/layout/TypeLayout$Sealed;Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;Ljava/util/List;Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;Ljava/lang/String;ZLjava/lang/Integer;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/layout/TypeLayout$Sealed;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAsOpenEnumeration ()Lcom/splendo/kaluga/bytes/layout/TypeLayout$OpenEnumeration;
 	public fun getChildren ()Ljava/util/List;
 	public final fun getDiscriminators ()Ljava/util/Map;
 	public final fun getElements ()Ljava/util/List;
 	public final fun getFallback ()Ljava/lang/String;
+	public final fun getFallbackOwnsDiscriminator ()Z
+	public final fun getInFlagsBits ()Ljava/lang/Integer;
 	public final fun getLengthPrefix ()Lcom/splendo/kaluga/bytes/strings/StringEncodingSettings$LengthPrefix;
 	public final fun getSizeDispatch ()Ljava/util/Map;
 	public final fun getSizeFallback ()Ljava/lang/String;

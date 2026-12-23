@@ -64,7 +64,7 @@ private fun StringBuilder.appendField(field: FieldLayout, depth: Int) {
             type.sizeDispatch.forEach { (size, name) -> appendDetail(depth, "size $size -> $name") }
             type.sizeFallback?.let { appendDetail(depth, "size * -> $it") }
             type.lengthPrefix?.let { appendDetail(depth, "length ${it.describe()}") }
-            type.fallback?.let { appendDetail(depth, "discriminator * -> $it") }
+            type.fallback?.let { appendDetail(depth, "discriminator * -> $it${if (type.fallbackOwnsDiscriminator) " owned" else ""}") }
         }
 
         is TypeLayout.Open -> type.discriminators.forEach { (name, bytes) -> appendDetail(depth, "discriminator $name=${bytes.hex()}") }
@@ -90,7 +90,7 @@ private fun TypeLayout.describe(): String = when (this) {
     is TypeLayout.Structure -> "struct"
     is TypeLayout.ListLayout -> "list(${settings.describe()})"
     is TypeLayout.MapLayout -> "map(${settings.describe()})"
-    is TypeLayout.Sealed -> "sealed"
+    is TypeLayout.Sealed -> if (inFlagsBits != null) "sealed(flags=$inFlagsBits)" else "sealed"
     is TypeLayout.Open -> "open"
     is TypeLayout.Contextual -> "contextual"
 }

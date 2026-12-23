@@ -216,8 +216,12 @@ sealed interface Type {
      * @property lengthPrefix the length written between the discriminator and the option.
      * @property base the name of the struct definition in [Schema.definitions] every option starts with.
      * @property fallback the option a discriminator no other option claims selects.
+     * @property fallbackOwnsDiscriminator whether the [fallback] starts at the discriminator, which its own leading
+     * fields read, rather than after it.
      * @property sizeDispatch the option selected by the size of the bytes, by that size, where there is no discriminator.
      * @property sizeFallback the option a size [sizeDispatch] does not name selects.
+     * @property flagBits the width of the discriminator where the flag header of the struct holding the sealed type
+     * holds it, at the field's bit index, in place of bytes before the option.
      * @property discriminators the bytes of the discriminator of each option, in hex, by option name.
      * @property options the options, each a field holding a struct.
      */
@@ -225,8 +229,10 @@ sealed interface Type {
     @SerialName("sealed")
     data class Sealed(
         @SerialName("length_prefix") val lengthPrefix: LengthPrefix? = null,
+        @SerialName("flag_bits") val flagBits: Int? = null,
         val base: String? = null,
         val fallback: String? = null,
+        @SerialName("fallback_owns_discriminator") val fallbackOwnsDiscriminator: Boolean = false,
         @SerialName("size_dispatch") val sizeDispatch: Map<Int, String>? = null,
         @SerialName("size_fallback") val sizeFallback: String? = null,
         val discriminators: Map<String, String>,

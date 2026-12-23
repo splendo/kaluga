@@ -172,6 +172,47 @@ object RecordFixtures {
         }
     }
 
+    /** An op code paired with a result code, which together tell a control point reply apart. */
+    @kotlinx.serialization.Serializable
+    enum class RequestOpCode {
+        @SerializedByteValue(0x04)
+        SetTargetPower,
+
+        @SerializedByteValue(0x13)
+        SpinDownControl,
+    }
+
+    @kotlinx.serialization.Serializable
+    enum class ResultCode {
+        @SerializedByteValue(0x01)
+        Success,
+
+        @SerializedByteValue(0x02)
+        NotSupported,
+    }
+
+    /** A fallback declaring no `@Discriminator`, which lays the two bytes it was read for out as fields of its own. */
+    @BytesLayout
+    sealed interface Reply {
+        @BytesLayout
+        @SerializedByteValue(0x13, 0x01)
+        interface SpinDownSucceeded : Reply {
+            val lowSpeed: UShort
+            val highSpeed: UShort
+        }
+
+        /** Any other op code or result, read as the two bytes the known reply is told apart by. */
+        @BytesLayout
+        @Fallback
+        interface Other : Reply {
+            val request: RequestOpCode
+            val result: ResultCode
+
+            @Unsized
+            val parameters: List<Byte>
+        }
+    }
+
     /** A fallback without a length, reading the arguments of any other command to the end. */
     @BytesLayout
     sealed interface Command {

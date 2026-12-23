@@ -155,7 +155,7 @@ A type is an object keyed on its `kind`.
 | `struct` | `base`, `fields` | The flag header, then each of `fields` in turn. With a `base`, the fields of the struct definition it names come first, sharing the header. |
 | `list` | `marking`, `delta`, `null_if_empty`, `stuffing`, `item` | Items, each the field `item`, their number known by `marking`. |
 | `map` | `marking`, `delta`, `null_if_empty`, `stuffing`, `key`, `value` | Entries, each the field `key` followed by the field `value`, their number known by `marking`. |
-| `sealed` | `length_prefix`, `base`, `fallback`, `size_dispatch`, `size_fallback`, `discriminators`, `options` | One of `options`, selected by the discriminator before it. |
+| `sealed` | `length_prefix`, `flag_bits`, `base`, `fallback`, `fallback_owns_discriminator`, `size_dispatch`, `size_fallback`, `discriminators`, `options` | One of `options`, selected by the discriminator before it. |
 | `open` | `discriminators`, `options` | One of `options`, each preceded by its discriminator. |
 | `contextual` | `elements` | Elements whose layout their holder decides. |
 
@@ -169,7 +169,8 @@ Of a sealed type:
 
 - `discriminators` holds the bytes of the discriminator of each option, by option name.
 - `length_prefix`, where present, is the `kind` of a [marking](#markings) that writes the number of bytes of the option between the discriminator and the option: `"prefix8"`, `"prefix16"` or `"prefix_overflow"`.
-- `fallback` is the option a discriminator no other option has selects. It is laid out as any other, and its `discriminator` field holds the discriminator it was read for.
+- `fallback` is the option a discriminator no other option has selects. It is laid out as any other, and its `discriminator` field holds the discriminator it was read for. With `fallback_owns_discriminator` it has no such field and starts at the discriminator instead, which its own leading fields read.
+- `flag_bits`, where present, is the width of the discriminator in the flag header of the struct holding the sealed type, at the field's `bits` index, in place of bytes before the option.
 - `size_dispatch`, by the number of bytes of the value, names the option of that size where no discriminator is written, and `size_fallback` the option of any other size.
 - `base` is the struct definition every option starts with, written in each option's struct as its `base`, so a reader can take those fields from any option without knowing which.
 - `options` are fields, each holding a `struct`.

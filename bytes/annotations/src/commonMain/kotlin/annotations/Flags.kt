@@ -414,17 +414,25 @@ annotation class SizePolymorphic
 
 /**
  * Marks the subtype of a sealed class that is decoded for any discriminator none of its other subtypes has, so a
- * reader can skip a type it does not know and keep going. It has no [@SerializedByteValue][SerializedByteValue]:
- * its [@Discriminator][Discriminator] property holds the discriminator it was read for, and an encoder writes that
- * number where the discriminator goes. Its other properties are laid out after the discriminator (and the length, with
- * [@LengthPrefix][LengthPrefix] on the sealed class) like those of any other subtype, so it may have a flag header,
- * extend the interfaces that give the other subtypes their leading fields, and keep the rest of the bytes in an
- * [@Unsized][Unsized] `ByteArray` as they were. A fallback with a discriminator another subtype has is not encoded, as
- * it would read back as that subtype.
+ * reader can skip a type it does not know and keep going. It has no [@SerializedByteValue][SerializedByteValue], and at
+ * most one subtype is a fallback. Where it holds the discriminator follows from whether it declares a
+ * [@Discriminator][Discriminator] property.
  *
- * At most one subtype is a fallback, and it has exactly one [@Discriminator][Discriminator] property. Encoded on its own
- * rather than through the sealed class, the fallback lays that property out where it is declared, like any other, so it
- * goes before an [@Unsized][Unsized] last property.
+ * **With a [@Discriminator][Discriminator] property** that property holds the discriminator it was read for, in no
+ * bytes of its own, and an encoder writes that number where the discriminator goes. Its other properties are laid out
+ * after the discriminator (and the length, with [@LengthPrefix][LengthPrefix] on the sealed class) like those of any
+ * other subtype, so it may have a flag header, extend the interfaces that give the other subtypes their leading fields,
+ * and keep the rest of the bytes in an [@Unsized][Unsized] `ByteArray` as they were. Encoded on its own rather than
+ * through the sealed class, the fallback lays that property out where it is declared, like any other, so it goes before
+ * an [@Unsized][Unsized] last property. A [@LengthPrefix][LengthPrefix] sealed class needs one, as its length is
+ * written between the discriminator and the subtype, leaving no room for the subtype to cover it.
+ *
+ * **Without one** the discriminator is part of the fallback's own layout: the sealed class reads it without consuming
+ * it, and the fallback's leading properties cover those bytes as ordinary fields, of whatever types and however many
+ * spell the discriminator out — an enum each, say, where the discriminator is an op code and a result code together.
+ *
+ * Either way, a fallback that encodes to the discriminator of another subtype is refused, as it would read back as that
+ * subtype.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @SerialInfo

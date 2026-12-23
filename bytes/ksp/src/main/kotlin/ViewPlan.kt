@@ -246,8 +246,12 @@ internal sealed class Access {
 
     data class Nested(val context: ViewContext) : Access()
 
-    /** A sealed layout, framed by the [context] of its sealed interface. */
-    data class Sealed(val context: ViewContext) : Access()
+    /**
+     * A sealed layout, framed by the [context] of its sealed interface. Where its discriminator is packed into this
+     * frame's header rather than written before its subtype, [bits] of it hold it from [bitPos], and this frame reads
+     * and writes them, telling the sealed frame which subtype it holds.
+     */
+    data class Sealed(val context: ViewContext, val bitPos: Int = -1, val bits: Int = 0) : Access()
 
     /**
      * A collection: its [count] marking, the item frames every item (for a map, every key and every value) is
@@ -332,10 +336,14 @@ internal class ViewContext(
  * @property fallback the index into [leaves] used when no size matches, or, without [sizeDispatch], when no
  * discriminator does; that leaf is laid out after the discriminator like any other, which its context's
  * [ViewPlan.discriminator] holds.
+ * @property fallbackOwnsDiscriminator whether the [fallback] leaf starts at the discriminator and lays it out with its
+ * own leading fields, rather than following it.
  * @property checksumOrder the byte order of the checksum and of the length.
  * @property lengthPrefix when set, a type-length-value record: the length after the discriminator bounds the leaf.
  * @property recordDiscriminator for a type-length-value record, the number a discriminator is given as apart from the
  * bytes: the `@Discriminator` property of the fallback, or else an unsigned number of the discriminators' size.
+ * @property inFlagsBits when set, the discriminator is that many bits of the flag header of the frame holding this
+ * one, which reads and writes it, so the leaves take no bytes for it and the frame is told which one it holds.
  */
 internal class SealedPlan(
     val prefix: ByteArray?,
@@ -348,6 +356,8 @@ internal class SealedPlan(
     val checksumOrder: ByteOrder,
     val lengthPrefix: StringEncodingSettings.LengthPrefix? = null,
     val recordDiscriminator: FieldPlan? = null,
+    val fallbackOwnsDiscriminator: Boolean = false,
+    val inFlagsBits: Int? = null,
 ) {
     val footer: Int get() = (checksum?.crc?.byteWidth ?: 0) + (postfix?.size ?: 0)
 

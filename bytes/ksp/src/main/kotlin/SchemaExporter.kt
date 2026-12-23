@@ -377,8 +377,10 @@ internal class SchemaExporter private constructor(private val index: LayoutIndex
                     is StringEncodingSettings.LengthPrefix.WithOverflow -> Type.Sealed.LengthPrefix.OVERFLOW
                 }
             },
+            flagBits = layout.inFlagsBits,
             base = base?.name,
             fallback = layout.fallback?.let { optionName(it) },
+            fallbackOwnsDiscriminator = layout.fallbackOwnsDiscriminator,
             sizeDispatch = layout.sizeDispatch.takeIf { it.isNotEmpty() }?.mapValues { (_, name) -> optionName(name) },
             sizeFallback = layout.sizeFallback?.let { optionName(it) },
             discriminators = discriminators(layout.discriminators),

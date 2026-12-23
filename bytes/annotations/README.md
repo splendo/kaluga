@@ -76,6 +76,7 @@ Control how nullable fields and boolean flags are encoded in a packed flag heade
 - `@FlagWidth(bits)` — Allocate `bits` bits for a flag (default 1). Used when an integer field is packed directly into flag bits.
 
 An integer with `@FlagIndex` and `@FlagWidth` but no `@Size` is packed straight into the flag bits. Like any number it is signed unless its type is unsigned (`UByte`, `UShort`, `UInt`, `ULong`) or it carries `@Unsigned`, and a signed one is two's complement within its bits: `BytesFormat` sign-extends it when decoding, so a 2-bit `Byte` reads `2` back as `-2`, and refuses to encode a value outside `-2..1`. A field narrower than a byte is hardly ever meant that way, so a layout with a signed one is rejected, by `BytesFormat` when it first encodes or decodes the type and by the [bytes code generator](../ksp/) at compile time; declare it with the unsigned type or `@Unsigned`, which holds `0..3` in 2 bits. From 8 bits up a signed type is accepted and keeps its sign.
+A sealed property with `@FlagIndex` is told apart by its discriminator packed into the flag header, rather than by bytes before its subtype, so a bit or two of a flags byte select between shapes the way a leading discriminator byte does elsewhere. See [A sealed type in the flag header](#a-sealed-type-in-the-flag-header).
 - `@PresentWhenAllSet(vararg indices: Int)` — A nullable field is present only when all listed flag bit positions are set. The field reserves no flag bit itself; the listed bits belong to other properties or flags.
 - `@Trailing` — A nullable field at the end of a layout is present when the bytes of the value reach it, and `null` when they end before it, with no flag bit at all. See [Optional tails](#optional-tails).
 - `@OtherFlags` — An unsigned integer property (`UByte`, `UShort`, `UInt`, `ULong`) that holds the flag header bits no other property uses. See [Flag header bits no property uses](#flag-header-bits-no-property-uses).
@@ -114,6 +115,40 @@ The byte `F1` reads as `ReadingOptions(kelvin = true, calibrated = false, other 
 - **Nested**: a layout whose properties all live in the flag header takes only its header's bytes when another layout holds it. `F1 07 00` reads as `Reading(ReadingOptions(kelvin = true, calibrated = false, other = 0xF0), 7)`.
 
 **Example of use.** A field of option bits can gain bits in a later version of a protocol. A reader without `@OtherFlags` drops the bits it has no property for and writes them back as 0, so a value it rewrites or relays loses them. With `@OtherFlags` those bits are kept.
+
+#### A sealed type in the flag header
+
+A sealed property with `@FlagIndex` holds its discriminator in the flag header of the layout around it, in place of the bytes that would otherwise go before its subtype. The subtype's own bytes follow the header like any other property's, so a flag bit selects which fields come next:
+
+```kotlin
+@BytesLayout
+sealed interface Speed {
+    /** The first notification of a record, which carries the instantaneous speed. */
+    @BytesLayout @SerializedByteValue(0x00) interface First : Speed { val instantaneous: UShort }
+
+    /** A continuation of a record split across notifications, which leaves it out. */
+    @BytesLayout @SerializedByteValue(0x01) interface Continued : Speed
+}
+
+@BytesLayout
+interface BikeData {
+    @FlagIndex(0) val speed: Speed
+    @FlagIndex(1) val average: UShort?
+}
+```
+
+| Bit | 1 | 0 |
+|---|---|---|
+| Used by | `average` is present | which `speed` |
+| `02 2C 01 F4 01` | 1 | 0 |
+
+`02 2C 01 F4 01` reads as `BikeData(Speed.First(300), 500)`, `03 F4 01` as `BikeData(Speed.Continued, 500)` and `01` as `BikeData(Speed.Continued, null)`.
+
+- **Width**: as many bits as the largest `@SerializedByteValue` needs — one bit for `0x00` and `0x01`, two up to `0x03` — or the wider field `@FlagWidth` asks for. The bits above it are free for the properties beside it.
+- **Discriminators**: every subtype has a `@SerializedByteValue` of one byte that fits in those bits; the header has no room for more, and nothing is written before the subtype to tell them apart by. A value no subtype has throws `NoSuchElementException` when decoding.
+- **Not with**: `@Fallback`, which holds a discriminator no other subtype has; `@LengthPrefix` or `@SizePolymorphic`, which tell subtypes apart another way; and nullable, as the header has no room for a presence bit as well — a subtype standing for "absent" says the same thing.
+
+**Example of use.** A GATT characteristic whose flags byte reserves a bit for "more data follows", where the fields it gates are present only when the bit is clear. Modelling those fields as the subtypes of a sealed type packed at that bit decodes both shapes, instead of reading one of them wrong.
 
 ### Numbers
 
@@ -241,8 +276,30 @@ Control how enum and sealed class variants are identified on the wire.
 - `@ByOrdinal(offset, size)` — Encode an enum by its ordinal (optionally offset and with a custom byte length). Variants can still override with `@SerializedByteValue`.
 - `@SizePolymorphic` — Identify sealed class subtypes by their payload size instead of a discriminator byte. Subtypes are fixed-width, except at most one variable-size subtype is allowed as a catch-all fallback for sizes matching no fixed subtype.
 - `@LengthPrefix(lengthAsShort)` on a sealed class — Write every subtype as a type-length-value record: its discriminator, then its length, then its bytes. The length counts the bytes after it, the subtype's whole frame; it is a byte, or 16 bits in the class's byte order with `lengthAsShort`. Decoding bounds the subtype by the length: bytes it has beyond its fields are skipped, so a later version may append fields, an `@Unsized` last property and a `@Trailing` tail end at the length, and fields may follow the record. Not with `@SizePolymorphic` or `canOverflow`.
-- `@Fallback` — The subtype of a sealed class decoded for a discriminator no other subtype has, so a reader keeps going past a type it does not know. It is laid out like any other subtype after the discriminator (and the length, with `@LengthPrefix`): it may have a flag header, a frame of its own, and extend the interfaces the other subtypes share, so the fields every record starts with read the same for a type nobody knows, and an `@Unsized` `ByteArray` keeps the rest as it was. At most one per sealed class, with no `@SerializedByteValue`. Encoding one that holds the discriminator of another subtype throws, as it would read back as that subtype.
-- `@Discriminator` — The one property of a `@Fallback` that holds the discriminator it was read for, an integer of the discriminators' size in its own byte order. It takes no bytes in the subtype: it is read from, and written to, the discriminator, so it may be declared anywhere among the properties, inherited ones included. It cannot be nullable or in the flag header, and as it takes no bytes it has no `@Reserved` bytes, nor the `@Prefix`, `@Postfix` or `@Checksum` of a value class, around it. Encoded on its own rather than through its sealed class, the fallback lays it out where it is declared, so it goes before an `@Unsized` last property.
+- `@Fallback` — The subtype of a sealed class decoded for a discriminator no other subtype has, so a reader keeps going past a type it does not know. At most one per sealed class, with no `@SerializedByteValue`. Encoding one that encodes to the discriminator of another subtype throws, as it would read back as that subtype. Whether it holds the discriminator apart from its bytes or lays it out itself follows from whether it declares a `@Discriminator`.
+- `@Discriminator` — The one property of a `@Fallback` that holds the discriminator it was read for, an integer of the discriminators' size in its own byte order. It takes no bytes in the subtype: it is read from, and written to, the discriminator, so it may be declared anywhere among the properties, inherited ones included. It cannot be nullable or in the flag header, and as it takes no bytes it has no `@Reserved` bytes, nor the `@Prefix`, `@Postfix` or `@Checksum` of a value class, around it. The fallback's other properties are then laid out after the discriminator (and the length, with `@LengthPrefix`) like those of any other subtype: it may have a flag header, a frame of its own, and extend the interfaces the other subtypes share, so the fields every record starts with read the same for a type nobody knows, and an `@Unsized` `ByteArray` keeps the rest as it was. Encoded on its own rather than through its sealed class, the fallback lays the property out where it is declared, so it goes before an `@Unsized` last property.
+- A `@Fallback` **without** a `@Discriminator` lays the discriminator out itself: the sealed class reads it without consuming it, and the fallback's leading properties cover those bytes as ordinary fields, of whatever types and however many spell the discriminator out. That suits a discriminator with structure of its own — an op code and a result code together, say, each its own enum — which a single integer would flatten. Not with `@LengthPrefix`, which writes a length between the discriminator and the subtype, leaving the subtype no bytes of it to lay out; such a sealed class needs a `@Discriminator`. The frame must be accumulated `LEAST_SIGNIFICANT_FIRST`, as the discriminator is read from the bytes the subtype starts with.
+
+```kotlin
+@BytesLayout
+sealed interface Reply {
+    @BytesLayout
+    @SerializedByteValue(0x13, 0x01)
+    interface SpinDownSucceeded : Reply {
+        val lowSpeed: UShort
+        val highSpeed: UShort
+    }
+
+    /** Any other op code or result, read as the two bytes the known reply is told apart by. */
+    @BytesLayout
+    @Fallback
+    interface Other : Reply {
+        val request: RequestOpCode
+        val result: ResultCode
+        @Unsized val parameters: ByteArray
+    }
+}
+```
 
 A stream of records, each a type, a length and that many bytes, back to back to the end of a message. Every record starts with a time step whose size its flag header records, shared through a plain interface, the unknown ones included:
 

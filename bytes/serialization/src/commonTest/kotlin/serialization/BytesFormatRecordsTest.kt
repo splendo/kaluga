@@ -186,6 +186,74 @@ class BytesFormatRecordsTest : BytesFormatTestBase(BytesFormatBackend.Factory) {
         validateEncoding(Unsupported(0x07u, listOf(1u, 2u)), Command.serializer(), bytes(0x07, 0x01, 0x02))
     }
 
+    // A control point reply: the one answer worth a type of its own is told apart by an op code and a result code
+    // together, and every other is read as those two, whose bytes the sealed interface leaves for it.
+    @Serializable
+    enum class RequestOpCode {
+        @SerializedByteValue(0x04)
+        SetTargetPower,
+
+        @SerializedByteValue(0x13)
+        SpinDownControl,
+    }
+
+    @Serializable
+    enum class ResultCode {
+        @SerializedByteValue(0x01)
+        Success,
+
+        @SerializedByteValue(0x02)
+        NotSupported,
+    }
+
+    @Serializable
+    sealed interface Reply
+
+    @Serializable
+    @SerializedByteValue(0x13, 0x01)
+    data class SpinDownSucceeded(val lowSpeed: UShort, val highSpeed: UShort) : Reply
+
+    @Serializable
+    @Fallback
+    data class OtherReply(val request: RequestOpCode, val result: ResultCode, @Unsized val parameters: List<UByte>) : Reply
+
+    @Test
+    fun readsADiscriminatorNoSubtypeHasAsTheFieldsOfAFallbackThatOwnsIt() {
+        validateEncoding(SpinDownSucceeded(300u, 900u), Reply.serializer(), bytes(0x13, 0x01, 0x2C, 0x01, 0x84, 0x03))
+        validateEncoding(OtherReply(RequestOpCode.SpinDownControl, ResultCode.NotSupported, emptyList()), Reply.serializer(), bytes(0x13, 0x02))
+        validateEncoding(OtherReply(RequestOpCode.SetTargetPower, ResultCode.Success, listOf(9u)), Reply.serializer(), bytes(0x04, 0x01, 0x09))
+    }
+
+    @Test
+    fun refusesAFallbackStartingWithTheDiscriminatorOfAnotherSubtype() {
+        val clash = assertFailsWith<IllegalArgumentException> {
+            BytesFormat.encodeToByteArray(Reply.serializer(), OtherReply(RequestOpCode.SpinDownControl, ResultCode.Success, emptyList()))
+        }
+        assertEquals(
+            "@Fallback ${OtherReply.serializer().descriptor.serialName} starts with the discriminator of ${SpinDownSucceeded.serializer().descriptor.serialName}, " +
+                "so it would decode as that",
+            clash.message,
+        )
+    }
+
+    @Serializable
+    @com.splendo.kaluga.bytes.annotations.ByteOrder(ByteOrder.MOST_SIGNIFICANT_FIRST)
+    sealed interface OwnedReversed
+
+    @Serializable
+    @SerializedByteValue(0x01)
+    data class OwnedReversedA(val a: Byte) : OwnedReversed
+
+    @Serializable
+    @Fallback
+    data class OwnedReversedOther(val type: Byte) : OwnedReversed
+
+    @Test
+    fun rejectsFallbacksThatCannotLayTheDiscriminatorOutThemselves() {
+        val reversed = assertFailsWith<InvalidSealedLayout> { BytesFormat.encodeToByteArray(OwnedReversed.serializer(), OwnedReversedA(1)) }
+        assertContains(reversed.message.orEmpty(), "needs a frame accumulated LEAST_SIGNIFICANT_FIRST")
+    }
+
     @Serializable
     @com.splendo.kaluga.bytes.annotations.ByteOrder(ByteOrder.MOST_SIGNIFICANT_FIRST)
     sealed interface Reversed
@@ -269,6 +337,7 @@ class BytesFormatRecordsTest : BytesFormatTestBase(BytesFormatBackend.Factory) {
     data class WideTypeB(@Discriminator val type: Short) : WideType
 
     @Serializable
+    @LengthPrefix
     sealed interface Unmarked
 
     @Serializable
@@ -356,7 +425,8 @@ class BytesFormatRecordsTest : BytesFormatTestBase(BytesFormatBackend.Factory) {
         assertFailsWith<InvalidSealedLayout> { BytesFormat.encodeToByteArray(MarkedKnown.serializer(), MarkedKnownA(1)) }
         val unmarked = assertFailsWith<InvalidSealedLayout> { BytesFormat.encodeToByteArray(Unmarked.serializer(), UnmarkedA(1)) }
         assertEquals(
-            "@Fallback '${UnmarkedB.serializer().descriptor.serialName}' needs exactly one @Discriminator property to hold the discriminator it was read for, but has none",
+            "@Fallback '${UnmarkedB.serializer().descriptor.serialName}' needs exactly one @Discriminator property to hold the discriminator it was read for, but has none; " +
+                "'${Unmarked.serializer().descriptor.serialName}' writes a length between the discriminator and the subtype, leaving the subtype no bytes of it to lay out itself",
             unmarked.message,
         )
         val twice = assertFailsWith<InvalidSealedLayout> { BytesFormat.encodeToByteArray(TwiceMarked.serializer(), TwiceMarkedA(1)) }

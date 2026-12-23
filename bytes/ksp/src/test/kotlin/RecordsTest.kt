@@ -261,6 +261,78 @@ class RecordsTest {
     }
 
     @Test
+    fun `lays the discriminator out in the fallback that owns it`() {
+        val owned = layoutSource(
+            """
+            @Serializable
+            enum class RequestOpCode {
+                @SerializedByteValue(0x04) SetTargetPower,
+                @SerializedByteValue(0x13) SpinDownControl,
+            }
+
+            @Serializable
+            enum class ResultCode {
+                @SerializedByteValue(0x01) Success,
+                @SerializedByteValue(0x02) NotSupported,
+            }
+
+            @BytesLayout
+            sealed interface Reply {
+                @BytesLayout
+                @SerializedByteValue(0x13, 0x01)
+                interface SpinDownSucceeded : Reply {
+                    val lowSpeed: UShort
+                    val highSpeed: UShort
+                }
+
+                @BytesLayout
+                @Fallback
+                interface Other : Reply {
+                    val request: RequestOpCode
+                    val result: ResultCode
+                    @Unsized val parameters: List<Byte>
+                }
+            }
+            """,
+        )
+        val check = SourceFile.kotlin(
+            "Check.kt",
+            """
+            package test
+
+            import com.splendo.kaluga.bytes.serialization.BytesFormat
+
+            fun check(): List<String> = buildList {
+                for (reply in listOf(
+                    ReplySpinDownSucceededData(300u, 900u),
+                    ReplyOtherData(RequestOpCode.SpinDownControl, ResultCode.NotSupported, emptyList()),
+                    ReplyOtherData(RequestOpCode.SetTargetPower, ResultCode.Success, listOf(9)),
+                )) {
+                    val expected = BytesFormat.encodeToByteArray(ReplyData.serializer(), reply)
+                    val frame = ReplyFrame.encode(reply)
+                    if (!frame.bytes.contentEquals(expected)) add("encode " + reply + ": " + frame.bytes.toList() + " != " + expected.toList())
+                    if (ReplyFrame.wrap(expected).toData() != reply) add("decode " + reply)
+                }
+                val succeeded = ReplyFrame.encode(ReplySpinDownSucceededData(300u, 900u)).bytes
+                if (!succeeded.contentEquals(byteArrayOf(0x13, 0x01, 0x2C, 0x01, 0x84.toByte(), 0x03))) add("bytes " + succeeded.toList())
+                // The two bytes a known reply is told apart by are the fallback's own leading fields.
+                val other = ReplyFrame.wrap(byteArrayOf(0x04, 0x02, 0x07)).value as Reply.Other
+                if (other.request != RequestOpCode.SetTargetPower || other.result != ResultCode.NotSupported || other.parameters != listOf<Byte>(7)) add("fallback " + other)
+                val clash = ReplyOtherData(RequestOpCode.SpinDownControl, ResultCode.Success, emptyList())
+                if (runCatching { ReplyFrame.encode(clash) }.exceptionOrNull() !is IllegalArgumentException) add("view fallback with a known discriminator")
+                if (runCatching { BytesFormat.encodeToByteArray(ReplyData.serializer(), clash) }.exceptionOrNull() !is IllegalArgumentException) add("format fallback with a known discriminator")
+            }
+            """.trimIndent(),
+        )
+        val compilation = BytesCompilation(owned, check, generate = "DATA,VIEW")
+
+        assertEquals(KotlinCompilation.ExitCode.OK, compilation.result.exitCode, compilation.result.messages)
+        assertEquals(emptyList(), compilation.generatedWarnings)
+        val problems = compilation.result.classLoader.loadClass("test.CheckKt").getMethod("check").invoke(null) as List<*>
+        assertEquals(emptyList<Any?>(), problems)
+    }
+
+    @Test
     fun `counts the frame of a leaf in the length`() {
         val framed = layoutSource(
             """
@@ -378,6 +450,7 @@ class RecordsTest {
             """ to "The @Discriminator property 'type' of @Fallback 'test.Wide.B' holds the discriminator, so it must be a number of 1 byte(s)",
             """
             @BytesLayout
+            @LengthPrefix
             sealed interface Unmarked {
                 @BytesLayout
                 @SerializedByteValue(0x01)
@@ -391,7 +464,8 @@ class RecordsTest {
                     val type: UByte
                 }
             }
-            """ to "@Fallback 'test.Unmarked.B' needs exactly one @Discriminator property to hold the discriminator it was read for, but has none",
+            """ to "@Fallback 'test.Unmarked.B' needs exactly one @Discriminator property to hold the discriminator it was read for, but has none; " +
+                "'test.Unmarked' writes a length between the discriminator and the subtype, leaving the subtype no bytes of it to lay out itself",
             """
             interface Typed {
                 @Discriminator val type: UByte

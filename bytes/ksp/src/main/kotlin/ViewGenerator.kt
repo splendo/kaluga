@@ -675,7 +675,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
 
                     is Access.Collection -> collectionEnd(function, field, access, pos, plan.mirrored)
 
-                    is Access.Sealed -> function.addStatement("return (%T.end(b, %L, %L) - s) * 8", access.context.layoutName, pos, sealedLimit(access))
+                    is Access.Sealed -> function.addStatement("return (%T.end(b, %L, %L%L) - s) * 8", access.context.layoutName, pos, sealedLimit(access), sealedWhich(access))
 
                     is Access.EnumTable -> if (access.fixedBytes == null) {
                         function.addStatement(
@@ -1340,6 +1340,17 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                     walk.advanceBytes(CodeBlock.of("%T.sizeOf(%L$contents)", access.context.layoutName, value))
                 } else {
                     walk.goRuntime()
+                    // A flag-packed discriminator belongs to this frame's header, which the sealed frame cannot reach.
+                    if (access.bits > 0) {
+                        walk.statement(
+                            "%T.setBits(b, s, %L, %L, %T.discriminatorOf(%L).toLong(), lim)",
+                            VIEW_BYTES,
+                            access.bitPos,
+                            access.bits,
+                            access.context.layoutName,
+                            value,
+                        )
+                    }
                     walk.code(CodeBlock.of("$BIT_CURSOR = (%T.writeValues(b, %L, lim, %L$contents) - s) * 8", access.context.layoutName, walk.bytePos, value))
                 }
             }
@@ -1518,7 +1529,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                 when (val access = field.access) {
                     is Access.Nested -> addStatement("%T.updateChecksums(b, pos, %L)", access.context.layoutName, nestedLimit(access, CodeBlock.of("pos"), field.isTrailing))
 
-                    is Access.Sealed -> addStatement("%T.updateChecksums(b, pos, %L)", access.context.layoutName, sealedLimit(access))
+                    is Access.Sealed -> addStatement("%T.updateChecksums(b, pos, %L%L)", access.context.layoutName, sealedLimit(access), sealedWhich(access))
 
                     is Access.Collection -> forEachItem(field, access, plan.mirrored) { item, bytes, limit ->
                         if (item.plan.hasChecksums()) CodeBlock.of("%T.updateChecksums($bytes, item, $limit)", item.objectName) else CodeBlock.of("Unit")
@@ -1570,7 +1581,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                         nestedLimit(access, CodeBlock.of("pos"), field.isTrailing),
                     )
 
-                    is Access.Sealed -> addStatement("%T.validate(b, pos, %L, checkChecksum)", access.context.layoutName, sealedLimit(access))
+                    is Access.Sealed -> addStatement("%T.validate(b, pos, %L%L, checkChecksum)", access.context.layoutName, sealedLimit(access), sealedWhich(access))
 
                     is Access.Collection -> {
                         val delta = access.count as? Count.Delta
@@ -1687,6 +1698,13 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             CodeBlock.of("%T.%N(b, %L, %L, %N, %L, lim + %L)", VIEW_CHECKSUM, function, at(prefix), bodyEnd, FRAME_CHECKSUM, order(plan.checksumOrder), plan.footer)
         }
     }
+
+    /**
+     * The discriminator this frame's header holds for a flag-packed sealed frame, as an extra argument to the
+     * accessors that dispatch on it; nothing for one told apart by bytes of its own.
+     */
+    private fun sealedWhich(access: Access.Sealed): CodeBlock =
+        if (access.bits > 0) CodeBlock.of(", %T.bits(b, s, %L, %L, lim).toInt()", VIEW_BYTES, access.bitPos, access.bits) else CodeBlock.of("")
 
     /** The limit a sealed frame nested at a varying position reads up to: its parent's, minus its postfix. */
     private fun sealedLimit(access: Access.Sealed): CodeBlock {
@@ -2032,9 +2050,11 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         plan.checksum?.let { builder.addProperty(checksumConstant(FRAME_CHECKSUM, it)) }
         val crcWidth = plan.checksum?.crc?.byteWidth ?: 0
         val byDiscriminator = plan.sizeDispatch == null
+        // The frame around a flag-packed sealed type holds its discriminator, and tells it which subtype that names.
+        val inFlags = plan.inFlagsBits != null
         // The leaves with a discriminator of their own, in the order of the discriminators table.
         val discriminated = if (byDiscriminator) plan.leaves.indices.filter { it != plan.fallback } else emptyList()
-        if (byDiscriminator) {
+        if (byDiscriminator && !inFlags) {
             builder.addProperty(
                 PropertySpec.builder("discriminators", ARRAY.parameterizedBy(BYTE_ARRAY), KModifier.PRIVATE)
                     .initializer("arrayOf(%L)", discriminated.map { plan.leaves[it].discriminator!!.literal() }.joinToCode(", "))
@@ -2062,15 +2082,39 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             )
         }
 
-        // The fallback has the size every other discriminator has.
-        fun leafStart(index: Int): CodeBlock {
-            if (!byDiscriminator) return CodeBlock.of("pos")
-            return CodeBlock.of("pos + %L", (plan.leaves[index].discriminator?.size ?: plan.discriminatorBytes) + plan.lengthBytes)
+        // The fallback has the size every other discriminator has, or none at all where it lays the discriminator out
+        // itself; a flag-packed discriminator takes no bytes from any leaf.
+        fun discriminatorSize(index: Int): Int = when {
+            !byDiscriminator || inFlags -> 0
+            index == plan.fallback && plan.fallbackOwnsDiscriminator -> 0
+            else -> (plan.leaves[index].discriminator?.size ?: plan.discriminatorBytes) + plan.lengthBytes
         }
-        val fallbackDiscriminator = plan.fallback?.takeIf { byDiscriminator }?.let { plan.leaves[it].context.plan!!.getOrThrow().discriminator!! }
+        fun leafStart(index: Int): CodeBlock = discriminatorSize(index).let { if (it == 0) CodeBlock.of("pos") else CodeBlock.of("pos + %L", it) }
+        val fallbackDiscriminator = plan.fallback?.takeIf { byDiscriminator && !plan.fallbackOwnsDiscriminator }
+            ?.let { plan.leaves[it].context.plan!!.getOrThrow().discriminator!! }
 
-        // The subtype at `pos`, as the decoder picks it: the first discriminator that matches, or the payload size.
+        // The number of a leaf's discriminator as a flag header packs it.
+        fun flagValue(index: Int): Int = plan.leaves[index].discriminator!!.single().toInt() and 0xFF
+        // Passed on to the accessors of this object that dispatch, between the buffer and their own parameters.
+        val whichArgument = if (inFlags) ", $WHICH" else ""
+
+        // The subtype at `pos`, as the decoder picks it: the first discriminator that matches, the one the holding
+        // frame read from its flag header, or the payload size.
         fun FunSpec.Builder.dispatch(branch: (Int) -> CodeBlock): FunSpec.Builder {
+            if (inFlags) {
+                val branches = plan.leaves.indices.map { flagValue(it) to branch(it) }
+                // Nothing reads where the subtype starts when every subtype is a value and nothing more.
+                if (branches.any { (_, code) -> "pos" in code.toString() }) addStatement("val pos = %L", start)
+                beginControlFlow("return when (%N)", WHICH)
+                branches.forEach { (value, code) -> addStatement("%L -> %L", value, code) }
+                addStatement(
+                    "else -> throw %T(%P)",
+                    NO_SUCH_ELEMENT_EXCEPTION,
+                    CodeBlock.of("No subtype of ${plan.serialName} has the discriminator \$$WHICH its flag header holds"),
+                )
+                endControlFlow()
+                return this
+            }
             addStatement("val pos = %L", start)
             if (byDiscriminator) {
                 if (record != null) addStatement("val end = recordEnd(b, pos, lim)")
@@ -2117,7 +2161,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         }
 
         builder.addFunction(
-            bufferFunction("getValue").returns(layout.interfaceClassName)
+            bufferFunction("getValue", which = inFlags).returns(layout.interfaceClassName)
                 .addParameter(ParameterSpec.builder(PARENT, VIEW_PARENT.copy(nullable = true)).defaultValue("null").build())
                 .dispatch { index ->
                     val subtype = plan.leaves[index].layout
@@ -2148,9 +2192,9 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             else -> CodeBlock.of("%T.end(b, %L, %L)", plan.leaves[index].context.layoutName, leafStart(index), leafLimit(index, leafStart(index)))
         }
         builder.addFunction(
-            bufferFunction("validate").addParameter("checkChecksum", BOOLEAN)
+            bufferFunction("validate", which = inFlags).addParameter("checkChecksum", BOOLEAN)
                 .apply { plan.prefix?.let { addStatement("%T.checkPrefix(b, s, %N, lim + %L)", VIEW_CHECKSUM, FRAME_PREFIX, plan.footer) } }
-                .addStatement("val end = subtypeEnd(b, s, lim, checkChecksum)")
+                .addStatement("val end = subtypeEnd(b, s, lim$whichArgument, checkChecksum)")
                 .addStatement("%T.checkRange(end, %L, lim + %L)", VIEW_BYTES, plan.footer, plan.footer)
                 .apply {
                     plan.checksum?.let {
@@ -2162,7 +2206,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         )
         // Validates the subtype and returns where it ends.
         builder.addFunction(
-            bufferFunction("subtypeEnd").addModifiers(KModifier.PRIVATE).addParameter("checkChecksum", BOOLEAN).returns(INT)
+            bufferFunction("subtypeEnd", which = inFlags).addModifiers(KModifier.PRIVATE).addParameter("checkChecksum", BOOLEAN).returns(INT)
                 .dispatch { index ->
                     if (plan.leaves[index].layout.option != null) return@dispatch leafEnd(index)
                     CodeBlock.of(
@@ -2177,15 +2221,15 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         )
         if (plan.hasChecksums()) {
             builder.addFunction(
-                bufferFunction("updateChecksums")
-                    .addStatement("val end = updateSubtypeChecksums(b, s, lim)")
+                bufferFunction("updateChecksums", which = inFlags)
+                    .addStatement("val end = updateSubtypeChecksums(b, s, lim$whichArgument)")
                     .apply {
                         plan.checksum?.let { addStatement("%T.update(b, %L, end, %N, %L, lim + %L)", VIEW_CHECKSUM, start, FRAME_CHECKSUM, order(plan.checksumOrder), plan.footer) }
                     }
                     .build(),
             )
             builder.addFunction(
-                bufferFunction("updateSubtypeChecksums").addModifiers(KModifier.PRIVATE).returns(INT)
+                bufferFunction("updateSubtypeChecksums", which = inFlags).addModifiers(KModifier.PRIVATE).returns(INT)
                     .dispatch { index ->
                         if (plan.leaves[index].context.plan!!.getOrThrow().hasChecksums()) {
                             CodeBlock.of(
@@ -2203,7 +2247,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             )
         }
         builder.addFunction(
-            bufferFunction("end").returns(INT)
+            bufferFunction("end", which = inFlags).returns(INT)
                 .apply {
                     if (record != null) {
                         addStatement(if (plan.footer == 0) "return recordEnd(b, %L, lim)" else "return recordEnd(b, %L, lim) + ${plan.footer}", start)
@@ -2221,8 +2265,8 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         val sizeOf = FunSpec.builder("sizeOf").addParameter("value", layout.interfaceClassName).returns(INT)
         if (stuffed) sizeOf.addParameter(contentsParameter())
         sizeOf.beginControlFlow("return %L + when (value)", prefix + plan.footer)
-        plan.leaves.forEach { leaf ->
-            val discriminator = if (byDiscriminator) (leaf.discriminator?.size ?: plan.discriminatorBytes) + plan.lengthBytes else 0
+        plan.leaves.forEachIndexed { index, leaf ->
+            val discriminator = discriminatorSize(index)
             if (leaf.layout.option != null) {
                 sizeOf.addStatement("is %T -> %L", leaf.layout.interfaceClassName, discriminator)
             } else {
@@ -2231,6 +2275,17 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         }
         sizeOf.endControlFlow()
         builder.addFunction(sizeOf.build())
+
+        if (inFlags) {
+            val discriminatorOf = FunSpec.builder("discriminatorOf")
+                .addKdoc("The discriminator of [value], which the flag header of the frame holding it packs.")
+                .addParameter("value", layout.interfaceClassName)
+                .returns(INT)
+            discriminatorOf.beginControlFlow("return when (value)")
+            plan.leaves.forEachIndexed { index, leaf -> discriminatorOf.addStatement("is %T -> %L", leaf.layout.interfaceClassName, flagValue(index)) }
+            discriminatorOf.endControlFlow()
+            builder.addFunction(discriminatorOf.build())
+        }
 
         // Like a frame of a varying size, a sealed frame is only ever written into a new array.
         val write = bufferFunction("writeValues")
@@ -2243,7 +2298,8 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         write.beginControlFlow("val $BODY_END = when (value)")
         plan.leaves.forEachIndexed { index, leaf ->
             write.beginControlFlow("is %T ->", leaf.layout.interfaceClassName)
-            val entry = discriminated.indexOf(index)
+            // A flag-packed discriminator is written by the frame holding this one, which owns the header bits.
+            val entry = if (inFlags) -1 else discriminated.indexOf(index)
             if (entry >= 0) write.addStatement("%T.write(b, pos, discriminators[%L], lim)", VIEW_BYTES, entry)
             val fallback = byDiscriminator && index == plan.fallback
             fun writeLeaf(): CodeBlock = if (leaf.layout.option != null) {
@@ -2254,7 +2310,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
             if (record == null && !fallback) {
                 write.addStatement("%L", writeLeaf())
             } else {
-                if (fallback) {
+                if (fallback && !plan.fallbackOwnsDiscriminator) {
                     val discriminator = fallbackDiscriminator!!
                     write(discriminator, discriminator.access, Location(CodeBlock.of("pos"), null), unwrap(discriminator.value, CodeBlock.of("value.%N", discriminator.name)))
                         .forEach { write.addStatement("%L", it) }
@@ -2265,6 +2321,14 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
                     )
                 }
                 write.addStatement("val end = %L", writeLeaf())
+                // The leading fields of a fallback owning the discriminator are the discriminator, so they are only known once written.
+                if (fallback && plan.fallbackOwnsDiscriminator) {
+                    write.addStatement(
+                        "require(%T.findIndex(b, pos, discriminators, end) < 0) { %S }",
+                        VIEW_BYTES,
+                        "@Fallback ${leaf.layout.qualifiedName} starts with the discriminator of another subtype, so it would decode as that",
+                    )
+                }
                 if (record != null) {
                     write.addStatement(
                         "%T.writeLengthPrefix(b, pos + %L, lim, end - pos - %L, %L, %L)",
@@ -2772,11 +2836,12 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         return CodeBlock.of(if (field.nullable) "%L?.let { %L }" else "%L.let { %L }", get, copy)
     }
 
-    private fun bufferFunction(name: String, leading: String? = null): FunSpec.Builder = FunSpec.builder(name)
+    private fun bufferFunction(name: String, leading: String? = null, which: Boolean = false): FunSpec.Builder = FunSpec.builder(name)
         .apply { if (leading != null) addParameter(leading, STRING) }
         .addParameter("b", BYTE_ARRAY)
         .addParameter("s", INT)
         .addParameter("lim", INT)
+        .apply { if (which) addParameter(WHICH, INT) }
 
     private fun constants(field: FieldPlan): List<PropertySpec> {
         val name = field.name
@@ -2926,7 +2991,7 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
     private fun read(field: FieldPlan, access: Access, location: Location): CodeBlock = when (access) {
         is Access.Nested -> CodeBlock.of("%T(b, %L, %L, $PARENT)", access.context.sliceName, location.pos, nestedLimit(access, location.pos, field.isTrailing))
 
-        is Access.Sealed -> CodeBlock.of("%T.getValue(b, %L, %L, $PARENT)", access.context.layoutName, location.pos, sealedLimit(access))
+        is Access.Sealed -> CodeBlock.of("%T.getValue(b, %L, %L%L, $PARENT)", access.context.layoutName, location.pos, sealedLimit(access), sealedWhich(access))
 
         is Access.Framed -> read(
             field,
@@ -3441,7 +3506,10 @@ internal class ViewGenerator(private val planner: ViewPlanner) {
         const val BIT_CURSOR = "bitCursor"
         const val BODY_END = "bodyEnd"
         const val CONTENTS = "contents"
-        val BUFFER_PARAMETERS = setOf("b", "s", "lim", BIT_CURSOR, BODY_END, CONTENTS)
+
+        /** The discriminator the frame holding a flag-packed sealed type read from its flag header. */
+        const val WHICH = "which"
+        val BUFFER_PARAMETERS = setOf("b", "s", "lim", BIT_CURSOR, BODY_END, CONTENTS, WHICH)
         val JVM_INLINE = ClassName("kotlin.jvm", "JvmInline")
         val VIEW_BYTES = ClassName("com.splendo.kaluga.bytes.view", "ViewBytes")
         val NUMERIC_CODEC = ClassName("com.splendo.kaluga.bytes.layout", "NumericCodec")
