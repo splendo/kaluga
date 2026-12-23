@@ -35,6 +35,10 @@ import com.splendo.kaluga.bluetooth.scanner.ScanningState
 import com.splendo.kaluga.bluetooth.scanner.ScanningStateFlowRepo
 import com.splendo.kaluga.bluetooth.scanner.ScanningStateRepo
 import com.splendo.kaluga.bytes.serialization.BytesFormat
+import com.splendo.kaluga.bytes.serialization.BytesResult
+import com.splendo.kaluga.bytes.serialization.safeDecode
+import com.splendo.kaluga.bytes.serialization.valueOrDefault
+import com.splendo.kaluga.bytes.serialization.valueOrElse
 import com.splendo.kaluga.permissions.base.Permissions
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -658,6 +662,59 @@ inline fun <reified T> Flow<RemoteCharacteristic?>.value(format: BytesFormat = B
 inline fun <reified T> Flow<RemoteCharacteristic?>.valueOrNull(format: BytesFormat = BytesFormat): Flow<T?> = valueOrNull(format.serializersModule.serializer(), format)
 
 /**
+ * Gets a ([Flow] of) the [BytesResult] of [T] value from a [Flow] of an [RemoteCharacteristic]
+ * This method will automatically subscribe/unsubscribe to the [RemoteCharacteristic] when the [Flow] is collected
+ * Each value is decoded by [BytesFormat.safeDecode], so bytes that do not hold a [T] are emitted as a [BytesResult.Invalid]
+ * holding them rather than failing the [Flow]. Use [valueOrElse] or [valueOrDefault] to get a [T] regardless.
+ * @param T the type of the data to receive
+ * @param deserializationStrategy the [DeserializationStrategy] to use to deserialize the [ByteArray] to [T]
+ * @param format the [BytesFormat] to use to deserialize the [ByteArray] to [T]
+ * @return the [Flow] of the [BytesResult] of [T] value of the [RemoteCharacteristic] in the given [Flow]
+ */
+fun <T> Flow<RemoteCharacteristic?>.safeValue(deserializationStrategy: DeserializationStrategy<T>, format: BytesFormat = BytesFormat): Flow<BytesResult<T>> =
+    distinctUntilChanged().flatMapLatest { characteristic ->
+        characteristic?.safeValue(deserializationStrategy, format) ?: emptyFlow()
+    }
+
+/**
+ * Gets a ([Flow] of) the [BytesResult] of [T] value from a [Flow] of an [RemoteCharacteristic] or `null` if data is unavailable
+ * This method will automatically subscribe/unsubscribe to the [RemoteCharacteristic] when the [Flow] is collected
+ * Each value is decoded by [BytesFormat.safeDecode], so bytes that do not hold a [T] are emitted as a [BytesResult.Invalid]
+ * holding them rather than failing the [Flow]. Use [valueOrElse] or [valueOrDefault] to get a [T] regardless.
+ * @param T the type of the data to receive
+ * @param deserializationStrategy the [DeserializationStrategy] to use to deserialize the [ByteArray] to [T]
+ * @param format the [BytesFormat] to use to deserialize the [ByteArray] to [T]
+ * @return the [Flow] of the [BytesResult] of [T] value of the [RemoteCharacteristic] in the given [Flow], or `null` if data is unavailable
+ */
+fun <T> Flow<RemoteCharacteristic?>.safeValueOrNull(deserializationStrategy: DeserializationStrategy<T>, format: BytesFormat = BytesFormat): Flow<BytesResult<T>?> =
+    distinctUntilChanged().flatMapLatest { characteristic ->
+        characteristic?.safeValue(deserializationStrategy, format) ?: flowOf(null)
+    }
+
+/**
+ * Gets a ([Flow] of) the [BytesResult] of [T] value from a [Flow] of an [RemoteCharacteristic]
+ * This method will automatically subscribe/unsubscribe to the [RemoteCharacteristic] when the [Flow] is collected
+ * Each value is decoded by [BytesFormat.safeDecode], so bytes that do not hold a [T] are emitted as a [BytesResult.Invalid]
+ * holding them rather than failing the [Flow]. Use [valueOrElse] or [valueOrDefault] to get a [T] regardless.
+ * @param T the type of the data to receive
+ * @param format the [BytesFormat] to use to deserialize the [ByteArray] to [T]
+ * @return the [Flow] of the [BytesResult] of [T] value of the [RemoteCharacteristic] in the given [Flow]
+ */
+inline fun <reified T> Flow<RemoteCharacteristic?>.safeValue(format: BytesFormat = BytesFormat): Flow<BytesResult<T>> = safeValue(format.serializersModule.serializer(), format)
+
+/**
+ * Gets a ([Flow] of) the [BytesResult] of [T] value from a [Flow] of an [RemoteCharacteristic] or `null` if data is unavailable
+ * This method will automatically subscribe/unsubscribe to the [RemoteCharacteristic] when the [Flow] is collected
+ * Each value is decoded by [BytesFormat.safeDecode], so bytes that do not hold a [T] are emitted as a [BytesResult.Invalid]
+ * holding them rather than failing the [Flow]. Use [valueOrElse] or [valueOrDefault] to get a [T] regardless.
+ * @param T the type of the data to receive
+ * @param format the [BytesFormat] to use to deserialize the [ByteArray] to [T]
+ * @return the [Flow] of the [BytesResult] of [T] value of the [RemoteCharacteristic] in the given [Flow], or `null` if data is unavailable
+ */
+inline fun <reified T> Flow<RemoteCharacteristic?>.safeValueOrNull(format: BytesFormat = BytesFormat): Flow<BytesResult<T>?> =
+    safeValueOrNull(format.serializersModule.serializer(), format)
+
+/**
  * Gets a ([Flow] of) the [ByteArray] value from a [RemoteCharacteristic]
  * This method will automatically subscribe/unsubscribe to the [RemoteCharacteristic] when the [Flow] is collected
  * @return the [Flow] of the [ByteArray] value of the [RemoteCharacteristic]
@@ -696,3 +753,28 @@ fun <T> RemoteCharacteristic.value(deserializationStrategy: DeserializationStrat
  * @return the [Flow] of the [T] value of the [RemoteCharacteristic]
  */
 inline fun <reified T> RemoteCharacteristic.value(format: BytesFormat = BytesFormat) = value(format.serializer<T>(), format)
+
+/**
+ * Gets a ([Flow] of) the [BytesResult] of [T] value from a [RemoteCharacteristic]
+ * This method will automatically subscribe/unsubscribe to the [RemoteCharacteristic] when the [Flow] is collected
+ * Each value is decoded by [BytesFormat.safeDecode], so bytes that do not hold a [T] are emitted as a [BytesResult.Invalid]
+ * holding them rather than failing the [Flow]. Use [valueOrElse] or [valueOrDefault] to get a [T] regardless.
+ * @param T the type of the data to receive
+ * @param deserializationStrategy the [DeserializationStrategy] to use to deserialize the [ByteArray] to [T]
+ * @param format the [BytesFormat] to use to deserialize the [ByteArray] to [T]
+ * @return the [Flow] of the [BytesResult] of [T] value of the [RemoteCharacteristic]
+ */
+fun <T> RemoteCharacteristic.safeValue(deserializationStrategy: DeserializationStrategy<T>, format: BytesFormat = BytesFormat): Flow<BytesResult<T>> = value().map { value ->
+    format.safeDecode(deserializationStrategy, value)
+}
+
+/**
+ * Gets a ([Flow] of) the [BytesResult] of [T] value from a [RemoteCharacteristic]
+ * This method will automatically subscribe/unsubscribe to the [RemoteCharacteristic] when the [Flow] is collected
+ * Each value is decoded by [BytesFormat.safeDecode], so bytes that do not hold a [T] are emitted as a [BytesResult.Invalid]
+ * holding them rather than failing the [Flow]. Use [valueOrElse] or [valueOrDefault] to get a [T] regardless.
+ * @param T the type of the data to receive
+ * @param format the [BytesFormat] to use to deserialize the [ByteArray] to [T]
+ * @return the [Flow] of the [BytesResult] of [T] value of the [RemoteCharacteristic]
+ */
+inline fun <reified T> RemoteCharacteristic.safeValue(format: BytesFormat = BytesFormat) = safeValue(format.serializer<T>(), format)

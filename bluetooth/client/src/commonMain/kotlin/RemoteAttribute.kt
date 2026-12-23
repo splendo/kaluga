@@ -20,6 +20,10 @@ package com.splendo.kaluga.bluetooth
 import com.splendo.kaluga.bluetooth.device.DeviceAction
 import com.splendo.kaluga.bluetooth.device.DeviceConnectionManager
 import com.splendo.kaluga.bytes.serialization.BytesFormat
+import com.splendo.kaluga.bytes.serialization.BytesResult
+import com.splendo.kaluga.bytes.serialization.safeDecode
+import com.splendo.kaluga.bytes.serialization.valueOrDefault
+import com.splendo.kaluga.bytes.serialization.valueOrElse
 import com.splendo.kaluga.logging.Logger
 import com.splendo.kaluga.logging.info
 import kotlinx.serialization.DeserializationStrategy
@@ -58,6 +62,22 @@ abstract class RemoteAttribute<ReadAction : DeviceAction.Read, WriteAction : Dev
 
     /**
      * Requests a read of a value of [T] of the attribute from the device and suspends until the value is received.
+     * The value read is deserialized by [BytesFormat.safeDecode], so bytes that do not hold a [T] become a
+     * [BytesResult.Invalid] holding them instead of throwing. Use [valueOrElse] or [valueOrDefault]
+     * to get a [T] regardless.
+     * @param T the type of the data object to read
+     * @param deserializationStrategy the [DeserializationStrategy] to use to deserialize the value
+     * @param format the [BytesFormat] to use to deserialize the value
+     * @throws FailedToReadException if the read fails
+     * @return the [BytesResult] of type [T] received from the device
+     */
+    suspend fun <T> safeRead(deserializationStrategy: DeserializationStrategy<T>, format: BytesFormat = BytesFormat): BytesResult<T> = when (val response = read()) {
+        is GattResponse.ReadSuccess -> format.safeDecode(deserializationStrategy, response.value)
+        is GattResponse.ReadError -> throw FailedToReadException(response)
+    }
+
+    /**
+     * Requests a read of a value of [T] of the attribute from the device and suspends until the value is received.
      * @param T the type of the data object to read
      * @param deserializationStrategy the [DeserializationStrategy] to use to deserialize the value
      * @param format the [BytesFormat] to use to deserialize the value
@@ -74,6 +94,18 @@ abstract class RemoteAttribute<ReadAction : DeviceAction.Read, WriteAction : Dev
      * @return the value of type [T] received from the device
      */
     suspend inline fun <reified T> read(format: BytesFormat = BytesFormat): T = read(format.serializer<T>(), format)
+
+    /**
+     * Requests a read of a value of [T] of the attribute from the device and suspends until the value is received.
+     * The value read is deserialized by [BytesFormat.safeDecode], so bytes that do not hold a [T] become a
+     * [BytesResult.Invalid] holding them instead of throwing. Use [valueOrElse] or [valueOrDefault]
+     * to get a [T] regardless.
+     * @param T the type of the data object to read
+     * @param format the [BytesFormat] to use to deserialize the value
+     * @throws FailedToReadException if the read fails
+     * @return the [BytesResult] of type [T] received from the device
+     */
+    suspend inline fun <reified T> safeRead(format: BytesFormat = BytesFormat): BytesResult<T> = safeRead(format.serializer<T>(), format)
 
     /**
      * Requests a read of a value of [T] of the attribute from the device and suspends until the value is received.

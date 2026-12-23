@@ -20,6 +20,47 @@ public final class com/splendo/kaluga/bytes/serialization/BytesFormat$Default : 
 	public static synthetic fun invoke$default (Lcom/splendo/kaluga/bytes/serialization/BytesFormat$Default;Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/serialization/BytesFormat;
 }
 
+public abstract interface class com/splendo/kaluga/bytes/serialization/BytesResult {
+}
+
+public final class com/splendo/kaluga/bytes/serialization/BytesResult$Invalid : com/splendo/kaluga/bytes/serialization/BytesResult {
+	public fun <init> ([BLkotlinx/serialization/SerializationException;)V
+	public final fun component1 ()[B
+	public final fun component2 ()Lkotlinx/serialization/SerializationException;
+	public final fun copy ([BLkotlinx/serialization/SerializationException;)Lcom/splendo/kaluga/bytes/serialization/BytesResult$Invalid;
+	public static synthetic fun copy$default (Lcom/splendo/kaluga/bytes/serialization/BytesResult$Invalid;[BLkotlinx/serialization/SerializationException;ILjava/lang/Object;)Lcom/splendo/kaluga/bytes/serialization/BytesResult$Invalid;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActual ()[B
+	public final fun getError ()Lkotlinx/serialization/SerializationException;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/splendo/kaluga/bytes/serialization/BytesResult$Valid : com/splendo/kaluga/bytes/serialization/BytesResult {
+	public static final synthetic fun box-impl (Ljava/lang/Object;)Lcom/splendo/kaluga/bytes/serialization/BytesResult$Valid;
+	public static fun constructor-impl (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/Object;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/Object;Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/Object;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/Object;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/Object;
+}
+
+public final class com/splendo/kaluga/bytes/serialization/BytesResultKt {
+	public static final fun onInvalid (Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function3;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun safeDecode (Lcom/splendo/kaluga/bytes/serialization/BytesFormat;Lkotlinx/serialization/DeserializationStrategy;[B)Lcom/splendo/kaluga/bytes/serialization/BytesResult;
+	public static final fun valueOrDefault (Lcom/splendo/kaluga/bytes/serialization/BytesResult;Ljava/lang/Object;)Ljava/lang/Object;
+	public static final fun valueOrDefault (Lkotlinx/coroutines/flow/Flow;Ljava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun valueOrElse (Lcom/splendo/kaluga/bytes/serialization/BytesResult;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun valueOrElse (Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun valueOrNull (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun values (Lkotlinx/coroutines/flow/Flow;)Lkotlinx/coroutines/flow/Flow;
+}
+
 public final class com/splendo/kaluga/bytes/serialization/LayoutDumpsKt {
 	public static final fun layoutDumpOf (Lkotlinx/serialization/descriptors/SerialDescriptor;Lkotlinx/serialization/modules/SerializersModule;)Ljava/lang/String;
 	public static synthetic fun layoutDumpOf$default (Lkotlinx/serialization/descriptors/SerialDescriptor;Lkotlinx/serialization/modules/SerializersModule;ILjava/lang/Object;)Ljava/lang/String;

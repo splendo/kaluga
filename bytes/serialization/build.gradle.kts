@@ -23,6 +23,7 @@ kaluga {
                 api(project(":bytes:medfloat", ""))
                 api(project(":bytes:strings", ""))
                 api(project(":bytes:stuffing", ""))
+                api(libs.kotlinx.coroutines.core)
                 api(libs.kotlinx.serialization.core)
             }
             test {
