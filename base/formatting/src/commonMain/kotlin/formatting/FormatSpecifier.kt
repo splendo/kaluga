@@ -209,7 +209,8 @@ internal class FormatSpecifier(private val out: StringBuilder, matchResult: Matc
     }
 
     private fun print(value: Byte, currentChar: ParsingCharacter.RegularCharacter, locale: KalugaLocale) {
-        print(value.toLong(), currentChar, locale)
+        val number = if (currentChar.regular == RegularFormatCharacter.HEXADECIMAL_INTEGER) value.toUByte().toLong() else value.toLong()
+        print(number, currentChar, locale)
     }
 
     private fun print(value: Short, currentChar: ParsingCharacter.RegularCharacter, locale: KalugaLocale) {

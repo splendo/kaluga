@@ -254,6 +254,13 @@ class StringFormatterTest {
     }
 
     @Test
+    fun testHexadecimalByteFormat() {
+        assertEquals("80", "%02x".format(0x80.toByte(), locale = locale))
+        assertEquals("0X00FF", "%#06X".format((-1).toByte(), locale = locale))
+        assertEquals("-128", "%d".format(0x80.toByte(), locale = locale))
+    }
+
+    @Test
     fun testNegativeHexadecimalIntFormat() {
         assertEquals("Test -7b success", "Test %x success".format(-123, locale = locale))
         assertEquals("Test -7b success", "Test %x success".format(-123, locale = localeNL))
