@@ -254,6 +254,21 @@ class StringFormatterTest {
     }
 
     @Test
+    fun testHexadecimalHashCodeFormat() {
+        assertEquals("12ab", "%h".format(0x12ab, locale = locale))
+        assertEquals("FFFFFFFF", "%H".format(-1, locale = locale))
+        assertEquals("0", "%h".format(0, locale = locale))
+        assertEquals("null", "%h".format(null, locale = locale))
+    }
+
+    @Test
+    fun testHexadecimalByteFormat() {
+        assertEquals("80", "%02x".format(0x80.toByte(), locale = locale))
+        assertEquals("0X00FF", "%#06X".format((-1).toByte(), locale = locale))
+        assertEquals("-128", "%d".format(0x80.toByte(), locale = locale))
+    }
+
+    @Test
     fun testNegativeHexadecimalIntFormat() {
         assertEquals("Test -7b success", "Test %x success".format(-123, locale = locale))
         assertEquals("Test -7b success", "Test %x success".format(-123, locale = localeNL))

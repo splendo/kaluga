@@ -18,7 +18,6 @@
 package com.splendo.kaluga.base.formatting
 
 import com.splendo.kaluga.base.formatting.StringFormatter.Companion.getZero
-import com.splendo.kaluga.bytes.toHexString
 import com.splendo.kaluga.datetime.DefaultKalugaDate
 import com.splendo.kaluga.datetime.KalugaDate
 import com.splendo.kaluga.base.i18n.KalugaLocale
@@ -189,7 +188,7 @@ internal class FormatSpecifier(private val out: StringBuilder, matchResult: Matc
     }
 
     private fun printHashCode(arg: Any?, locale: KalugaLocale) {
-        print(arg?.hashCode()?.toByte()?.let { byteArrayOf(it) }?.toHexString() ?: "null", locale)
+        print(arg?.hashCode()?.toUInt()?.toString(16) ?: "null", locale)
     }
 
     private fun printBoolean(arg: Any?, locale: KalugaLocale) {
@@ -209,7 +208,8 @@ internal class FormatSpecifier(private val out: StringBuilder, matchResult: Matc
     }
 
     private fun print(value: Byte, currentChar: ParsingCharacter.RegularCharacter, locale: KalugaLocale) {
-        print(value.toLong(), currentChar, locale)
+        val number = if (currentChar.regular == RegularFormatCharacter.HEXADECIMAL_INTEGER) value.toUByte().toLong() else value.toLong()
+        print(number, currentChar, locale)
     }
 
     private fun print(value: Short, currentChar: ParsingCharacter.RegularCharacter, locale: KalugaLocale) {
